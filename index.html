@@ -46,6 +46,10 @@ svg{display:block}
 #home{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
 header{background:linear-gradient(160deg,var(--g) 0%,var(--g2) 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 24px;border-radius:0 0 26px 26px;box-shadow:0 6px 18px rgba(15,118,110,.18)}
 .brand{display:flex;align-items:center;gap:12px}
+#shareBtn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:20px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#shareBtn:active{background:rgba(255,255,255,.3)}
+#toast{position:fixed;left:50%;bottom:calc(var(--navh) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#16302d;color:#fff;padding:9px 18px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 auto}
 .brand h1{margin:0;font-size:27px;font-weight:800;letter-spacing:.2px;line-height:1.2}
 .brand p{margin:3px 0 0;font-size:12.5px;opacity:.88}
@@ -85,7 +89,7 @@ footer .fine{font-size:11.5px;color:#8aa19c;line-height:1.55;margin-top:6px}
 .loader p{margin:12px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
 
 /* ---------- tab bar ---------- */
-nav{flex:0 0 auto;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav{flex:0 0 auto;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
 nav a{display:grid;justify-items:center;gap:3px;font-size:11px;color:#7c918d;padding:3px 0;border-radius:10px}
 nav a .ti{height:22px;display:grid;place-items:center}
 nav a.on{color:var(--g);font-weight:700}
@@ -110,6 +114,7 @@ nav a.on .ti{transform:translateY(-1px)}
           <h1>دواپيديا</h1>
           <p>ثلاث أدوات دوائية في مكان واحد</p>
         </div>
+        <button id="shareBtn" type="button" aria-label="مشاركة التطبيق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/></svg><span>شارك</span></button>
       </div>
     </div>
   </header>
@@ -224,6 +229,21 @@ nav a.on .ti{transform:translateY(-1px)}
   </a>
 </nav>
 
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var URL_='https://is.gd/onshelfapp',TXT='دواپيديا - فهرس أدوية بالعربي والإنجليزي',tt;
+  function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
+  function copy(){
+    function fb(){try{var a=document.createElement('textarea');a.value=URL_;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99);var ok=document.execCommand('copy');document.body.removeChild(a);toast(ok?'اتنسخ اللينك':'انسخ اللينك: '+URL_)}catch(e){toast('انسخ اللينك: '+URL_)}}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(function(){toast('اتنسخ اللينك')},fb)}else fb();
+  }
+  document.getElementById('shareBtn').addEventListener('click',function(){
+    if(navigator.share){navigator.share({title:'دواپيديا',text:TXT,url:URL_}).catch(function(e){if(!e||e.name!=='AbortError')copy()})}
+    else copy();
+  });
+})();
+</script>
 <script>
 (function(){
   var ROUTES={'/':'home','':'home','/index':'index','/quiz':'quiz','/otc':'otc','/eda':'eda'};
