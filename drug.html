@@ -26,6 +26,16 @@ main{max-width:860px;margin:0 auto;padding:14px}
 footer{max-width:860px;margin:10px auto 30px;padding:0 14px;font-size:12px;color:#51706b;line-height:1.8}
 details.about{margin:2px 0 8px}details.about summary{cursor:pointer;font-size:11px;color:#8aa19c;list-style:none;padding:3px 0;outline:none}details.about summary::-webkit-details-marker{display:none}details.about summary:before{content:"▾";font-size:9px;margin-left:4px;color:#a8bab5}details.about[open] summary:before{content:"▴"}details.about p{margin:2px 0 0;font-size:10.5px;line-height:1.65;color:#93a8a3;font-weight:400}
 mark{background:#ffe58a;border-radius:3px}
+[hidden]{display:none!important}
+#ctl{margin:8px 0 4px;gap:8px}
+.grp{display:inline-flex;align-items:center;border:1px solid var(--g);border-radius:20px;background:#fff;overflow:hidden}
+.grp .chip{border:0;border-radius:0;background:transparent;font-family:inherit}
+.grp.on{background:var(--g)}.grp.on .chip{color:#fff}
+.grp .cx{padding:5px 10px;border-inline-start:1px solid #fff6;font-weight:700}
+.pan{background:#fff;border:1px solid #d5e5e2;border-radius:12px;padding:10px;margin:4px 0 8px}
+.rng{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.rng input{width:96px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #bcd3cf;border-radius:8px;direction:ltr;text-align:right}
+.sgl{display:inline-block;text-decoration:none;border:1px solid var(--g);color:var(--g);border-radius:16px;padding:4px 14px;font-size:13px;margin-left:6px}
 
 .card{cursor:pointer}.card:active{background:#eef6f5}
 .more{font-size:12px;color:var(--g);margin-top:6px}
@@ -52,11 +62,13 @@ tr.me{background:#e3f1ef;font-weight:700}
 <header><h1>💊 دواپيديا</h1><p>بحث بالعربي والإنجليزي، من حرفين، واستخدم * للحروف الناقصة، بالاسم التجاري أو المادة الفعالة</p></header>
 <main>
 <input id="q" type="search" placeholder="اكتب اسم الدواء... مثال: بانادول / panad / paracetamol" autocomplete="off" autofocus>
-<div class="bar" id="chips"></div>
+<div class="bar" id="ctl"><span class="grp" id="catg"><button class="chip" id="catb" type="button">الأصناف ▾</button><button class="chip cx" id="catx" type="button" hidden aria-label="مسح الصنف">×</button></span><span class="grp" id="prg"><button class="chip" id="prb" type="button">السعر والترتيب ▾</button><button class="chip cx" id="prx" type="button" hidden aria-label="مسح السعر والترتيب">×</button></span></div>
+<div class="pan bar" id="chips" hidden></div>
+<div class="pan" id="prp" hidden><div class="bar" style="margin:0"><span class="chip" data-s="asc">الأرخص أولا</span><span class="chip" data-s="desc">الأغلى أولا</span></div><div class="rng"><label>من <input id="pmin" inputmode="decimal" placeholder="0" autocomplete="off"></label><label>إلى <input id="pmax" inputmode="decimal" placeholder="بدون حد" autocomplete="off"></label><span>ج.م</span></div><div class="note">الأسعار لقطة يونيو 2026 وليست أسعار هيئة الدواء الرسمية. الأدوية غير المتوفرة أو بدون سعر تُستبعد عند تحديد مدى سعر، وتظهر في الآخر عند الترتيب فقط.</div></div>
 <div id="info"></div>
 <div id="res"></div>
 </main><div id="ov"><div id="sh"></div></div>
-<section id="sg"><button id="sgb" onclick="document.getElementById('sgf').style.display='block';this.style.display='none'">💡 اقتراح أو ملاحظة</button>
+<section id="sg"><a class="sgl" href="https://docs.google.com/forms/d/e/1FAIpQLSeU4fRewEskboylWHcdVGuPrtenmWIBVdyXdgI8awMgpSIe7w/viewform" target="_blank" rel="noopener">📝 اقتراح لزميل</a><button id="sgb" onclick="document.getElementById('sgf').style.display='block';this.style.display='none'">💡 اقتراح أو ملاحظة</button>
 <div id="sgf" style="display:none"><input id="sgn" placeholder="الاسم (اختياري)"><textarea id="sgt" rows="2" placeholder="اقتراحك أو الخطأ اللي لقيته"></textarea><button onclick="sendSg()">إرسال</button> <span class="note">يفتح تطبيق البريد، بدون حفظ بيانات.</span></div></section>
 <footer>
 <details class="about"><summary>عن البيانات والإخلاء</summary>
@@ -72,11 +84,36 @@ const AL={sun:'sun screen sunscreen sunblock sun block spf صن سكرين صن 
 const H=D.map(d=>({n:na(d[0]),a:na(d[1]),s:na(d[2]+' '+(FL[d[4]]||'')+' '+(AL[d[4]]||''))}));
 H.forEach(h=>{h.w=(h.n+' '+h.a).split(/[^a-z0-9\u0600-\u06ff]+/).filter(Boolean)});
 const INS=D.map(d=>/\bINSULIN\b/i.test(d[2]||''));
-let form='';function okF(i){return !form||(form==='ins'?INS[i]:form==='cos'?D[i][11]===1:D[i][4]===form)}
+let form='',sortM='',pmin=null,pmax=null;
+function pr(i){const d=D[i];return d[7]!=null&&d[10]!==1?d[7]:null}
+function okF(i){
+ if(pmin!==null||pmax!==null){const p=pr(i);if(p===null)return false;if(pmin!==null&&p<pmin)return false;if(pmax!==null&&p>pmax)return false}
+ return !form||(form==='ins'?INS[i]:form==='cos'?D[i][11]===1:D[i][4]===form)}
+function srt(a){if(!sortM)return a;const f=sortM==='asc'?1:-1;return a.slice().sort((x,y)=>{const px=pr(x[1]),py=pr(y[1]);if(px===null&&py===null)return 0;if(px===null)return 1;if(py===null)return -1;return (px-py)*f})}
+function pn(v){v=(v||'').replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-1632).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-1776).replace(/[\u066B\u060C]/g,'.').replace(/[,\s\u066C]/g,'');if(v==='')return null;const n=parseFloat(v);return isNaN(n)||n<0?null:n}
+function anyF(){return !!form||!!sortM||pmin!==null||pmax!==null}
 const chips=document.getElementById('chips');
 ['','ins',...Object.keys(FL).filter(k=>['amp','vial','supp','tab','cap','syrup','susp','sachet','cream','oint','drops','inj','lotion','soap','shampoo','sun','wash','cos'].includes(k))].forEach(k=>{
  const b=document.createElement('span');b.className='chip'+(k===''?' on':'');b.textContent=k==='ins'?'أنسولين':k?FL[k]:'الكل';
- b.onclick=()=>{form=k;[...chips.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');run()};chips.appendChild(b)});
+ b.onclick=()=>{form=k;[...chips.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');updUI();chips.hidden=true;run()};b.dataset.k=k;chips.appendChild(b)});
+const $=i=>document.getElementById(i);
+function updUI(){
+ const ch=[...chips.children].find(c=>c.dataset.k===form);
+ $('catb').textContent=form?'الأصناف: '+(ch?ch.textContent:form)+' ▾':'الأصناف ▾';
+ $('catx').hidden=!form;$('catg').classList.toggle('on',!!form);
+ const parts=[];if(sortM)parts.push(sortM==='asc'?'الأرخص أولا':'الأغلى أولا');
+ if(pmin!==null||pmax!==null)parts.push((pmin!==null?'من '+pmin:'')+(pmin!==null&&pmax!==null?' ':'')+(pmax!==null?'إلى '+pmax:'')+' ج.م');
+ $('prb').textContent=parts.length?'السعر: '+parts.join(' • ')+' ▾':'السعر والترتيب ▾';
+ $('prx').hidden=!parts.length;$('prg').classList.toggle('on',!!parts.length);
+ [...$('prp').querySelectorAll('[data-s]')].forEach(c=>c.classList.toggle('on',c.dataset.s===sortM))}
+function selChip(k){form=k;[...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.k===k))}
+$('catb').onclick=()=>{chips.hidden=!chips.hidden;if(!chips.hidden)$('prp').hidden=true};
+$('prb').onclick=()=>{$('prp').hidden=!$('prp').hidden;if(!$('prp').hidden)chips.hidden=true};
+$('catx').onclick=()=>{selChip('');updUI();run()};
+$('prx').onclick=()=>{sortM='';pmin=pmax=null;$('pmin').value='';$('pmax').value='';updUI();run()};
+[...$('prp').querySelectorAll('[data-s]')].forEach(c=>c.onclick=()=>{sortM=sortM===c.dataset.s?'':c.dataset.s;updUI();run()});
+['pmin','pmax'].forEach(id=>$(id).addEventListener('input',()=>{pmin=pn($('pmin').value);pmax=pn($('pmax').value);updUI();run()}));
+updUI();
 function ed(a,b,m){ // damerau-lev with cutoff m
  const la=a.length,lb=b.length;if(Math.abs(la-lb)>m)return m+1;
  let p2=null,p=Array.from({length:lb+1},(_,j)=>j);
@@ -99,7 +136,7 @@ let ALLH=[],SHOWN=60;
 function run(){
  const raw=document.getElementById('q').value.trim(),q=na(raw);
  const info=document.getElementById('info'),res=document.getElementById('res');
- if(q.replace(/\*/g,'').trim().length<2&&!(form==='ins'&&q==='')){info.textContent='اكتب حرفين على الأقل، واستخدم * للجزء اللي مش عارفه. إجمالي الأدوية: '+D.length.toLocaleString('ar-EG');res.innerHTML='';return}
+ if(q.replace(/\*/g,'').trim().length<2&&!(q===''&&anyF())){info.textContent='اكتب حرفين على الأقل، واستخدم * للجزء اللي مش عارفه. إجمالي الأدوية: '+D.length.toLocaleString('ar-EG');res.innerHTML='';return}
  if(q.includes('*')){
   const pat=q.replace(/\s+/g,' ').split('*').map(x=>x.replace(/[.+?^${}()|[\]\\]/g,'\\$&')).join('.*');
   const r0=new RegExp('^'+pat),r1=new RegExp('(^|[^a-z0-9\u0600-\u06ff])'+pat),r2=new RegExp(pat);
@@ -109,7 +146,7 @@ function run(){
    if(r0.test(h.n)||r0.test(h.a))sc=0;else if(r1.test(h.n)||r1.test(h.a))sc=1;else if(r2.test(h.n)||r2.test(h.a))sc=2;else if(r2.test(h.s))sc=3;
    if(sc>=0)wh.push([sc,i])}
   wh.sort((a,b)=>a[0]-b[0]||D[a[1]][0].length-D[b[1]][0].length);
-  ALLH=wh;SHOWN=60;
+  wh=srt(wh);ALLH=wh;SHOWN=60;
   info.textContent=wh.length?('النتائج: '+wh.length.toLocaleString('ar-EG')+(wh.length>SHOWN?' (الأول '+SHOWN+')':'')+' • بحث بـ *'):'مفيش نتائج. جرّب كتابة تانية.';
   res.innerHTML=card_(wh.slice(0,SHOWN))+more_();return}
  const toks=q.split(/\s+/).filter(Boolean);
@@ -133,7 +170,7 @@ function run(){
    if(best<=m)hits.push([10+best,i])}
  }
  hits.sort((a,b)=>a[0]-b[0]||D[a[1]][0].length-D[b[1]][0].length);
- const tot=hits.length;ALLH=hits;SHOWN=60;hits=hits.slice(0,SHOWN);
+ hits=srt(hits);const tot=hits.length;ALLH=hits;SHOWN=60;hits=hits.slice(0,SHOWN);
  info.textContent=tot?('النتائج: '+tot.toLocaleString('ar-EG')+(tot>SHOWN?' (الأول '+SHOWN+')':'')+(fuzzy&&hits.some(h=>h[0]>=10)?' • تشمل أسماء قريبة في الكتابة':'')):'مفيش نتائج. جرّب كتابة تانية.';
  res.innerHTML=card_(hits)+more_();
 }
