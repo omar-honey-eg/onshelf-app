@@ -12,15 +12,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ع الرف">
 <meta name="application-name" content="ع الرف">
-<!-- عدّاد زيارات مجهول (GoatCounter): بدون كوكيز، ومسار مختلف لكل قسم -->
+<!-- عدّاد زيارات مجهول (GoatCounter): بدون كوكيز، وزيارة مستقلة لكل قسم -->
 <script>
-window.goatcounter={path:function(p){
+window.goatcounter={no_onload:true,path:function(p){
   var h=location.hash.replace(/^#/,'')||'/';
   var m={'/':'/onshelf-app/','':'/onshelf-app/','/index':'/onshelf-app/index','/quiz':'/onshelf-app/quiz','/otc':'/onshelf-app/otc'};
   return m[h]||'/onshelf-app'+h;
 }};
 </script>
 <script data-goatcounter="https://omar-pharma-quiz.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var tries=0;
+  function gc(){
+    if(!(window.goatcounter&&window.goatcounter.count)){ if(++tries<20) setTimeout(gc,300); return; }
+    try{ window.goatcounter.count({no_session:true}) }catch(e){}
+  }
+  window.addEventListener("load",gc);
+  window.addEventListener("hashchange",function(){tries=0;gc()});
+})();
+</script>
 <style>
 :root{--g:#0f766e;--g2:#0b5c56;--bg:#f4f7f6;--t:#16302d;--muted:#5d7671;--card:#fff;--line:#e2ebe8;--amber:#f59e0b;--navh:64px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -247,8 +258,6 @@ nav a.on .ti{transform:translateY(-1px)}
 
   window.addEventListener('hashchange',route);
   route();
-  /* كل تنقّل بين الأقسام بيتحسب زيارة مستقلة */
-  window.addEventListener('hashchange',function(){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count()}catch(e){}});
 
   if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
