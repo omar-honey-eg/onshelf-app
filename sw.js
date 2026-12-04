@@ -1,5 +1,5 @@
 /* دواپيديا - service worker */
-const V='onshelf-v17';
+const V='onshelf-v18';
 const CORE=[
   './','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',
   './privacy.html','./quiz.html','./otc.html','./eda.html'
