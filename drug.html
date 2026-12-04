@@ -71,10 +71,11 @@ function na(s){return s.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g
 const AL={sun:'sun screen sunscreen sunblock sun block spf صن سكرين صن بلوك صنسكرين صنبلوك واقي الشمس',wash:'wash',soap:'soap',lotion:'lotion',shampoo:'shampoo'};
 const H=D.map(d=>({n:na(d[0]),a:na(d[1]),s:na(d[2]+' '+(FL[d[4]]||'')+' '+(AL[d[4]]||''))}));
 H.forEach(h=>{h.w=(h.n+' '+h.a).split(/[^a-z0-9\u0600-\u06ff]+/).filter(Boolean)});
-let form='';function okF(i){return !form||(form==='cos'?D[i][11]===1:D[i][4]===form)}
+const INS=D.map(d=>/\bINSULIN\b/i.test(d[2]||''));
+let form='';function okF(i){return !form||(form==='ins'?INS[i]:form==='cos'?D[i][11]===1:D[i][4]===form)}
 const chips=document.getElementById('chips');
-['',...Object.keys(FL).filter(k=>['amp','vial','supp','tab','cap','syrup','susp','sachet','cream','oint','drops','inj','lotion','soap','shampoo','sun','wash','cos'].includes(k))].forEach(k=>{
- const b=document.createElement('span');b.className='chip'+(k===''?' on':'');b.textContent=k?FL[k]:'الكل';
+['','ins',...Object.keys(FL).filter(k=>['amp','vial','supp','tab','cap','syrup','susp','sachet','cream','oint','drops','inj','lotion','soap','shampoo','sun','wash','cos'].includes(k))].forEach(k=>{
+ const b=document.createElement('span');b.className='chip'+(k===''?' on':'');b.textContent=k==='ins'?'أنسولين':k?FL[k]:'الكل';
  b.onclick=()=>{form=k;[...chips.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');run()};chips.appendChild(b)});
 function ed(a,b,m){ // damerau-lev with cutoff m
  const la=a.length,lb=b.length;if(Math.abs(la-lb)>m)return m+1;
@@ -98,7 +99,7 @@ let ALLH=[],SHOWN=60;
 function run(){
  const raw=document.getElementById('q').value.trim(),q=na(raw);
  const info=document.getElementById('info'),res=document.getElementById('res');
- if(q.replace(/\*/g,'').trim().length<2){info.textContent='اكتب حرفين على الأقل، واستخدم * للجزء اللي مش عارفه. إجمالي الأدوية: '+D.length.toLocaleString('ar-EG');res.innerHTML='';return}
+ if(q.replace(/\*/g,'').trim().length<2&&!(form==='ins'&&q==='')){info.textContent='اكتب حرفين على الأقل، واستخدم * للجزء اللي مش عارفه. إجمالي الأدوية: '+D.length.toLocaleString('ar-EG');res.innerHTML='';return}
  if(q.includes('*')){
   const pat=q.replace(/\s+/g,' ').split('*').map(x=>x.replace(/[.+?^${}()|[\]\\]/g,'\\$&')).join('.*');
   const r0=new RegExp('^'+pat),r1=new RegExp('(^|[^a-z0-9\u0600-\u06ff])'+pat),r2=new RegExp(pat);
