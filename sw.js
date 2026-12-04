@@ -1,5 +1,5 @@
 /* ع الرف - service worker */
-const V='onshelf-v3';
+const V='onshelf-v4';
 const CORE=[
   './','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',
   './privacy.html','./quiz.html','./otc.html'
