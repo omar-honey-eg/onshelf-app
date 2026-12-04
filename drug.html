@@ -24,7 +24,7 @@ main{max-width:860px;margin:0 auto;padding:14px}
 .price{margin-inline-start:auto;font-weight:700;font-size:16px}
 .price small{font-weight:400;color:#6b8581;font-size:11px}
 footer{max-width:860px;margin:10px auto 30px;padding:0 14px;font-size:12px;color:#51706b;line-height:1.8}
-.disc{background:#fff3d6;border-radius:10px;padding:10px 12px;color:#6d4a00}
+details.about{margin:2px 0 8px}details.about summary{cursor:pointer;font-size:11px;color:#8aa19c;list-style:none;padding:3px 0;outline:none}details.about summary::-webkit-details-marker{display:none}details.about summary:before{content:"▾";font-size:9px;margin-left:4px;color:#a8bab5}details.about[open] summary:before{content:"▴"}details.about p{margin:2px 0 0;font-size:10.5px;line-height:1.65;color:#93a8a3;font-weight:400}
 mark{background:#ffe58a;border-radius:3px}
 
 .card{cursor:pointer}.card:active{background:#eef6f5}
@@ -59,7 +59,8 @@ tr.me{background:#e3f1ef;font-weight:700}
 <section id="sg"><button id="sgb" onclick="document.getElementById('sgf').style.display='block';this.style.display='none'">💡 اقتراح أو ملاحظة</button>
 <div id="sgf" style="display:none"><input id="sgn" placeholder="الاسم (اختياري)"><textarea id="sgt" rows="2" placeholder="اقتراحك أو الخطأ اللي لقيته"></textarea><button onclick="sendSg()">إرسال</button> <span class="note">يفتح تطبيق البريد، بدون حفظ بيانات.</span></div></section>
 <footer>
-<div class="disc">⚠️ أداة تعليمية للصيادلة. الأسعار والبيانات منقولة من قاعدة بيانات مفتوحة (آخر تحديث يونيو 2026) وليست قائمة هيئة الدواء المصرية الرسمية، وقد تكون قديمة أو بها أخطاء. الاسم العربي نقحرة صوتية للاسم الإنجليزي. الشكل والتركيز والعبوة مستخرجة آليًا من الاسم. راجع دائمًا العبوة أو سجل هيئة الدواء قبل الصرف أو التسعير.</div>
+<details class="about"><summary>عن البيانات والإخلاء</summary>
+<p>أداة تعليمية للصيادلة. الأسعار والبيانات منقولة من قاعدة بيانات مفتوحة (آخر تحديث يونيو 2026) وليست قائمة هيئة الدواء المصرية الرسمية، وقد تكون قديمة أو بها أخطاء. الاسم العربي نقحرة صوتية للاسم الإنجليزي. الشكل والتركيز والعبوة مستخرجة آليًا من الاسم. راجع دائمًا العبوة أو سجل هيئة الدواء قبل الصرف أو التسعير.</p></details>
 <p>فكرة وتصميم أخوكم عمر الجعفراوي</p>
 <p>بيانات مجمعة من مصادر عامة، راجع الصيدلية والنشرة.</p>
 </footer>
