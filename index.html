@@ -57,6 +57,7 @@ header{background:linear-gradient(160deg,var(--g) 0%,var(--g2) 100%);color:#fff;
 #shSheet .lnk{direction:ltr;background:#f4f7f6;border:1px solid var(--line);border-radius:12px;padding:11px 10px;font-size:15px;color:var(--g);font-weight:700;user-select:all;-webkit-user-select:all;word-break:break-all}
 #shSheet button{font:inherit;cursor:pointer;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:700;width:100%;margin-top:10px}
 #shSheet #shCopy{background:var(--g);color:#fff;border:0}
+#shSheet #shShare{background:#fff;color:var(--g);border:1.5px solid var(--g)}
 #shSheet #shClose{background:#fff;color:var(--muted);border:1px solid var(--line);font-weight:600}
 .logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 auto}
 .brand h1{margin:0;font-size:27px;font-weight:800;letter-spacing:.2px;line-height:1.2}
@@ -233,7 +234,7 @@ nav a.on .ti{transform:translateY(-1px)}
 </nav>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="shSheet" role="dialog" aria-modal="true" aria-label="مشاركة التطبيق"><div class="box"><h3>شارك دواپيديا</h3><div class="lnk" id="shLink"></div><button id="shCopy" type="button">نسخ اللينك</button><button id="shClose" type="button">إغلاق</button></div></div>
+<div id="shSheet" role="dialog" aria-modal="true" aria-label="مشاركة التطبيق"><div class="box"><h3>شارك دواپيديا</h3><div class="lnk" id="shLink"></div><button id="shCopy" type="button">نسخ اللينك</button><button id="shShare" type="button" style="display:none">مشاركة</button><button id="shClose" type="button">إغلاق</button></div></div>
 <script>
 (function(){
   var URL_='https://is.gd/onshelfapp',TXT='دواپيديا - فهرس أدوية بالعربي والإنجليزي',tt;
@@ -252,6 +253,8 @@ nav a.on .ti{transform:translateY(-1px)}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(done,fb)}else fb();
   }
   cb.addEventListener('click',doCopy);
+  var shb=document.getElementById('shShare');
+  if(navigator.share){shb.style.display='block';shb.addEventListener('click',function(){navigator.share({text:TXT+'\n'+URL_}).catch(function(){})})}
   document.getElementById('shClose').addEventListener('click',closeSh);
   sh.addEventListener('click',function(e){if(e.target===sh)closeSh()});
   document.getElementById('shareBtn').addEventListener('click',openSh);
