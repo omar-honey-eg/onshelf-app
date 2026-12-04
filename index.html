@@ -17,7 +17,7 @@
 <script>
 window.goatcounter={no_onload:true,path:function(p){
   var h=location.hash.replace(/^#/,'')||'/';
-  var m={'/':'/onshelf-app/','':'/onshelf-app/','/index':'/onshelf-app/index','/quiz':'/onshelf-app/quiz','/otc':'/onshelf-app/otc'};
+  var m={'/':'/onshelf-app/','':'/onshelf-app/','/index':'/onshelf-app/index','/quiz':'/onshelf-app/quiz','/otc':'/onshelf-app/otc','/eda':'/onshelf-app/eda'};
   return m[h]||'/onshelf-app'+h;
 }};
 </script>
@@ -158,6 +158,17 @@ nav a.on .ti{transform:translateY(-1px)}
         </div>
         <div class="chev">‹</div>
       </a>
+
+      <a class="card" href="#/eda">
+        <div class="ico otc" style="background:#fdecea;color:#b3261e">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v5M12 17.8v.2"/></svg>
+        </div>
+        <div class="txt">
+          <h2>سحب وغش دوائي</h2>
+          <p>منشورات هيئة الدواء الرسمية، بتتحدث يوميا.</p>
+        </div>
+        <div class="chev">‹</div>
+      </a>
     </div>
 
     <div class="ad">
@@ -187,6 +198,7 @@ nav a.on .ti{transform:translateY(-1px)}
   <iframe id="f-index" data-src="drug.html" title="فهرس الأدوية" loading="lazy"></iframe>
   <iframe id="f-quiz" data-src="quiz.html" title="فارما كويز" loading="lazy"></iframe>
   <iframe id="f-otc" data-src="otc.html" title="صيدلي OTC" loading="lazy"></iframe>
+  <iframe id="f-eda" data-src="eda.html" title="سحب وغش دوائي" loading="lazy"></iframe>
 </section>
 
 <nav>
@@ -206,14 +218,18 @@ nav a.on .ti{transform:translateY(-1px)}
     <span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="13" rx="3"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M12 11.5v5M9.5 14h5"/></svg></span>
     صيدلي
   </a>
+  <a href="#/eda" data-tab="eda">
+    <span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v5M12 17.8v.2"/></svg></span>
+    سحب
+  </a>
 </nav>
 
 <script>
 (function(){
-  var ROUTES={'/':'home','':'home','/index':'index','/quiz':'quiz','/otc':'otc'};
+  var ROUTES={'/':'home','':'home','/index':'index','/quiz':'quiz','/otc':'otc','/eda':'eda'};
   var home=document.getElementById('home'),views=document.getElementById('views'),
       loader=document.getElementById('loader'),tabs=[].slice.call(document.querySelectorAll('nav a')),
-      frames={index:document.getElementById('f-index'),quiz:document.getElementById('f-quiz'),otc:document.getElementById('f-otc')},
+      frames={index:document.getElementById('f-index'),quiz:document.getElementById('f-quiz'),otc:document.getElementById('f-otc'),eda:document.getElementById('f-eda')},
       loaded={},current=null;
 
   function route(){
