@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0d3b2e">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="فارما كويز">
@@ -75,13 +76,13 @@
   <header>
     <div class="logo">💊</div>
     <h1>فارما كويز</h1>
-    <p>اختبر معلوماتك في 200 دواء: الاسم التجاري والعلمي والاستخدام والمتداخلات</p>
+    <p>اختبر معلوماتك الدوائية: الاسم التجاري والعلمي والاستخدام والمتداخلات</p>
   </header>
   <div id="start-screen" class="card">
     <p style="font-size:15px; line-height:1.8;">اختر نوع التحدي. كل جولة 10 أسئلة عشوائية، وبعد كل إجابة شرح سريع وأهم الآثار الجانبية.</p>
     <details class="about">
       <summary>عن اللعبة وطريقة اللعب</summary>
-      <p>فارما كويز لعبة تعليمية للصيادلة وطلبة الصيدلة ومساعديهم، بتدربك على معلومات 200 دواء منتشر في السوق المصري: الاسم التجاري والمادة الفعالة والاستخدام وأهم الآثار الجانبية، بالإضافة لقسم خاص بالمتداخلات الدوائية.</p>
+      <p>فارما كويز لعبة تعليمية للصيادلة وطلبة الصيدلة ومساعديهم، بتدربك على معلومات الأدوية المنتشرة في السوق المصري: الاسم التجاري والمادة الفعالة والاستخدام وأهم الآثار الجانبية، بالإضافة لقسم خاص بالمتداخلات الدوائية.</p>
       <p>طريقة اللعب: اختر نوع التحدي، وأجب على 10 أسئلة عشوائية في كل جولة. بعد كل إجابة يظهر لك الشرح وأهم الآثار الجانبية للدواء، وفي أسئلة المتداخلات تعرف ماذا قد يحدث عند الجمع الخاطئ بين دوائين. نتيجتك الأفضل تُحفظ على جهازك فقط.</p>
       <p>المحتوى راجعه صيدلي، واللعبة للتعلم والتدريب وليست بديلاً عن النشرة الدوائية أو استشارة الطبيب والصيدلي.</p>
     </details>
@@ -325,6 +326,12 @@ if (location.search.includes('demo=1')) {
 }
 </script>
 <script data-goatcounter="https://omar-pharma-quiz.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
