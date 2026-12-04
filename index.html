@@ -50,6 +50,14 @@ header{background:linear-gradient(160deg,var(--g) 0%,var(--g2) 100%);color:#fff;
 #shareBtn:active{background:rgba(255,255,255,.3)}
 #toast{position:fixed;left:50%;bottom:calc(var(--navh) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#16302d;color:#fff;padding:9px 18px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;white-space:nowrap}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#shSheet{position:fixed;inset:0;background:rgba(22,48,45,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#shSheet.on{display:flex}
+#shSheet .box{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -6px 24px rgba(0,0,0,.15)}
+#shSheet h3{font-size:16px;color:var(--t);margin-bottom:12px}
+#shSheet .lnk{direction:ltr;background:#f4f7f6;border:1px solid var(--line);border-radius:12px;padding:11px 10px;font-size:15px;color:var(--g);font-weight:700;user-select:all;-webkit-user-select:all;word-break:break-all}
+#shSheet button{font:inherit;cursor:pointer;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:700;width:100%;margin-top:10px}
+#shSheet #shCopy{background:var(--g);color:#fff;border:0}
+#shSheet #shClose{background:#fff;color:var(--muted);border:1px solid var(--line);font-weight:600}
 .logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 auto}
 .brand h1{margin:0;font-size:27px;font-weight:800;letter-spacing:.2px;line-height:1.2}
 .brand .en{display:block;font-size:12px;font-weight:600;letter-spacing:1.2px;opacity:.85;line-height:1.2;margin-top:1px;text-align:right}
@@ -225,6 +233,7 @@ nav a.on .ti{transform:translateY(-1px)}
 </nav>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="shSheet" role="dialog" aria-modal="true" aria-label="مشاركة التطبيق"><div class="box"><h3>شارك دواپيديا</h3><div class="lnk" id="shLink"></div><button id="shCopy" type="button">نسخ اللينك</button><button id="shClose" type="button">إغلاق</button></div></div>
 <script>
 (function(){
   var URL_='https://is.gd/onshelfapp',TXT='دواپيديا - فهرس أدوية بالعربي والإنجليزي',tt;
@@ -233,10 +242,19 @@ nav a.on .ti{transform:translateY(-1px)}
     function fb(){try{var a=document.createElement('textarea');a.value=URL_;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99);var ok=document.execCommand('copy');document.body.removeChild(a);toast(ok?'اتنسخ اللينك':'انسخ اللينك: '+URL_)}catch(e){toast('انسخ اللينك: '+URL_)}}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(function(){toast('اتنسخ اللينك')},fb)}else fb();
   }
-  document.getElementById('shareBtn').addEventListener('click',function(){
-    if(navigator.share){navigator.share({text:TXT+'\n'+URL_}).catch(function(e){if(!e||e.name!=='AbortError')copy()})}
-    else copy();
-  });
+  var sh=document.getElementById('shSheet'),lk=document.getElementById('shLink'),cb=document.getElementById('shCopy'),ct;
+  function openSh(){lk.textContent=URL_;cb.textContent='نسخ اللينك';sh.classList.add('on')}
+  function closeSh(){sh.classList.remove('on')}
+  function done(){cb.textContent='تم النسخ';clearTimeout(ct);ct=setTimeout(function(){cb.textContent='نسخ اللينك'},2500)}
+  function manual(){try{var r=document.createRange();r.selectNodeContents(lk);var q=getSelection();q.removeAllRanges();q.addRange(r)}catch(e){}cb.textContent='حدد اللينك وانسخه'}
+  function doCopy(){
+    function fb(){try{var a=document.createElement('textarea');a.value=URL_;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99);var ok=document.execCommand('copy');document.body.removeChild(a);if(ok)done();else manual()}catch(e){manual()}}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(done,fb)}else fb();
+  }
+  cb.addEventListener('click',doCopy);
+  document.getElementById('shClose').addEventListener('click',closeSh);
+  sh.addEventListener('click',function(e){if(e.target===sh)closeSh()});
+  document.getElementById('shareBtn').addEventListener('click',openSh);
 })();
 </script>
 <script>
