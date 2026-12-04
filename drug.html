@@ -35,6 +35,10 @@ mark{background:#ffe58a;border-radius:3px}
 .pan{background:#fff;border:1px solid #d5e5e2;border-radius:12px;padding:10px;margin:4px 0 8px}
 .rng{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px}
 .rng input{width:96px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #bcd3cf;border-radius:8px;direction:ltr;text-align:right}
+.spb{background:none;border:1px solid #bcd3cf;color:#51706b;border-radius:16px;padding:4px 14px;font-size:13px;cursor:pointer;font-family:inherit;margin-left:6px}
+#spx{margin:8px auto 0;max-width:420px;padding:8px 12px;background:#fff;border:1px solid #d5e5e2;border-radius:10px;font-size:13px;line-height:1.9;color:#33524e}
+#spn{font:inherit;font-size:15px;font-weight:700;letter-spacing:.5px;direction:ltr;border:1px dashed var(--g);background:#e3f1ef;color:var(--g);border-radius:8px;padding:2px 10px;cursor:pointer}
+#tst{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16302d;color:#fff;padding:8px 18px;border-radius:20px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}#tst.on{opacity:1}
 .sgl{display:inline-block;text-decoration:none;border:1px solid var(--g);color:var(--g);border-radius:16px;padding:4px 14px;font-size:13px;margin-left:6px}
 
 .card{cursor:pointer}.card:active{background:#eef6f5}
@@ -68,7 +72,8 @@ tr.me{background:#e3f1ef;font-weight:700}
 <div id="info"></div>
 <div id="res"></div>
 </main><div id="ov"><div id="sh"></div></div>
-<section id="sg"><a class="sgl" href="https://docs.google.com/forms/d/e/1FAIpQLSeU4fRewEskboylWHcdVGuPrtenmWIBVdyXdgI8awMgpSIe7w/viewform" target="_blank" rel="noopener">📝 اقتراح لزميل</a><button id="sgb" onclick="document.getElementById('sgf').style.display='block';this.style.display='none'">💡 اقتراح أو ملاحظة</button>
+<section id="sg"><a class="sgl" href="https://docs.google.com/forms/d/e/1FAIpQLSeU4fRewEskboylWHcdVGuPrtenmWIBVdyXdgI8awMgpSIe7w/viewform" target="_blank" rel="noopener">📝 اقتراح لزميل</a><button class="spb" id="spb" type="button" onclick="document.getElementById('spx').hidden=!document.getElementById('spx').hidden">💚 ادعمنا</button><button id="sgb" onclick="document.getElementById('sgf').style.display='block';this.style.display='none'">💡 اقتراح أو ملاحظة</button>
+<div id="spx" hidden>لو التطبيق عجبك وعايز تدعمه: فودافون كاش على <button id="spn" type="button" aria-label="نسخ الرقم">01025901223</button></div><div id="tst" role="status"></div>
 <div id="sgf" style="display:none"><input id="sgn" placeholder="الاسم (اختياري)"><textarea id="sgt" rows="2" placeholder="اقتراحك أو الخطأ اللي لقيته"></textarea><button onclick="sendSg()">إرسال</button> <span class="note">يفتح تطبيق البريد، بدون حفظ بيانات.</span></div></section>
 <footer>
 <details class="about"><summary>عن البيانات والإخلاء</summary>
@@ -223,6 +228,10 @@ function sendSg(){const n=document.getElementById('sgn').value.trim(),s=document
  const body=s+(n?'\n\nالاسم: '+n:'')+'\n\n(من دواپيديا)';
  location.href='mailto:hamdyomar532@gmail.com?subject='+encodeURIComponent('اقتراح لتطبيق دواپيديا')+'&body='+encodeURIComponent(body)}
 const DATE='يونيو 2026';
+(function(){var tm;function ts(m){var t=document.getElementById('tst');t.textContent=m;t.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('on')},1800)}
+document.getElementById('spn').addEventListener('click',function(){var v='01025901223';
+function fb(){try{var a=document.createElement('textarea');a.value=v;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99);var ok=document.execCommand('copy');document.body.removeChild(a);ts(ok?'اتنسخ':'انسخ الرقم: '+v)}catch(e){ts('انسخ الرقم: '+v)}}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(function(){ts('اتنسخ')},fb)}else fb()})})();
 /* service worker handled by the shell */
 document.getElementById('q').addEventListener('input',run);const u=new URLSearchParams(location.search).get('q');if(u)document.getElementById('q').value=u;run();const o=new URLSearchParams(location.search).get('open');if(o!==null)openD(+o);
 </script></body></html>
