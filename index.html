@@ -234,7 +234,7 @@ nav a.on .ti{transform:translateY(-1px)}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(function(){toast('اتنسخ اللينك')},fb)}else fb();
   }
   document.getElementById('shareBtn').addEventListener('click',function(){
-    if(navigator.share){navigator.share({title:'دواپيديا',text:TXT,url:URL_}).catch(function(e){if(!e||e.name!=='AbortError')copy()})}
+    if(navigator.share){navigator.share({text:TXT+'\n'+URL_}).catch(function(e){if(!e||e.name!=='AbortError')copy()})}
     else copy();
   });
 })();
