@@ -76,12 +76,28 @@ footer a{color:var(--g)}
 #rxm .ok:active{background:#0b5c56}
 #rxm .fine{display:block;margin-top:9px;font-size:11.5px;color:#8aa19c;text-align:center}
 .addp .dis{margin:10px 0 0;font-size:11.5px;color:#8aa19c;line-height:1.7}
+#nsh{position:fixed;inset:0;z-index:9990;display:none;background:var(--bg,#f4f8f7);overflow:auto;-webkit-overflow-scrolling:touch}
+#nsh.open{display:block}
+#nsh .hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(135deg,#0f766e,#0b5d56);color:#fff;padding:12px 14px}
+#nsh .hd b{font-size:16px}#nsh .hd button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+#nsh .bd{max-width:640px;margin:0 auto;padding:12px 14px 30px}
+#nsh .mp{display:block;text-align:center;background:var(--g);color:#fff;border-radius:14px;padding:13px;font-size:15.5px;font-weight:800;text-decoration:none}
+#nsh .hn{margin:6px 2px 12px;font-size:12px;color:var(--muted);line-height:1.7}
+#nsh h3{margin:16px 0 6px;font-size:15px;font-weight:800;color:var(--t)}
+#nsh .un{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.7}
+#nsh .ug{margin:12px 0 6px;font-size:13px;font-weight:800;color:var(--g)}
+#nsh .mp2{display:inline-block;margin-top:5px;font-size:12.5px;color:var(--g);font-weight:700;text-decoration:none;margin-inline-end:12px}
+#nsh .rp{margin-top:5px;font-size:12.5px;color:#a33;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;font-weight:700}
+#nsh .upd{font-size:11.5px;color:#8aa19c;margin-top:8px}
+#nsh .br{background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px;margin-bottom:6px}#nsh .br .nm{font-size:14.5px;font-weight:800;color:#0b3b36}#nsh .br .ad{font-size:12.5px;color:var(--muted);margin-top:2px}
+#nsh .emp{background:#fff;border:1px dashed #cfdad6;border-radius:13px;padding:12px;font-size:13px;color:var(--muted);line-height:1.7;text-align:center}
+#nsh .emp button{margin-top:8px;background:var(--g);color:#fff;border:0;border-radius:11px;padding:9px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .chn{margin-top:16px}.chb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--g);color:#0b3b36;border-radius:14px;padding:12px 14px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}.chb i{font-style:normal;transition:transform .2s}.chb.op i{transform:rotate(180deg)}.chn h3{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--t)}.chn .un{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.7}
 .cc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px}
 .cc .nm{font-size:15px;font-weight:800;color:#0b3b36}.cc .ct{font-size:13px;margin-top:3px;color:var(--t)}.cc .sr{font-size:11.5px;color:#8aa19c;margin-top:2px;line-height:1.6}
 .cc .ac{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}.cc .ac a{flex:1;min-width:120px;text-align:center;text-decoration:none;font-size:13px;font-weight:700;padding:9px 6px;border-radius:11px}
 .cc .tl{background:var(--g);color:#fff}.cc .lc{background:#e6f4f1;color:#0b3b36;border:1.5px solid var(--g)}
-.near{display:block;margin-top:16px;text-align:center;background:#e6f4f1;color:#0b3b36;border:1.5px solid var(--g);border-radius:14px;padding:12px;font-size:15px;font-weight:800;text-decoration:none}
+.near{width:100%;font-family:inherit;cursor:pointer;display:block;margin-top:16px;text-align:center;background:#e6f4f1;color:#0b3b36;border:1.5px solid var(--g);border-radius:14px;padding:12px;font-size:15px;font-weight:800;text-decoration:none}
 #usr .mp{display:inline-block;margin-top:5px;font-size:12.5px;color:var(--g);font-weight:700;text-decoration:none;margin-inline-end:12px}
 #usr .rp{margin-top:5px;font-size:12.5px;color:#a33;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;font-weight:700}
 #rpm{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(9,32,29,.55)}
@@ -259,7 +275,7 @@ footer a{color:var(--g)}
 <div class="cc"><div class="nm">صيدليات سيف</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">موقع الشركة مفيهوش قائمة فروع، اتصل بالخط الساخن أو افتح الموقع</div><div class="ac"><a class="tl" href="tel:19199">📞 19199</a><a class="lc" href="https://seif-online.com/ar" target="_blank" rel="noopener">الموقع الرسمي</a></div></div>
 <div class="cc"><div class="nm">صيدليات مصر</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">الفروع بتظهر على صفحة "فروعنا" في موقع الشركة</div><div class="ac"><a class="tl" href="tel:19110">📞 19110</a><a class="lc" href="https://misrpharmacies.com/%d8%a7%d9%84%d8%b9%d9%86%d8%a7%d9%8a%d8%a9-%d8%a8%d8%a7%d9%84%d8%b4%d8%b9%d8%b1-%d8%a7%d9%84%d8%b9%d9%86%d8%a7%d9%8a%d8%a9-%d8%a8%d8%a7%d9%84%d8%a8%d8%b4%d8%b1%d8%a9/?lang=ar" target="_blank" rel="noopener">فروعنا</a></div></div>
 <div class="cc"><div class="nm">صيدليات علي وعلي</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">الخط الساخن من موقع الشركة الرسمي</div><div class="ac"><a class="tl" href="tel:19905">📞 19905</a><a class="lc" href="https://www.aliandalieg.com/" target="_blank" rel="noopener">الموقع الرسمي</a></div></div></div></section>
-  <a class="near" href="https://www.google.com/maps/search/%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9+%D9%82%D8%B1%D9%8A%D8%A8%D8%A9+%D9%85%D9%86%D9%8A" target="_blank" rel="noopener">📍 أقرب صيدلية ليك (على خرائط جوجل)</a>
+  <button type="button" class="near" onclick="nsOpen()">📍 صيدليات قريبة مني</button>
   <section class="addp"><p>عندك صيدلية (أي صيدلية، مش بس الإسعاف)؟ ابعت بياناتها وصاحب التطبيق هيراجعها. بتظهر في قسم منفصل وبس بعد الموافقة.</p><button type="button" onclick="apOpen()">ضيف صيدليتك</button><p class="dis">البيانات بتيجي من أصحاب الصيدليات ومراجعتها شكلية بس. مش ضمان إن الصيدلية مرخصة. لو لقيت مشكلة، بلّغ عنها.</p></section>
 
   <section id="usr"></section>
@@ -283,6 +299,10 @@ footer a{color:var(--g)}
     &copy; 2026 عمر الجعفراوي
   </footer>
 </main>
+<div id="nsh" role="dialog" aria-modal="true" aria-label="صيدليات قريبة مني"><div class="hd"><b>صيدليات قريبة مني</b><button type="button" onclick="nsClose()">إغلاق</button></div><div class="bd">
+<a class="mp" href="https://www.google.com/maps/search/%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9+%D9%82%D8%B1%D9%8A%D8%A8%D8%A9+%D9%85%D9%86%D9%8A" target="_blank" rel="noopener">📍 أقرب صيدلية ليك (على خرائط جوجل)</a>
+<p class="hn">مفيش عندنا إحداثيات للفروع، فالقوائم تحت مش مترتبة بالقرب. زرار الخرائط فوق هو اللي بيرتبهم حسب موقعك الحالي (من غير ما نحفظ موقعك).</p>
+<div id="nsc"></div><div id="nsi"></div></div></div>
 <div id="apm" role="dialog" aria-modal="true" aria-label="ضيف صيدليتك"><div class="bx"><h3>ضيف صيدليتك</h3>
 <div class="n">بيانات الصيدلية بس، ومن غير أي بيانات شخصية. الطلب بيتراجع قبل ما يظهر في التطبيق.</div>
 <label>اسم الصيدلية<input id="apn" autocomplete="off" maxlength="120"></label>
@@ -374,6 +394,16 @@ fetch('pharmacies.json?'+Date.now(),{cache:'no-store'}).then(function(r){return 
  ord.forEach(function(k){h+='<div class="ug">'+E(k)+'</div>';by[k].forEach(function(x){h+='<div class="br"><div class="nm">'+E(x.name)+'</div><div class="ad">'+E(x.addr)+'</div>'+(x.phone?'<div class="ad" dir="ltr" style="text-align:right">'+E(x.phone)+'</div>':'')+(/^https:\/\//.test(x.map||'')?'<a class="mp" href="'+E(x.map)+'" target="_blank" rel="noopener">📍 على الخريطة</a>':'')+'<button class="rp" type="button" data-n="'+E(x.name)+'" onclick="rpOpen(this.getAttribute(\'data-n\'))">بلّغ عن مشكلة</button></div>'})});
  h+=P.updated?'<div class="upd">آخر مراجعة: '+E(P.updated)+'</div>':'';
  var d=g('usr');d.innerHTML=h;d.style.display='block'}).catch(function(){});
+})();
+</script>
+<script>
+(function(){var N=document.getElementById('nsh'),g=function(i){return document.getElementById(i)};
+window.nsOpen=function(){var c=g('chc'),u=g('usr');
+ g('nsc').innerHTML='<h3>السلاسل الكبيرة</h3>'+(c?c.innerHTML:'')+'<div class="cc"><div class="nm">الإسعاف 24</div><div class="ct">35 فرع في 23 محافظة</div><div class="sr">القائمة الكاملة بالعناوين في آخر تحقق 5 ديسمبر 2026</div><div class="ac"><a class="tl" href="tel:16682">📞 16682</a><a class="lc" href="#" onclick="nsClose();var e=document.getElementById(\'q\');if(e){e.scrollIntoView({behavior:\'smooth\'});}return false">قائمة الفروع</a></div></div>';
+ var ui=(u&&u.style.display==='block')?u.innerHTML:'';
+ g('nsi').innerHTML=ui?ui.replace('<h3>','<h3 style="margin-top:20px">').replace(/class="mp"/g,'class="mp2"'):'<h3>صيدليات مستقلة</h3><div class="emp">لسه مفيش صيدليات مستقلة معتمدة. عندك صيدلية؟ ضيفها وهتظهر هنا بعد المراجعة.<br><button type="button" onclick="apOpen()">ضيف صيدليتك</button></div>';
+ N.classList.add('open');N.scrollTop=0;document.body.style.overflow='hidden'};
+window.nsClose=function(){N.classList.remove('open');document.body.style.overflow=''};
 })();
 </script>
 </body>
