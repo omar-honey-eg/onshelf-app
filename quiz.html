@@ -70,6 +70,24 @@
   .ad-slot img { max-width: 100%; border-radius: 8px; display: block; margin: 0 auto 6px; }
   .ad-slot .ad-label { display: block; font-size: 10px; color: #9ca3af; margin-bottom: 4px; }
   .hidden { display: none; }
+/* ===== شارة وتنبيه الصيادلة ===== */
+.rxrow{display:flex;justify-content:center;margin-top:12px}
+.rxbadge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:700;line-height:1.5;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.rxbadge svg{width:13px;height:13px;flex:0 0 auto}
+.rxbadge:active{transform:scale(.97)}
+.rxbadge.dark{border-color:#bcd8d3;background:#e9f5f2;color:#0b5c56}
+#rxm{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(9,32,29,.55)}
+#rxm.open{display:flex}
+#rxm .bx{background:#fff;color:#16302d;border-radius:20px;width:100%;max-width:380px;padding:20px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.28);line-height:1.85;text-align:right;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif}
+#rxm .ic{width:44px;height:44px;border-radius:13px;background:#e9f5f2;color:#0f766e;display:grid;place-items:center;margin-bottom:12px}
+#rxm .ic svg{width:24px;height:24px}
+#rxm h3{margin:0 0 8px;font-size:17px;font-weight:800;color:#0b3b36}
+#rxm p{margin:0 0 14px;font-size:13.5px;color:#3d5551}
+#rxm .ok{display:block;width:100%;background:#0f766e;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+#rxm .ok:active{background:#0b5c56}
+#rxm .fine{display:block;margin-top:9px;font-size:11.5px;color:#8aa19c;text-align:center}
+.brand .rxb1{margin:7px 0 0;font-size:15px;font-weight:700;opacity:.96;line-height:1.4}
+.brand .rxb2{margin:1px 0 0;font-size:12.5px;opacity:.82;line-height:1.45}
 </style>
 </head>
 <body>
@@ -78,7 +96,8 @@
     <div class="logo">💊</div>
     <h1>فارما كويز</h1>
     <p>اختبر معلوماتك الدوائية: الاسم التجاري والعلمي والاستخدام والمتداخلات</p>
-  </header>
+  <div class="rxrow"><button class="rxbadge" type="button" onclick="rxOpen()" title="التطبيق للصيادلة والصيدليات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9.2 12h5.6M12 9.2v5.6"/></svg><span>للصيادلة والصيدليات</span></button></div>
+</header>
   <div id="start-screen" class="card">
     <p style="font-size:15px; line-height:1.8;">اختر نوع التحدي. كل جولة 10 أسئلة عشوائية، وبعد كل إجابة شرح سريع وأهم الآثار الجانبية.</p>
     <details class="about">
@@ -325,6 +344,18 @@ if (location.search.includes('demo=1')) {
   const q0 = round[0];
   document.querySelectorAll('.ans').forEach(b => { if (b.textContent === q0.correct) b.click(); });
 }
+</script>
+<div id="rxm" role="dialog" aria-modal="true" aria-labelledby="rxmt"><div class="bx"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9.2 12h5.6M12 9.2v5.6"/></svg></div><h3 id="rxmt">للصيادلة والصيدليات</h3><p>دواپيديا أداة شغل جوه الصيدلية: أسماء وأسعار وتصنيف قانوني. مش بديل عن تشخيص أو علاج. لو انت مش صيدلي، اسأل صيدلي أو دكتور قبل ما تاخد دواء.</p><button class="ok" type="button" onclick="rxClose()">فاهم</button><span class="fine">التنبيه بيظهر مرة واحدة. تقدر تفتحه تاني من الشارة اللي فوق.</span></div></div>
+<script>
+(function(){var K='rx-pharm-ack-v1',m=document.getElementById('rxm');
+function set(){try{localStorage.setItem(K,'1')}catch(e){}}
+window.rxOpen=function(){m.classList.add('open')};
+window.rxClose=function(){m.classList.remove('open');set()};
+m.addEventListener('click',function(e){if(e.target===m)window.rxClose()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open'))window.rxClose()});
+var seen=false;try{seen=!!localStorage.getItem(K)}catch(e){}
+if(!seen)setTimeout(window.rxOpen,400);
+})();
 </script>
 </body>
 </html>
