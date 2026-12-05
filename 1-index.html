@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="google-site-verification" content="dMjfvh53JPYVPyZj0SFGgPFGOAjkD-TTjIVMCQgATak" />
+<meta name="description" content="دواپيديا (Dawapedia): فهرس الأدوية المصري، فارما كويز، صيدلي OTC، وسحب وغش دوائي في تطبيق واحد.">
+<title>دواپيديا | Dawapedia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دواپيديا Dawapedia">
+<meta name="application-name" content="دواپيديا">
+<!-- عدّاد زيارات مجهول (GoatCounter): بدون كوكيز، وزيارة مستقلة لكل قسم -->
+<script>
+window.goatcounter={no_onload:true,path:function(p){
+  var h=location.hash.replace(/^#/,'')||'/';
+  var m={'/':'/onshelf-app/','':'/onshelf-app/','/index':'/onshelf-app/index','/quiz':'/onshelf-app/quiz','/otc':'/onshelf-app/otc','/eda':'/onshelf-app/eda'};
+  return m[h]||'/onshelf-app'+h;
+}};
+</script>
+<script data-goatcounter="https://omar-pharma-quiz.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var tries=0;
+  function gc(){
+    if(!(window.goatcounter&&window.goatcounter.count)){ if(++tries<20) setTimeout(gc,300); return; }
+    try{ window.goatcounter.count({no_session:true}) }catch(e){}
+  }
+  window.addEventListener("load",gc);
+  window.addEventListener("hashchange",function(){
+    var h=location.hash;
+    if(h===""||h==="#")return; /* فتح/قفل الخصوصية مش زيارة قسم */
+    tries=0;gc();
+  });
+})();
+</script>
+<style>
+:root{--g:#0f766e;--g2:#0b5c56;--bg:#f4f7f6;--t:#16302d;--muted:#5d7671;--card:#fff;--line:#e2ebe8;--amber:#f59e0b;--navh:64px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--t);font-size:16px;line-height:1.6;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+a{text-decoration:none;color:inherit}
+svg{display:block}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px;width:100%}
+
+/* ---------- home ---------- */
+#home{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+header{background:linear-gradient(160deg,var(--g) 0%,var(--g2) 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 24px;border-radius:0 0 26px 26px;box-shadow:0 6px 18px rgba(15,118,110,.18)}
+.brand{display:flex;align-items:center;gap:12px}
+#shareBtn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:20px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#shareBtn:active{background:rgba(255,255,255,.3)}
+#toast{position:fixed;left:50%;bottom:calc(var(--navh) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#16302d;color:#fff;padding:9px 18px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#shSheet{position:fixed;inset:0;background:rgba(22,48,45,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#shSheet.on{display:flex}
+#shSheet .box{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -6px 24px rgba(0,0,0,.15)}
+#shSheet h3{font-size:16px;color:var(--t);margin-bottom:12px}
+#shSheet .lnk{direction:ltr;background:#f4f7f6;border:1px solid var(--line);border-radius:12px;padding:11px 10px;font-size:15px;color:var(--g);font-weight:700;user-select:all;-webkit-user-select:all;word-break:break-all}
+#shSheet button{font:inherit;cursor:pointer;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:700;width:100%;margin-top:10px}
+#shSheet #shCopy{background:var(--g);color:#fff;border:0}
+#shSheet #shShare{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+#shSheet #shClose{background:#fff;color:var(--muted);border:1px solid var(--line);font-weight:600}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 auto}
+.brand h1{margin:0;font-size:27px;font-weight:800;letter-spacing:.2px;line-height:1.2}
+.brand .en{display:block;font-size:12px;font-weight:600;letter-spacing:1.2px;opacity:.85;line-height:1.2;margin-top:1px;text-align:right}
+.brand p{margin:3px 0 0;font-size:12.5px;opacity:.88}
+.lead{margin:18px 2px 10px;font-size:13.5px;color:var(--muted)}
+.cards{display:grid;gap:12px}
+.card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 14px;box-shadow:0 2px 8px rgba(22,48,45,.05);transition:transform .12s ease}
+.card:active{transform:scale(.985)}
+.ico{flex:0 0 52px;width:52px;height:52px;border-radius:15px;display:grid;place-items:center}
+.ico.drug{background:#e6f4f2;color:var(--g)}
+.ico.quiz{background:#fdf1dd;color:#b4740a}
+.ico.otc{background:#eaf0fb;color:#2f5ea8}
+.card .txt{flex:1;min-width:0}
+.card h2{margin:0;font-size:17px;font-weight:800}
+.card p{margin:3px 0 0;font-size:12.8px;color:var(--muted);line-height:1.45}
+.chev{color:#a9bcb8;font-size:20px;flex:0 0 auto;transform:translateY(-1px)}
+footer{margin-top:auto;padding:26px 4px 14px;text-align:center;color:var(--muted);font-size:12.5px}
+footer .credit{font-size:13px;color:var(--t);margin-bottom:10px;line-height:1.7}
+footer .credit .tel{color:var(--g);text-decoration:none;font-size:13px;letter-spacing:.3px}
+footer .links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+footer .links a{color:var(--g);border-bottom:1px dotted #9fc4bf;padding-bottom:1px}
+footer .fine{font-size:11.5px;color:#8aa19c;line-height:1.55;margin-top:6px}
+#privacy{display:none;margin:10px 0 0;text-align:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12.3px;color:var(--muted);line-height:1.65}
+#privacy.open{display:block}
+#privacy a{color:var(--g);border-bottom:1px dotted #9fc4bf}
+
+/* ---------- views ---------- */
+#views{flex:1;position:relative;display:none;overflow:hidden;background:var(--bg)}
+#views.on{display:block}
+#views iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+#views iframe.on{display:block}
+.loader{position:absolute;inset:0;display:none;place-items:center;background:var(--bg);z-index:5}
+.loader.on{display:grid}
+.spin{width:34px;height:34px;border:3px solid #d7e6e3;border-top-color:var(--g);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loader p{margin:12px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+
+/* ---------- tab bar ---------- */
+nav{flex:0 0 auto;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav a{display:grid;justify-items:center;gap:3px;font-size:11px;color:#7c918d;padding:3px 0;border-radius:10px}
+nav a .ti{height:22px;display:grid;place-items:center}
+nav a.on{color:var(--g);font-weight:700}
+nav a.on .ti{transform:translateY(-1px)}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo">
+          <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+            <g transform="rotate(-45 32 32)">
+              <rect x="10" y="24" width="44" height="16" rx="8" fill="#fff"/>
+              <path d="M32 24h14a8 8 0 0 1 0 16H32z" fill="#f59e0b"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h1>دواپيديا</h1>
+          <span class="en" dir="ltr">Dawapedia</span>
+          <p>أربع أدوات دوائية في مكان واحد</p>
+        </div>
+        <button id="shareBtn" type="button" aria-label="مشاركة التطبيق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/></svg><span>شارك</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="lead">اختار الأداة اللي تحتاجها:</div>
+
+    <div class="cards">
+      <a class="card" href="#/index">
+        <div class="ico drug">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <h2>فهرس الأدوية</h2>
+          <p>ابحث بالعربي أو الإنجليزي في أكثر من 25 ألف دواء بالتركيز والشكل.</p>
+        </div>
+        <div class="chev">‹</div>
+      </a>
+
+      <a class="card" href="#/quiz">
+        <div class="ico quiz">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <h2>فارما كويز</h2>
+          <p>اختبر معلوماتك الدوائية في تحدي سريع واعرف مستواك.</p>
+        </div>
+        <div class="chev">‹</div>
+      </a>
+
+      <a class="card" href="#/otc">
+        <div class="ico otc">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7.5" width="18" height="13" rx="3"/>
+            <path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/>
+            <path d="M12 11.5v5M9.5 14h5"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <h2>صيدلي OTC</h2>
+          <p>مساعد للشكاوى البسيطة: إيه الأدوية المتاحة بدون وصفة.</p>
+        </div>
+        <div class="chev">‹</div>
+      </a>
+
+      <a class="card" href="#/eda">
+        <div class="ico otc" style="background:#fdecea;color:#b3261e">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v5M12 17.8v.2"/></svg>
+        </div>
+        <div class="txt">
+          <h2>سحب وغش دوائي</h2>
+          <p>منشورات هيئة الدواء الرسمية، بتتحدث يوميا.</p>
+        </div>
+        <div class="chev">‹</div>
+      </a>
+    </div>
+
+    <footer>
+      <div class="credit"><div>فكرة وتصميم</div><div>عمر الجعفراوي</div><div><a class="tel" href="tel:+201025901223" dir="ltr">01025901223</a></div></div>
+      <div class="links">
+        <a href="mailto:hamdyomar532@gmail.com?subject=%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD%20%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%B9%20%D8%A7%D9%84%D8%B1%D9%81">اقتراح أو ملاحظة</a>
+        <a href="#" id="pp">الخصوصية</a>
+      </div>
+      <div id="privacy">
+        التطبيق لا يجمع بيانات شخصية ولا يطلب تسجيل دخول. الإعدادات المفضلة تُحفظ على جهازك فقط.
+        فيه عدّاد زيارات مجهول (GoatCounter) بيعدّ فتح كل قسم، من غير أي بيانات شخصية.
+        الأداة تعليمية، والبيانات مجمعة من مصادر عامة؛ راجع الصيدلية والنشرة قبل أي استخدام.
+        <a href="privacy.html">التفاصيل</a>
+      </div>
+      <div class="fine">بيانات مجمعة من مصادر عامة، راجع الصيدلية والنشرة.</div>
+      <div class="fine">© 2026 عمر الجعفراوي. جميع الحقوق محفوظة</div>
+    </footer>
+  </div>
+</main>
+
+<section id="views">
+  <div class="loader" id="loader"><div style="text-align:center"><div class="spin"></div><p>جاري التحميل…<br><span style="font-size:11px">أول مرة بس، بعدها بيشتغل أوفلاين</span></p></div></div>
+  <iframe id="f-index" data-src="drug.html" title="فهرس الأدوية" loading="lazy"></iframe>
+  <iframe id="f-quiz" data-src="quiz.html" title="فارما كويز" loading="lazy"></iframe>
+  <iframe id="f-otc" data-src="otc.html" title="صيدلي OTC" loading="lazy"></iframe>
+  <iframe id="f-eda" data-src="eda.html" title="سحب وغش دوائي" loading="lazy"></iframe>
+</section>
+
+<nav>
+  <a href="#/" data-tab="home">
+    <span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></span>
+    الرئيسية
+  </a>
+  <a href="#/index" data-tab="index">
+    <span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg></span>
+    الفهرس
+  </a>
+  <a href="#/quiz" data-tab="quiz">
+    <span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>
+    كويز
+  </a>
+  <a href="#/otc" data-tab="otc">
+    <span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="13" rx="3"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M12 11.5v5M9.5 14h5"/></svg></span>
+    صيدلي
+  </a>
+  <a href="#/eda" data-tab="eda">
+    <span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v5M12 17.8v.2"/></svg></span>
+    سحب
+  </a>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="shSheet" role="dialog" aria-modal="true" aria-label="مشاركة التطبيق"><div class="box"><h3>شارك دواپيديا</h3><div class="lnk" id="shLink"></div><button id="shCopy" type="button">نسخ اللينك</button><button id="shShare" type="button" style="display:none">مشاركة</button><button id="shClose" type="button">إغلاق</button></div></div>
+<script>
+(function(){
+  var URL_='https://is.gd/onshelfapp',TXT='دواپيديا - فهرس أدوية بالعربي والإنجليزي',tt;
+  function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
+  function copy(){
+    function fb(){try{var a=document.createElement('textarea');a.value=URL_;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99);var ok=document.execCommand('copy');document.body.removeChild(a);toast(ok?'اتنسخ اللينك':'انسخ اللينك: '+URL_)}catch(e){toast('انسخ اللينك: '+URL_)}}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(function(){toast('اتنسخ اللينك')},fb)}else fb();
+  }
+  var sh=document.getElementById('shSheet'),lk=document.getElementById('shLink'),cb=document.getElementById('shCopy'),ct;
+  function openSh(){lk.textContent=URL_;cb.textContent='نسخ اللينك';sh.classList.add('on')}
+  function closeSh(){sh.classList.remove('on')}
+  function done(){cb.textContent='تم النسخ';clearTimeout(ct);ct=setTimeout(function(){cb.textContent='نسخ اللينك'},2500)}
+  function manual(){try{var r=document.createRange();r.selectNodeContents(lk);var q=getSelection();q.removeAllRanges();q.addRange(r)}catch(e){}cb.textContent='حدد اللينك وانسخه'}
+  function doCopy(){
+    function fb(){try{var a=document.createElement('textarea');a.value=URL_;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99);var ok=document.execCommand('copy');document.body.removeChild(a);if(ok)done();else manual()}catch(e){manual()}}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(done,fb)}else fb();
+  }
+  cb.addEventListener('click',doCopy);
+  var shb=document.getElementById('shShare');
+  if(navigator.share){shb.style.display='block';shb.addEventListener('click',function(){navigator.share({text:TXT+'\n'+URL_}).catch(function(){})})}
+  document.getElementById('shClose').addEventListener('click',closeSh);
+  sh.addEventListener('click',function(e){if(e.target===sh)closeSh()});
+  document.getElementById('shareBtn').addEventListener('click',openSh);
+})();
+</script>
+<script>
+(function(){
+  var ROUTES={'/':'home','':'home','/index':'index','/quiz':'quiz','/otc':'otc','/eda':'eda'};
+  var home=document.getElementById('home'),views=document.getElementById('views'),
+      loader=document.getElementById('loader'),tabs=[].slice.call(document.querySelectorAll('nav a')),
+      frames={index:document.getElementById('f-index'),quiz:document.getElementById('f-quiz'),otc:document.getElementById('f-otc'),eda:document.getElementById('f-eda')},
+      loaded={},current=null;
+
+  function route(){
+    var h=location.hash.replace(/^#/,'')||'/';
+    var key=ROUTES.hasOwnProperty(h)?ROUTES[h]:'home';
+    show(key);
+  }
+
+  function show(key){
+    if(key===current)return;
+    current=key;
+    tabs.forEach(function(a){a.classList.toggle('on',a.getAttribute('data-tab')===key)});
+    if(key==='home'){
+      views.classList.remove('on');
+      home.style.display='flex';
+      loader.classList.remove('on');
+      for(var k in frames)frames[k].classList.remove('on');
+      home.scrollTop=home._st||0;
+      return;
+    }
+    home._st=home.scrollTop;
+    home.style.display='none';
+    views.classList.add('on');
+    for(var k2 in frames)frames[k2].classList.toggle('on',k2===key);
+    var f=frames[key];
+    if(!f)return;
+    if(loaded[key]){loader.classList.remove('on');return;}
+    loader.classList.add('on');
+    function boot(){
+      if(loaded[key]||f.getAttribute('src'))return;
+      f.addEventListener('load',function(){loaded[key]=true;loader.classList.remove('on')},{once:true});
+      f.src=f.getAttribute('data-src');
+    }
+    /* wait (briefly) for the service worker so the first open gets cached for offline */
+    if('serviceWorker' in navigator && navigator.serviceWorker.ready){
+      Promise.race([navigator.serviceWorker.ready,new Promise(function(r){setTimeout(r,700)})]).then(boot);
+    }else{boot();}
+  }
+
+  document.getElementById('pp').addEventListener('click',function(e){
+    e.preventDefault();document.getElementById('privacy').classList.toggle('open');
+  });
+
+  window.addEventListener('hashchange',route);
+  route();
+
+  if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  }
+})();
+</script>
+</body>
+</html>

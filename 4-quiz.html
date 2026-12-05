@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d3b2e">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="فارما كويز">
+<meta name="application-name" content="فارما كويز">
+<title>فارما كويز | تحدي الأدوية</title>
+<script>window.goatcounter={path:function(){return "/onshelf-app/quiz"}};</script>
+<script data-goatcounter="https://omar-pharma-quiz.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: linear-gradient(160deg, #0d3b2e 0%, #14532d 50%, #166534 100%); min-height: 100vh; color: #fff; display: flex; flex-direction: column; align-items: center; }
+  .app { width: 100%; max-width: 460px; padding: 20px 16px 32px; }
+  header { text-align: center; padding: 12px 0 8px; }
+  header .logo { font-size: 44px; }
+  header h1 { font-size: 26px; margin-top: 6px; }
+  header p { color: #b7e4c7; font-size: 14px; margin-top: 4px; }
+  .card { background: rgba(255,255,255,0.97); color: #1a2e22; border-radius: 18px; padding: 22px 18px; margin-top: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+  .modes { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .mode-btn, .btn { display: block; width: 100%; background: #166534; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 17px; font-weight: 600; cursor: pointer; transition: transform .1s, background .2s; }
+  .mode-btn small { display: block; font-weight: 400; font-size: 12.5px; color: #b7e4c7; margin-top: 3px; }
+  .mode-btn:hover, .btn:hover { background: #14532d; }
+  .mode-btn:active, .btn:active { transform: scale(.97); }
+  .mode-btn.danger { background: #7f1d1d; } .mode-btn.danger:hover { background: #991b1b; } .mode-btn.danger small { color: #fecaca; }
+  .btn.secondary { background: #e5e7eb; color: #1a2e22; } .btn.secondary:hover { background: #d1d5db; }
+  .hud { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #dcfce7; margin-top: 14px; }
+  .hud .score { background: rgba(255,255,255,.15); padding: 4px 12px; border-radius: 20px; }
+  .progress { height: 8px; background: rgba(255,255,255,.2); border-radius: 10px; margin-top: 10px; overflow: hidden; }
+  .progress > div { height: 100%; background: #4ade80; border-radius: 10px; transition: width .3s; }
+  .q-text { font-size: 20px; font-weight: 700; line-height: 1.5; }
+  .q-tag { display: inline-block; background: #dcfce7; color: #14532d; font-size: 12px; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .q-tag.inter { background: #fee2e2; color: #7f1d1d; }
+  .answers { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .ans { background: #f3f4f6; border: 2px solid #e5e7eb; border-radius: 12px; padding: 13px 14px; font-size: 16px; text-align: right; cursor: pointer; transition: all .15s; color: #1a2e22; }
+  .ans:hover:not(:disabled) { border-color: #166534; }
+  .ans:disabled { cursor: default; }
+  .ans.correct { background: #dcfce7; border-color: #16a34a; font-weight: 700; }
+  .ans.wrong { background: #fee2e2; border-color: #ef4444; }
+  .explain { margin-top: 14px; background: #fffbeb; border-right: 4px solid #f59e0b; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.7; color: #444; }
+  .explain .se { display: block; margin-top: 6px; color: #7f1d1d; font-size: 13px; }
+  .next-btn { margin-top: 14px; }
+  .result-emoji { font-size: 54px; text-align: center; }
+  .result-score { text-align: center; font-size: 40px; font-weight: 800; color: #166534; margin: 8px 0; }
+  .result-msg { text-align: center; color: #555; margin-bottom: 16px; }
+  .best { text-align: center; font-size: 13px; color: #888; margin-top: 12px; }
+  .disclaimer { margin-top: 18px; font-size: 11.5px; color: #b7e4c7; text-align: center; line-height: 1.7; }
+  .credit { margin-top: 12px; text-align: center; font-size: 13px; font-weight: 700; color: #fde68a; }
+  .about { margin-top: 14px; font-size: 13.5px; }
+  .about summary { cursor: pointer; font-weight: 700; color: #166534; }
+  .about p { color: #444; line-height: 1.8; margin-top: 8px; }
+  .foot-links { margin-top: 10px; text-align: center; font-size: 12px; }
+  .suggest { font-size: 12.5px; }
+  .sg-title { font-weight: 700; color: #14532d; font-size: 13.5px; }
+  .suggest input, .suggest textarea { width: 100%; margin-top: 7px; padding: 7px 9px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 13px; color: #1a2e22; background: #fff; }
+  .suggest input:focus, .suggest textarea:focus { outline: none; border-color: #166534; }
+  .suggest textarea { resize: none; min-height: 0; height: 58px; line-height: 1.5; }
+  .sg-row { display: flex; gap: 8px; margin-top: 7px; align-items: stretch; }
+  .sg-row input { flex: 1; margin-top: 0; }
+  .suggest .btn.sg-send { width: auto; flex: 0 0 auto; margin: 0; padding: 7px 16px; font-size: 13.5px; border-radius: 8px; }
+  .sg-note { margin-top: 6px; font-size: 11.5px; color: #7f1d1d; line-height: 1.5; }
+  .foot-links a { color: #b7e4c7; }
+  .ad-slot { margin-top: 14px; background: #f9fafb; border: 1px dashed #9ca3af; border-radius: 12px; padding: 12px; text-align: center; font-size: 13px; color: #4b5563; }
+  .ad-slot a { color: #166534; text-decoration: none; font-weight: 700; }
+  .ad-slot img { max-width: 100%; border-radius: 8px; display: block; margin: 0 auto 6px; }
+  .ad-slot .ad-label { display: block; font-size: 10px; color: #9ca3af; margin-bottom: 4px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">💊</div>
+    <h1>فارما كويز</h1>
+    <p>اختبر معلوماتك الدوائية: الاسم التجاري والعلمي والاستخدام والمتداخلات</p>
+  </header>
+  <div id="start-screen" class="card">
+    <p style="font-size:15px; line-height:1.8;">اختر نوع التحدي. كل جولة 10 أسئلة عشوائية، وبعد كل إجابة شرح سريع وأهم الآثار الجانبية.</p>
+    <details class="about">
+      <summary>عن اللعبة وطريقة اللعب</summary>
+      <p>فارما كويز لعبة تعليمية للصيادلة وطلبة الصيدلة ومساعديهم، بتدربك على معلومات الأدوية المنتشرة في السوق المصري: الاسم التجاري والمادة الفعالة والاستخدام وأهم الآثار الجانبية، بالإضافة لقسم خاص بالمتداخلات الدوائية.</p>
+      <p>طريقة اللعب: اختر نوع التحدي، وأجب على 10 أسئلة عشوائية في كل جولة. بعد كل إجابة يظهر لك الشرح وأهم الآثار الجانبية للدواء، وفي أسئلة المتداخلات تعرف ماذا قد يحدث عند الجمع الخاطئ بين دوائين. نتيجتك الأفضل تُحفظ على جهازك فقط.</p>
+      <p>المحتوى راجعه صيدلي، واللعبة للتعلم والتدريب وليست بديلاً عن النشرة الدوائية أو استشارة الطبيب والصيدلي.</p>
+    </details>
+    <div class="modes">
+      <button class="mode-btn" onclick="startQuiz('mixed')">تحدي شامل<small>أسماء علمية + استخدامات + متداخلات</small></button>
+      <button class="mode-btn" onclick="startQuiz('names')">الاسم التجاري والعلمي<small>ما هو المادة الفعالة في هذا الدواء؟</small></button>
+      <button class="mode-btn" onclick="startQuiz('uses')">الاستخدامات<small>ما هو استخدام هذا الدواء؟</small></button>
+      <button class="mode-btn danger" onclick="startQuiz('interactions')">المتداخلات الدوائية<small>أي دواء لا يجب تناوله مع هذا الدواء؟</small></button>
+    </div>
+    <div class="best" id="best-score"></div>
+    <div id="ad-home"></div>
+  </div>
+  <div id="quiz-screen" class="hidden">
+    <div class="hud">
+      <span>سؤال <span id="q-num">1</span> من <span id="q-total">10</span></span>
+      <span class="score">النقاط: <span id="score">0</span></span>
+    </div>
+    <div class="progress"><div id="progress-bar" style="width:0%"></div></div>
+    <div class="card">
+      <span class="q-tag" id="q-tag"></span>
+      <div class="q-text" id="q-text"></div>
+      <div class="answers" id="answers"></div>
+      <div id="explain" class="explain hidden"></div>
+      <button id="next-btn" class="btn next-btn hidden" onclick="nextQuestion()">السؤال التالي</button>
+    </div>
+  </div>
+  <div id="result-screen" class="card hidden">
+    <div class="result-emoji" id="result-emoji">🏆</div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <button class="btn" onclick="restart()">العب مرة أخرى</button>
+    <button class="btn secondary" style="margin-top:10px" onclick="goHome()">القائمة الرئيسية</button>
+    <div class="best" id="best-result"></div>
+    <div id="ad-result"></div>
+  </div>
+  <div class="disclaimer">هذا الكويز لأغراض التعلم والتدريب فقط، وليس مصدراً للنصيحة الطبية أو الدوائية. راجع النشرة الدوائية أو الطبيب والصيدلي قبل أي قرار علاجي.</div>
+  <div class="credit">فكرة وتصميم عمر الجعفراوي</div>
+  <div class="foot-links"><a href="privacy.html">سياسة الخصوصية</a> <span style="color:#b7e4c7;opacity:.6">·</span> <a href="#" id="sg-toggle" onclick="toggleSuggest();return false;">اقتراح أو ملاحظة</a></div>
+  <div id="sg-box" class="card suggest hidden" style="margin-top:12px;padding:12px 12px 10px">
+    <div class="sg-title">اقتراح أو ملاحظة</div>
+    <textarea id="sg-text" rows="2" placeholder="اكتب اقتراحك هنا..."></textarea>
+    <div class="sg-row">
+      <input id="sg-name" type="text" placeholder="اسمك (اختياري)">
+      <button class="btn sg-send" type="button" onclick="sendSuggestion()">إرسال</button>
+    </div>
+    <div class="sg-note" id="sg-note"></div>
+  </div>
+</div>
+<script>
+/* ========== مساحة الإعلان ==========
+   لتغيير الإعلان: عدّل القيم هنا فقط ثم ارفع الملف من جديد.
+   - enabled: false لإخفاء الإعلان تماماً.
+   - text: نص الإعلان، link: الرابط عند الضغط (اتركه فاضياً بدون رابط).
+   - imageUrl: رابط صورة إعلان (اتركه فاضياً لإعلان نصي فقط). */
+const AD = {
+  enabled: false,
+  text: "مساحة إعلانية",
+  link: "",
+  imageUrl: ""
+};
+function renderAd(elId) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!AD.enabled) { el.innerHTML = ''; return; }
+  let inner = '<span class="ad-label">إعلان</span>';
+  if (AD.imageUrl) inner += '<img src="' + AD.imageUrl + '" alt="إعلان">';
+  const body = AD.text || "مساحة إعلانية";
+  inner += AD.link ? '<a href="' + AD.link + '" target="_blank" rel="noopener">' + body + '</a>' : '<span>' + body + '</span>';
+  el.innerHTML = '<div class="ad-slot">' + inner + '</div>';
+}
+renderAd('ad-home');
+renderAd('ad-result');
+const DRUGS = [{"trade": "Panadol (بنادول)", "generic": "Paracetamol (باراسيتامول)", "use": "مسكن للألم وخافض للحرارة", "cat": "مسكن", "se": "آمن غالباً، والجرعة الزائدة تضر الكبد"}, {"trade": "Brufen (بروفين)", "generic": "Ibuprofen (إيبوبروفين)", "use": "مسكن ومضاد للالتهاب وخافض للحرارة", "cat": "مسكن ومضاد التهاب", "se": "حرقان بالمعدة، غثيان، وقد يزيد خطر نزيف المعدة"}, {"trade": "Cataflam (كتافلام)", "generic": "Diclofenac potassium (ديكلوفيناك بوتاسيوم)", "use": "مسكن ومضاد للالتهاب", "cat": "مسكن ومضاد التهاب", "se": "حرقان بالمعدة، غثيان، وقد يزيد خطر نزيف المعدة"}, {"trade": "Voltaren (فولتارين)", "generic": "Diclofenac sodium (ديكلوفيناك صوديوم)", "use": "مضاد للالتهاب ومسكن لآلام المفاصل", "cat": "مسكن ومضاد التهاب", "se": "حرقان بالمعدة، غثيان، وقد يزيد خطر نزيف المعدة"}, {"trade": "Aspirin (أسبرين)", "generic": "Acetylsalicylic acid (حمض أسيتيل الساليسيليك)", "use": "مسكن وخافض حرارة، وبجرعة صغيرة واقي من الجلطات", "cat": "مسكن ومضاد التهاب", "se": "حرقان بالمعدة، وقد يزيد خطر النزيف"}, {"trade": "Ketofan (كيتوفان)", "generic": "Ketoprofen (كيتوبروفين)", "use": "مضاد للالتهاب ومسكن", "cat": "مسكن ومضاد التهاب", "se": "حرقان بالمعدة، غثيان، وقد يزيد خطر نزيف المعدة"}, {"trade": "Celebrex (سيليبريكس)", "generic": "Celecoxib (سيليكوكسيب)", "use": "مضاد للالتهاب لآلام المفاصل", "cat": "مسكن ومضاد التهاب", "se": "اضطراب معدة، وقد يرفع الضغط"}, {"trade": "Mobic (موبيك)", "generic": "Meloxicam (ميلوكسيكام)", "use": "مضاد للالتهاب لآلام المفاصل والخشونة", "cat": "مسكن ومضاد التهاب", "se": "حرقان بالمعدة، غثيان، وقد يزيد خطر نزيف المعدة"}, {"trade": "Arcoxia (أركوكسيا)", "generic": "Etoricoxib (إيتوريكوكسيب)", "use": "مضاد للالتهاب لآلام المفاصل والنقرس الحاد", "cat": "مسكن ومضاد التهاب", "se": "قد يرفع الضغط، تورم بالساقين"}, {"trade": "Feldene (فيلدين)", "generic": "Piroxicam (بيروكسيكام)", "use": "مضاد للالتهاب ومسكن", "cat": "مسكن ومضاد التهاب", "se": "حرقان بالمعدة، غثيان، وقد يزيد خطر نزيف المعدة"}, {"trade": "Indocid (إندوسيد)", "generic": "Indomethacin (إندوميثاسين)", "use": "مضاد للالتهاب القوي", "cat": "مسكن ومضاد التهاب", "se": "حرقان معدة، دوخة، صداع"}, {"trade": "Ponstan (بونستان)", "generic": "Mefenamic acid (حمض الميفيناميك)", "use": "مسكن لآلام الدورة والأسنان", "cat": "مسكن ومضاد التهاب", "se": "إسهال، اضطراب معدة"}, {"trade": "Tramal (ترامال)", "generic": "Tramadol (ترامادول)", "use": "مسكن قوي للألم المتوسط والشديد", "cat": "مسكن", "se": "غثيان، دوخة، إمساك، وقد يسبب اعتماد"}, {"trade": "Sulide (سوليد)", "generic": "Nimesulide (نيميسوليد)", "use": "مضاد للالتهاب ومسكن", "cat": "مسكن ومضاد التهاب", "se": "اضطراب معدة، وقد يؤثر على الكبد"}, {"trade": "Ketesse (كيتيس)", "generic": "Dexketoprofen (ديكسكيتوبروفين)", "use": "مسكن سريع المفعول", "cat": "مسكن ومضاد التهاب", "se": "حرقان بالمعدة، غثيان، وقد يزيد خطر نزيف المعدة"}, {"trade": "Paracetamol Extra (بنادول إكسترا)", "generic": "Paracetamol + Caffeine (باراسيتامول + كافيين)", "use": "مسكن أقوى للصداع", "cat": "مسكن", "se": "أرق أو خفقان من الكافيين"}, {"trade": "Augmentin (أوجمنتين)", "generic": "Amoxicillin + Clavulanic acid (أموكسيسيللين + كلافولانيك)", "use": "مضاد حيوي واسع المجال", "cat": "مضاد حيوي", "se": "غثيان، إسهال، ورد فعل تحسسي أحياناً"}, {"trade": "Amoxil (أموكسيل)", "generic": "Amoxicillin (أموكسيسيللين)", "use": "مضاد حيوي من البنسلين", "cat": "مضاد حيوي", "se": "غثيان، إسهال، ورد فعل تحسسي أحياناً"}, {"trade": "Zithromax (زيثروماكس)", "generic": "Azithromycin (أزيثروميسين)", "use": "مضاد حيوي من الماكروليد", "cat": "مضاد حيوي", "se": "إسهال، غثيان، وأحياناً تأثير على كهربية القلب"}, {"trade": "Cipro (سيبرو)", "generic": "Ciprofloxacin (سيبروفلوكساسين)", "use": "مضاد حيوي من الفلوروكينولون", "cat": "مضاد حيوي", "se": "غثيان، دوخة، وأحياناً ألم بالأوتار"}, {"trade": "Ceporex (سيبوركس)", "generic": "Cephalexin (سيفاليكسين)", "use": "مضاد حيوي من السيفالوسبورين", "cat": "مضاد حيوي", "se": "غثيان، إسهال، ورد فعل تحسسي أحياناً"}, {"trade": "Zinnat (زينات)", "generic": "Cefuroxime (سيفيوروكسيم)", "use": "مضاد حيوي من السيفالوسبورين", "cat": "مضاد حيوي", "se": "غثيان، إسهال، ورد فعل تحسسي أحياناً"}, {"trade": "Rocephin (روسيفين)", "generic": "Ceftriaxone (سيفترياكسون)", "use": "مضاد حيوي حقن واسع المجال", "cat": "مضاد حيوي", "se": "ألم مكان الحقن، إسهال"}, {"trade": "Suprax (سوبراكس)", "generic": "Cefixime (سيفيكسيم)", "use": "مضاد حيوي من السيفالوسبورين", "cat": "مضاد حيوي", "se": "غثيان، إسهال، ورد فعل تحسسي أحياناً"}, {"trade": "Vibramycin (فيبراميسين)", "generic": "Doxycycline (دوكسيسيكلين)", "use": "مضاد حيوي من التتراسيكلين", "cat": "مضاد حيوي", "se": "حساسية من الشمس، حرقان معدة، يؤثر على أسنان الأطفال"}, {"trade": "Flagyl (فلاجيل)", "generic": "Metronidazole (ميترونيدازول)", "use": "علاج العدوى الطفيلية والبكتيريا اللاهوائية", "cat": "مضاد حيوي", "se": "طعم معدني بالفم، غثيان، ويمنع الكحول معه"}, {"trade": "Antinal (أنتينال)", "generic": "Nifuroxazide (نيفروكسازيد)", "use": "مطهر معوي لعلاج الإسهال", "cat": "مضاد حيوي", "se": "آمن غالباً، حساسية نادرة"}, {"trade": "Dalacin C (دالاسين سي)", "generic": "Clindamycin (كلينداميسين)", "use": "مضاد حيوي لعدوى الأسنان والجلد والعظام", "cat": "مضاد حيوي", "se": "إسهال قد يكون شديداً (قولون غشائي)"}, {"trade": "Tavanic (تافانيك)", "generic": "Levofloxacin (ليفوفلوكساسين)", "use": "مضاد حيوي من الفلوروكينولون", "cat": "مضاد حيوي", "se": "غثيان، دوخة، وأحياناً ألم بالأوتار"}, {"trade": "Erythrocin (إريثروميسين)", "generic": "Erythromycin (إريثروميسين)", "use": "مضاد حيوي من الماكروليد", "cat": "مضاد حيوي", "se": "اضطراب معدة شديد أحياناً"}, {"trade": "Klacid (كلاسيد)", "generic": "Clarithromycin (كلاريثروميسين)", "use": "مضاد حيوي من الماكروليد، ويستخدم لجرثومة المعدة", "cat": "مضاد حيوي", "se": "طعم مر بالفم، غثيان"}, {"trade": "Septrin (سبترين)", "generic": "Co-trimoxazole (كوتريموكسازول)", "use": "مضاد حيوي مركب", "cat": "مضاد حيوي", "se": "غثيان، طفح جلدي، وأحياناً تأثير على الدم والكلية"}, {"trade": "Macrobid (ماكروبيد)", "generic": "Nitrofurantoin (نيتروفيورانتوين)", "use": "مضاد حيوي لعدوى المسالك البولية", "cat": "مضاد حيوي", "se": "غثيان، وقد يغيّر لون البول للغامق"}, {"trade": "Avelox (أفيلوكس)", "generic": "Moxifloxacin (موكسيفلوكساسين)", "use": "مضاد حيوي من الفلوروكينولون", "cat": "مضاد حيوي", "se": "غثيان، دوخة، تأثير على كهربية القلب"}, {"trade": "Amikin (أميكين)", "generic": "Amikacin (أميكاسين)", "use": "مضاد حيوي حقن من الأمينوجليكوسيد", "cat": "مضاد حيوي", "se": "قد يؤثر على الكلية والسمع"}, {"trade": "Vancocin (فانكوسين)", "generic": "Vancomycin (فانكومايسين)", "use": "مضاد حيوي وريدي للعدوى المقاومة", "cat": "مضاد حيوي", "se": "قد يؤثر على الكلية، احمرار بالوجه أثناء التنقيط"}, {"trade": "Rifadin (ريفادين)", "generic": "Rifampicin (ريفامبيسين)", "use": "مضاد حيوي لعلاج الدرن (السل)", "cat": "مضاد حيوي", "se": "يحوّل لون البول والدموع للبرتقالي، يؤثر على الكبد"}, {"trade": "Omnicef (أومنيسيف)", "generic": "Cefdinir (سيفدينير)", "use": "مضاد حيوي من السيفالوسبورين", "cat": "مضاد حيوي", "se": "غثيان، إسهال، ورد فعل تحسسي أحياناً"}, {"trade": "Nexium (نيكسيوم)", "generic": "Esomeprazole (إيزوميبرازول)", "use": "علاج الحموضة وارتجاع المريء وقرحة المعدة", "cat": "معدة", "se": "صداع، غثيان، والاستخدام الطويل قد يقلل فيتامين ب12 والماغنسيوم"}, {"trade": "Omepral (أوميبرال)", "generic": "Omeprazole (أوميبرازول)", "use": "علاج الحموضة وقرحة المعدة", "cat": "معدة", "se": "صداع، إسهال، والاستخدام الطويل قد يقلل فيتامين ب12"}, {"trade": "Pantozol (بانتوزول)", "generic": "Pantoprazole (بانتوبرازول)", "use": "علاج الحموضة وارتجاع المريء", "cat": "معدة", "se": "صداع، إسهال أو إمساك"}, {"trade": "Lanzor (لانزور)", "generic": "Lansoprazole (لانزوبرازول)", "use": "علاج الحموضة وقرحة المعدة", "cat": "معدة", "se": "صداع، إسهال أو إمساك"}, {"trade": "Pariet (بارييت)", "generic": "Rabeprazole (رابيبرازول)", "use": "علاج الحموضة وارتجاع المريء", "cat": "معدة", "se": "صداع، إسهال أو إمساك"}, {"trade": "Motilium (موتيليوم)", "generic": "Domperidone (دومبيريدون)", "use": "مضاد للقيء والغثيان", "cat": "معدة", "se": "جفاف فم، ونادراً تأثير على كهربية القلب"}, {"trade": "Primperan (بريمبيران)", "generic": "Metoclopramide (ميتوكلوبراميد)", "use": "مضاد للقيء والغثيان", "cat": "معدة", "se": "نعاس، وأحياناً تشنجات عضلية"}, {"trade": "Zofran (زوفران)", "generic": "Ondansetron (أوندانسيترون)", "use": "مضاد قوي للقيء خاصة مع الكيماوي", "cat": "معدة", "se": "صداع، إمساك"}, {"trade": "Imodium (إيموديوم)", "generic": "Loperamide (لوبيراميد)", "use": "يوقف الإسهال", "cat": "معدة", "se": "إمساك، دوخة"}, {"trade": "Buscopan (بسكوبان)", "generic": "Hyoscine butylbromide (هيوسين)", "use": "مضاد للتقلصات والمغص", "cat": "معدة", "se": "جفاف فم، زغللة، تسرع بالنبض"}, {"trade": "Colona (كولونا)", "generic": "Mebeverine (ميفيرين)", "use": "مضاد لتقلصات القولون العصبي", "cat": "معدة", "se": "آمن غالباً، حساسية نادرة"}, {"trade": "Laxolyac (لاكسولاك)", "generic": "Lactulose (لاكتيولوز)", "use": "ملين للإمساك، ولعلاج اعتلال المخ الكبدي", "cat": "معدة", "se": "غازات وانتفاخ، إسهال بالجرعة الزائدة"}, {"trade": "Dulcolax (دولكولاكس)", "generic": "Bisacodyl (بيزاكوديل)", "use": "ملين للإمساك", "cat": "معدة", "se": "مغص، إسهال"}, {"trade": "Disflatyl (ديسفلاتيل)", "generic": "Simethicone (سيميثيكون)", "use": "طارد للغازات والانتفاخ", "cat": "معدة", "se": "آمن غالباً"}, {"trade": "Ulsanic (ألسانيك)", "generic": "Sucralfate (سوكرالفات)", "use": "يغلف ويحمي قرحة المعدة", "cat": "معدة", "se": "إمساك"}, {"trade": "Creon (كريون)", "generic": "Pancreatin (بانكرياتين)", "use": "إنزيمات هاضمة لقصور البنكرياس", "cat": "معدة", "se": "غثيان، انتفاخ"}, {"trade": "Concor (كونكور)", "generic": "Bisoprolol (بيزوبرولول)", "use": "علاج ضغط الدم المرتفع وأمراض القلب", "cat": "ضغط وقلب", "se": "بطء النبض، برودة الأطراف، تعب"}, {"trade": "Norvasc (نورفاسك)", "generic": "Amlodipine (أملوديبين)", "use": "خافض لضغط الدم المرتفع", "cat": "ضغط وقلب", "se": "تورم بالكاحلين، صداع، احمرار بالوجه"}, {"trade": "Capoten (كابوتين)", "generic": "Captopril (كابتوبريل)", "use": "خافض للضغط وحماية القلب والكلية", "cat": "ضغط وقلب", "se": "سعال جاف، دوخة، ارتفاع البوتاسيوم"}, {"trade": "Renitec (رينيتك)", "generic": "Enalapril (إنالابريل)", "use": "خافض للضغط", "cat": "ضغط وقلب", "se": "سعال جاف، دوخة"}, {"trade": "Zestril (زيستريل)", "generic": "Lisinopril (ليزينوبريل)", "use": "خافض للضغط", "cat": "ضغط وقلب", "se": "سعال جاف، دوخة، ارتفاع البوتاسيوم"}, {"trade": "Cozaar (كوزار)", "generic": "Losartan (لوسارتان)", "use": "خافض للضغط", "cat": "ضغط وقلب", "se": "دوخة، ارتفاع البوتاسيوم"}, {"trade": "Diovan (ديوفان)", "generic": "Valsartan (فالسارتان)", "use": "خافض للضغط", "cat": "ضغط وقلب", "se": "دوخة، انخفاض الضغط، تعب"}, {"trade": "Micardis (ميكارديس)", "generic": "Telmisartan (تلميسارتان)", "use": "خافض للضغط", "cat": "ضغط وقلب", "se": "دوخة، انخفاض الضغط، تعب"}, {"trade": "Tenormin (تينورمين)", "generic": "Atenolol (أتينولول)", "use": "خافض للضغط ومنظم للنبض", "cat": "ضغط وقلب", "se": "بطء النبض، تعب، برودة الأطراف"}, {"trade": "Betaloc (بيتالوك)", "generic": "Metoprolol (ميتوبرولول)", "use": "خافض للضغط ومنظم للنبض", "cat": "ضغط وقلب", "se": "بطء النبض، تعب"}, {"trade": "Dilatrend (ديلاترند)", "generic": "Carvedilol (كارفيديلول)", "use": "خافض للضغط وهبوط القلب", "cat": "ضغط وقلب", "se": "دوخة، بطء النبض"}, {"trade": "Tildiem (تيلديم)", "generic": "Diltiazem (ديلتيازيم)", "use": "خافض للضغط وعلاج الذبحة", "cat": "ضغط وقلب", "se": "تورم بالكاحلين، بطء النبض، إمساك"}, {"trade": "Isoptin (أيزوبتين)", "generic": "Verapamil (فيراباميل)", "use": "خافض للضغط ومنظم للنبض", "cat": "ضغط وقلب", "se": "إمساك، بطء النبض"}, {"trade": "Lasix (لازيكس)", "generic": "Furosemide (فيوروسيميد)", "use": "مدر قوي للبول ولعلاج التورم", "cat": "ضغط وقلب", "se": "كثرة التبول، نقص البوتاسيوم، دوخة"}, {"trade": "Esidrex (إسيدريكس)", "generic": "Hydrochlorothiazide (هيدروكلوروثيازيد)", "use": "مدر للبول وخافض للضغط", "cat": "ضغط وقلب", "se": "نقص البوتاسيوم، ارتفاع حمض اليوريك"}, {"trade": "Aldactone (ألداكتون)", "generic": "Spironolactone (سبيرونولاكتون)", "use": "مدر يحافظ على البوتاسيوم", "cat": "ضغط وقلب", "se": "ارتفاع البوتاسيوم، تثدي عند الرجال أحياناً"}, {"trade": "Natrilix (ناتريليكس)", "generic": "Indapamide (إنداباميد)", "use": "مدر وخافض للضغط", "cat": "ضغط وقلب", "se": "نقص البوتاسيوم، دوخة"}, {"trade": "Nitroderm (نيتروديرم)", "generic": "Nitroglycerin (نيتروجليسرين)", "use": "توسيع الشرايين لعلاج الذبحة الصدرية", "cat": "ضغط وقلب", "se": "صداع شديد، هبوط الضغط، احمرار الوجه"}, {"trade": "Cordarone (كوردارون)", "generic": "Amiodarone (أميودارون)", "use": "علاج اضطراب نظم القلب", "cat": "ضغط وقلب", "se": "يؤثر على الغدة والكبد والعين مع الاستخدام الطويل"}, {"trade": "Lanoxin (لانوكسين)", "generic": "Digoxin (ديجوكسين)", "use": "تقوية عضلة القلب وتنظيم النبض", "cat": "ضغط وقلب", "se": "غثيان، اضطراب رؤية، وسمية عند زيادة التركيز"}, {"trade": "Nebilet (نيبيليت)", "generic": "Nebivolol (نيبيفولول)", "use": "خافض للضغط", "cat": "ضغط وقلب", "se": "بطء النبض، صداع"}, {"trade": "Tritace (تريتاس)", "generic": "Ramipril (راميبريل)", "use": "خافض للضغط وحماية القلب", "cat": "ضغط وقلب", "se": "سعال جاف، دوخة"}, {"trade": "Glucophage (جلوكوفاج)", "generic": "Metformin (ميتفورمين)", "use": "علاج السكري من النوع الثاني", "cat": "سكر", "se": "إسهال، غثيان، طعم معدني، والاستخدام الطويل قد يقلل فيتامين ب12"}, {"trade": "Amaryl (أماريل)", "generic": "Glimepiride (جليميبيريد)", "use": "علاج السكري من النوع الثاني", "cat": "سكر", "se": "انخفاض سكر الدم، زيادة وزن"}, {"trade": "Diamicron (دياميكرون)", "generic": "Gliclazide (جليكلازيد)", "use": "علاج السكري من النوع الثاني", "cat": "سكر", "se": "انخفاض سكر الدم"}, {"trade": "Galvus (جالفوس)", "generic": "Vildagliptin (فيلداجلبتين)", "use": "علاج السكري من النوع الثاني", "cat": "سكر", "se": "صداع، دوخة، ونادراً التهاب بالبنكرياس"}, {"trade": "Januvia (جانوفيا)", "generic": "Sitagliptin (سيتاجلبتين)", "use": "علاج السكري من النوع الثاني", "cat": "سكر", "se": "نزلات برد، ألم بالمفاصل أحياناً"}, {"trade": "Jardiance (جارديانس)", "generic": "Empagliflozin (إمباجليفلوزين)", "use": "علاج السكري بطرح السكر في البول", "cat": "سكر", "se": "عدوى فطرية بالمنطقة التناسلية، كثرة تبول، عطش"}, {"trade": "Forxiga (فوركسيجا)", "generic": "Dapagliflozin (داباجليفلوزين)", "use": "علاج السكري بطرح السكر في البول", "cat": "سكر", "se": "عدوى بولية وتناسلية، عطش"}, {"trade": "Actos (أكتوس)", "generic": "Pioglitazone (بيوجليتازون)", "use": "علاج السكري من النوع الثاني", "cat": "سكر", "se": "زيادة وزن، احتباس سوائل"}, {"trade": "Lantus (لانتوس)", "generic": "Insulin glargine (أنسولين جلارجين)", "use": "أنسولين طويل المفعول لعلاج السكري", "cat": "سكر", "se": "انخفاض سكر الدم، زيادة وزن، ألم مكان الحقن"}, {"trade": "NovoRapid (نوفورابيد)", "generic": "Insulin aspart (أنسولين أسبارت)", "use": "أنسولين سريع المفعول مع الوجبات", "cat": "سكر", "se": "انخفاض سكر الدم"}, {"trade": "Trajenta (تراجينتا)", "generic": "Linagliptin (ليناجلبتين)", "use": "علاج السكري من النوع الثاني", "cat": "سكر", "se": "نزلات برد، ونادراً التهاب بالبنكرياس"}, {"trade": "Victoza (فيكتوزا)", "generic": "Liraglutide (ليراجلوتيد)", "use": "علاج السكري ويساعد على إنقاص الوزن", "cat": "سكر", "se": "غثيان، قيء، ونادراً التهاب بالبنكرياس"}, {"trade": "Lipitor (ليبيتور)", "generic": "Atorvastatin (أتورفاستاتين)", "use": "خافض للكوليسترول", "cat": "كوليسترول", "se": "ألم بالعضلات، اضطراب هضمي، ارتفاع إنزيمات الكبد"}, {"trade": "Crestor (كريستور)", "generic": "Rosuvastatin (روزوفاستاتين)", "use": "خافض للكوليسترول", "cat": "كوليسترول", "se": "ألم بالعضلات، اضطراب هضمي"}, {"trade": "Zocor (زوكور)", "generic": "Simvastatin (سيمفاستاتين)", "use": "خافض للكوليسترول", "cat": "كوليسترول", "se": "ألم بالعضلات، ويتداخل مع مضادات حيوية كثيرة"}, {"trade": "Lipanthyl (ليبانثيل)", "generic": "Fenofibrate (فينوفايبرات)", "use": "خافض للدهون الثلاثية", "cat": "كوليسترول", "se": "اضطراب معدة، ارتفاع إنزيمات الكبد"}, {"trade": "Plavix (بلافيكس)", "generic": "Clopidogrel (كلوبيدوجريل)", "use": "مضاد لتجلط الدم بعد الجلطات والدعامات", "cat": "سيولة", "se": "زيادة خطر النزيف وسهولة ظهور كدمات"}, {"trade": "Clexane (كليكسان)", "generic": "Enoxaparin (إينوكسابارين)", "use": "مضاد للتجلط حقن تحت الجلد", "cat": "سيولة", "se": "نزيف، كدمات مكان الحقن"}, {"trade": "Marevan (ماريفان)", "generic": "Warfarin (وارفارين)", "use": "مضاد للتجلط يحتاج متابعة تحليل INR", "cat": "سيولة", "se": "نزيف، ويتأثر بأدوية وأطعمة كثيرة"}, {"trade": "Xarelto (زارلتو)", "generic": "Rivaroxaban (ريفاروكسابان)", "use": "مضاد للتجلط فموي", "cat": "سيولة", "se": "زيادة خطر النزيف وسهولة ظهور كدمات"}, {"trade": "Eliquis (إليكويس)", "generic": "Apixaban (أبيكسابان)", "use": "مضاد للتجلط فموي", "cat": "سيولة", "se": "زيادة خطر النزيف وسهولة ظهور كدمات"}, {"trade": "Zyrtec (زيرتك)", "generic": "Cetirizine (سيتيريزين)", "use": "مضاد للحساسية", "cat": "حساسية", "se": "نعاس، جفاف بالفم"}, {"trade": "Claritin (كلاريتين)", "generic": "Loratadine (لوراتادين)", "use": "مضاد للحساسية", "cat": "حساسية", "se": "صداع، تعب، نعاس أقل من القديمة"}, {"trade": "Telfast (تلفاست)", "generic": "Fexofenadine (فيكسوفينادين)", "use": "مضاد للحساسية لا يسبب نعاساً غالباً", "cat": "حساسية", "se": "صداع أحياناً"}, {"trade": "Allerfin (أليرفين)", "generic": "Chlorpheniramine (كلورفينيرامين)", "use": "مضاد حساسية قديم يسبب نعاساً", "cat": "حساسية", "se": "نعاس شديد، جفاف فم"}, {"trade": "Atarax (أتاراكس)", "generic": "Hydroxyzine (هيدروكسيزين)", "use": "مضاد للحساسية والهرش ومهدئ", "cat": "حساسية", "se": "نعاس شديد"}, {"trade": "Deslor (ديسلور)", "generic": "Desloratadine (ديسلوراتادين)", "use": "مضاد للحساسية", "cat": "حساسية", "se": "صداع، تعب"}, {"trade": "Singulair (سنجولير)", "generic": "Montelukast (مونتيلوكاست)", "use": "علاج الربو وحساسية الأنف", "cat": "حساسية", "se": "صداع، وأحياناً تغيرات مزاجية"}, {"trade": "Ventolin (فينتولين)", "generic": "Salbutamol (سالبوتامول)", "use": "موسع للشعب الهوائية لعلاج الربو", "cat": "صدر وكحة", "se": "رعشة، سرعة ضربات القلب، عصبية"}, {"trade": "Pulmicort (بيولميكورت)", "generic": "Budesonide (بوديزونيد)", "use": "كورتيزون استنشاقي للربو", "cat": "صدر وكحة", "se": "بحة صوت، التهاب فم فطري، يجب المضمضة بعده"}, {"trade": "Flixotide (فليكسوتيد)", "generic": "Fluticasone (فلوتيكازون)", "use": "كورتيزون استنشاقي للربو", "cat": "صدر وكحة", "se": "بحة صوت، التهاب فم فطري"}, {"trade": "Atrovent (أتروفنت)", "generic": "Ipratropium (إبراتروبيوم)", "use": "موسع للشعب الهوائية", "cat": "صدر وكحة", "se": "جفاف فم، سعال"}, {"trade": "Seretide (سيرتايد)", "generic": "Salmeterol + Fluticasone (سالميتيرول + فلوتيكازون)", "use": "موسع شعب + كورتيزون استنشاقي للربو", "cat": "صدر وكحة", "se": "رعشة، بحة صوت"}, {"trade": "Spiriva (سبيريفا)", "generic": "Tiotropium (تيبوتروبيوم)", "use": "موسع شعب طويل المفعول لضيق التنفس المزمن", "cat": "صدر وكحة", "se": "جفاف فم، إمساك"}, {"trade": "Fluimucil (فليوموسيل)", "generic": "Acetylcysteine (أسيتيل سيستئين)", "use": "مذيب للبلغم", "cat": "صدر وكحة", "se": "غثيان، طفح أحياناً"}, {"trade": "Mucosolvan (ميوكوسولفان)", "generic": "Ambroxol (أمبروكسول)", "use": "مذيب للبلغم", "cat": "صدر وكحة", "se": "غثيان خفيف"}, {"trade": "Zoloft (زولوفت)", "generic": "Sertraline (سيرترالين)", "use": "مضاد للاكتئاب والقلق من مجموعة SSRI", "cat": "نفسي وأعصاب", "se": "غثيان بالبداية، أرق، وأحياناً تأثير جنسي"}, {"trade": "Prozac (بروزاك)", "generic": "Fluoxetine (فلوكستين)", "use": "مضاد للاكتئاب من مجموعة SSRI", "cat": "نفسي وأعصاب", "se": "غثيان، أرق، صداع بالبداية"}, {"trade": "Cipralex (سيبرالكس)", "generic": "Escitalopram (إسيتالوبرام)", "use": "مضاد للاكتئاب والقلق من مجموعة SSRI", "cat": "نفسي وأعصاب", "se": "غثيان بالبداية، نعاس أو أرق"}, {"trade": "Seroxat (سيروكسات)", "generic": "Paroxetine (باروكستين)", "use": "مضاد للاكتئاب والقلق", "cat": "نفسي وأعصاب", "se": "نعاس، زيادة وزن، وأعراض انسحاب عند الوقف المفاجئ"}, {"trade": "Tryptizol (تريبتيزول)", "generic": "Amitriptyline (أميتريبتيلين)", "use": "مضاد اكتئاب ثلاثي الحلقات ويستخدم لآلام الأعصاب", "cat": "نفسي وأعصاب", "se": "نعاس شديد، جفاف فم، إمساك"}, {"trade": "Cymbalta (سيمبالتا)", "generic": "Duloxetine (دولوكستين)", "use": "مضاد للاكتئاب وآلام الأعصاب", "cat": "نفسي وأعصاب", "se": "غثيان، جفاف فم، تعب"}, {"trade": "Xanax (زاناكس)", "generic": "Alprazolam (ألبرازولام)", "use": "مهدئ للقلق ونوبات الهلع قصير المدى", "cat": "نفسي وأعصاب", "se": "نعاس، وقد يسبب اعتماد وتعود"}, {"trade": "Valium (فاليوم)", "generic": "Diazepam (ديازيبام)", "use": "مهدئ ومرخي للعضلات ومضاد للتشنجات", "cat": "نفسي وأعصاب", "se": "نعاس، ضعف تركيز، وقد يسبب اعتماد"}, {"trade": "Stilnox (ستيلنوكس)", "generic": "Zolpidem (زولبيدم)", "use": "منوم قصير المفعول", "cat": "نفسي وأعصاب", "se": "نعاس صباحي، سلوكيات نوم غريبة أحياناً"}, {"trade": "Neurontin (نيورونتين)", "generic": "Gabapentin (جابابنتين)", "use": "علاج آلام الأعصاب والصرع", "cat": "نفسي وأعصاب", "se": "دوخة، نعاس، تورم بالساقين"}, {"trade": "Lyrica (ليريكا)", "generic": "Pregabalin (بريجابالين)", "use": "علاج آلام الأعصاب والقلق", "cat": "نفسي وأعصاب", "se": "دوخة، نعاس، زيادة وزن، وقد يسبب تعود"}, {"trade": "Tegretol (تيجريتول)", "generic": "Carbamazepine (كاربامازيبين)", "use": "مضاد للصرع وآلام العصب الخامس", "cat": "نفسي وأعصاب", "se": "دوخة، نعاس، وقد يؤثر على الدم والكبد"}, {"trade": "Depakine (ديباكين)", "generic": "Sodium valproate (فالبروات الصوديوم)", "use": "مضاد للصرع واضطراب ثنائي القطب", "cat": "نفسي وأعصاب", "se": "زيادة وزن، رعشة، تساقط شعر، ويؤثر على الكبد"}, {"trade": "Epanutin (إيبانوتين)", "generic": "Phenytoin (فينيتوين)", "use": "مضاد للصرع", "cat": "نفسي وأعصاب", "se": "تضخم لثة، دوخة، اضطراب تركيز"}, {"trade": "Keppra (كيبرا)", "generic": "Levetiracetam (ليفيتيراسيتام)", "use": "مضاد للصرع", "cat": "نفسي وأعصاب", "se": "نعاس، عصبية، تغيرات مزاجية"}, {"trade": "Effexor (إيفيكسور)", "generic": "Venlafaxine (فينلافاكسين)", "use": "مضاد للاكتئاب والقلق", "cat": "نفسي وأعصاب", "se": "غثيان، تعرق، وقد يرفع الضغط"}, {"trade": "Remeron (ريميرون)", "generic": "Mirtazapine (ميرتازابين)", "use": "مضاد للاكتئاب ويساعد على النوم والشهية", "cat": "نفسي وأعصاب", "se": "نعاس شديد، زيادة وزن وشهية"}, {"trade": "Seroquel (سيروكويل)", "generic": "Quetiapine (كويتيابين)", "use": "مضاد للذهان واضطراب ثنائي القطب", "cat": "نفسي وأعصاب", "se": "نعاس، زيادة وزن، ارتفاع سكر ودهون"}, {"trade": "Zyprexa (زيبريكسا)", "generic": "Olanzapine (أولانزابين)", "use": "مضاد للذهان", "cat": "نفسي وأعصاب", "se": "زيادة وزن ملحوظة، نعاس، ارتفاع سكر"}, {"trade": "Aricept (أريسيبت)", "generic": "Donepezil (دونيبيزيل)", "use": "علاج الزهايمر وتحسين الذاكرة", "cat": "نفسي وأعصاب", "se": "غثيان، إسهال، بطء نبض أحياناً"}, {"trade": "Eltroxin (إلتروكسين)", "generic": "Levothyroxine (ليفوثيروكسين)", "use": "علاج قصور الغدة الدرقية", "cat": "هرمونات وغدد", "se": "الجرعة الزائدة تسبب خفقان ورعشة وفقدان وزن"}, {"trade": "Neomercazole (نيوميركازول)", "generic": "Carbimazole (كاربيمازول)", "use": "علاج فرط نشاط الغدة الدرقية", "cat": "هرمونات وغدد", "se": "طفح جلدي، ونادراً نقص شديد بكرات الدم البيضاء"}, {"trade": "Hostacortin (هوستاكورتين)", "generic": "Prednisolone (بريدنيزولون)", "use": "كورتيزون للالتهاب والحساسية الشديدة", "cat": "هرمونات وغدد", "se": "زيادة وزن وشهية، ارتفاع سكر، هشاشة مع الاستخدام الطويل"}, {"trade": "Dexamethasone (ديكساميثازون)", "generic": "Dexamethasone (ديكساميثازون)", "use": "كورتيزون قوي مضاد للالتهاب", "cat": "هرمونات وغدد", "se": "زيادة شهية، أرق، ارتفاع سكر"}, {"trade": "Solu-Medrol (سولو ميدرول)", "generic": "Methylprednisolone (ميثيل بريدنيزولون)", "use": "كورتيزون حقن للحالات الشديدة", "cat": "هرمونات وغدد", "se": "اضطراب معدة، أرق، ارتفاع ضغط وسكر"}, {"trade": "Hydrocortisone (هيدروكورتيزون)", "generic": "Hydrocortisone (هيدروكورتيزون)", "use": "كورتيزون للالتهاب وقصور الغدة الكظرية", "cat": "هرمونات وغدد", "se": "تهيج معدة، احتباس سوائل"}, {"trade": "Duphaston (دوفاستون)", "generic": "Dydrogesterone (ديدروجستيرون)", "use": "هرمون بروجستيرون لتثبيت الحمل وتنظيم الدورة", "cat": "هرمونات وغدد", "se": "صداع، انتفاخ، غثيان"}, {"trade": "Clomid (كلوميد)", "generic": "Clomiphene (كلوميفين)", "use": "منشط للتبويض لعلاج تأخر الإنجاب", "cat": "هرمونات وغدد", "se": "هبات ساخنة، انتفاخ، تقلب مزاج"}, {"trade": "Folic acid (حمض الفوليك)", "generic": "Folic acid (حمض الفوليك)", "use": "فيتامين مهم للحامل ولعلاج الأنيميا", "cat": "فيتامينات ومكملات", "se": "آمن غالباً، غثيان نادر"}, {"trade": "Ferrotron (فيروترون)", "generic": "Ferrous sulfate (كبريتات الحديد)", "use": "علاج أنيميا نقص الحديد", "cat": "فيتامينات ومكملات", "se": "إمساك، براز أسود، حرقان معدة"}, {"trade": "Vidrop (فيدروب)", "generic": "Vitamin D3 (فيتامين د3)", "use": "علاج نقص فيتامين د وهشاشة العظام", "cat": "فيتامينات ومكملات", "se": "آمن بالجرعة، والجرعة الزائدة ترفع الكالسيوم"}, {"trade": "Osteocare (أوستيوكير)", "generic": "Calcium + Vitamin D (كالسيوم + فيتامين د)", "use": "مكمل لصحة العظام", "cat": "فيتامينات ومكملات", "se": "إمساك، انتفاخ"}, {"trade": "Neurobion (نيوروبيون)", "generic": "Vitamin B complex (فيتامين ب المركب)", "use": "فيتامينات للأعصاب", "cat": "فيتامينات ومكملات", "se": "آمن غالباً"}, {"trade": "Depovit B12 (ديبوفيت ب12)", "generic": "Vitamin B12 (فيتامين ب12)", "use": "علاج نقص فيتامين ب12 والأنيميا", "cat": "فيتامينات ومكملات", "se": "ألم مكان الحقن أحياناً"}, {"trade": "Omega 3 (أوميجا 3)", "generic": "Omega 3 fatty acids (أوميجا 3)", "use": "مكمل لصحة القلب والدهون", "cat": "فيتامينات ومكملات", "se": "طعم سمك بالفم، اضطراب معدة"}, {"trade": "Zinc (زنك)", "generic": "Zinc (زنك)", "use": "مكمل للمناعة والجلد", "cat": "فيتامينات ومكملات", "se": "غثيان على معدة فاضية"}, {"trade": "Vitamin C (فيتامين سي)", "generic": "Ascorbic acid (حمض الأسكوربيك)", "use": "مضاد أكسدة للمناعة", "cat": "فيتامينات ومكملات", "se": "حموضة بالمعدة مع الجرعات الكبيرة"}, {"trade": "Magvital (ماج فيتال)", "generic": "Magnesium (ماغنسيوم)", "use": "مكمل للعضلات والأعصاب", "cat": "فيتامينات ومكملات", "se": "إسهال بالجرعة الزائدة"}, {"trade": "Fucidin (فيوسيدين)", "generic": "Fusidic acid (حمض الفيوسيديك)", "use": "مضاد حيوي موضعي للجلد", "cat": "جلدية", "se": "حرقان أو تهيج موضعي مكان الاستخدام"}, {"trade": "Bactroban (باكتروبان)", "generic": "Mupirocin (ميوبيروسين)", "use": "مضاد حيوي موضعي للجلد والأنف", "cat": "جلدية", "se": "حرقان أو تهيج موضعي مكان الاستخدام"}, {"trade": "Canesten (كانستين)", "generic": "Clotrimazole (كلوتريمازول)", "use": "مضاد للفطريات موضعي ومهبلي", "cat": "جلدية", "se": "حرقان أو تهيج موضعي مكان الاستخدام"}, {"trade": "Daktarin (داكتارين)", "generic": "Miconazole (ميكونازول)", "use": "مضاد للفطريات موضعي", "cat": "جلدية", "se": "حرقان أو تهيج موضعي مكان الاستخدام"}, {"trade": "Nizoral (نيزورال)", "generic": "Ketoconazole (كيتوكونازول)", "use": "مضاد للفطريات ولقشرة الشعر", "cat": "جلدية", "se": "حرقان أو تهيج موضعي مكان الاستخدام"}, {"trade": "Betaderm (بيتاديرم)", "generic": "Betamethasone (بيتاميثازون)", "use": "كورتيزون موضعي للالتهاب الجلدي", "cat": "جلدية", "se": "ترقق الجلد مع الاستخدام الطويل"}, {"trade": "Differin (ديفرين)", "generic": "Adapalene (أدابالين)", "use": "علاج حب الشباب موضعي", "cat": "جلدية", "se": "جفاف واحمرار وتقشر بالبداية"}, {"trade": "Roaccutane (روأكيوتان)", "generic": "Isotretinoin (إيزوتريتينوين)", "use": "علاج حب الشباب الشديد فموياً", "cat": "جلدية", "se": "جفاف شديد بالشفاه والجلد، يرفع الدهون، ويمنع تماماً في الحمل"}, {"trade": "Lamisil (لاميزيل)", "generic": "Terbinafine (تيربينافين)", "use": "مضاد للفطريات للأظافر والجلد", "cat": "جلدية", "se": "اضطراب معدة، تغير حاسة التذوق، يؤثر على الكبد"}, {"trade": "Hydrocortisone cream (كريم هيدروكورتيزون)", "generic": "Hydrocortisone (هيدروكورتيزون موضعي)", "use": "كورتيزون خفيف موضعي للحساسية الجلدية", "cat": "جلدية", "se": "ترقق الجلد مع الاستخدام الطويل"}, {"trade": "Zyloric (زيلوريك)", "generic": "Allopurinol (ألوبيورينول)", "use": "يخفض حمض اليوريك لعلاج النقرس", "cat": "متفرقات", "se": "طفح جلدي قد يكون خطيراً، غثيان"}, {"trade": "Colchicine (كولشيسين)", "generic": "Colchicine (كولشيسين)", "use": "علاج نوبات النقرس الحادة", "cat": "متفرقات", "se": "إسهال شديد وغثيان بالجرعة الزائدة"}, {"trade": "Methotrexate (ميثوتريكسات)", "generic": "Methotrexate (ميثوتريكسات)", "use": "علاج الروماتويد والصدفية وبعض الأورام", "cat": "متفرقات", "se": "قرح فم، غثيان، يؤثر على الكبد والدم"}, {"trade": "Imuran (إيميوران)", "generic": "Azathioprine (أزاثيوبرين)", "use": "مثبط للمناعة لأمراض المناعة والزرع", "cat": "متفرقات", "se": "غثيان، نقص كرات الدم، عدوى متكررة"}, {"trade": "Plaquenil (بلاكينيل)", "generic": "Hydroxychloroquine (هيدروكسي كلوروكين)", "use": "علاج الذئبة والروماتويد", "cat": "متفرقات", "se": "غثيان، وقد يؤثر على شبكية العين مع الاستخدام الطويل"}, {"trade": "Viagra (فياجرا)", "generic": "Sildenafil (سيلدينافيل)", "use": "علاج ضعف الانتصاب", "cat": "متفرقات", "se": "صداع، احمرار وجه، هبوط ضغط مع أدوية النترات"}, {"trade": "Omnic (أومنك)", "generic": "Tamsulosin (تامسولوسين)", "use": "علاج تضخم البروستاتا وصعوبة التبول", "cat": "متفرقات", "se": "دوخة وهبوط ضغط عند الوقوف"}, {"trade": "Proscar (بروسكار)", "generic": "Finasteride (فيناسترايد)", "use": "علاج تضخم البروستاتا وتساقط الشعر", "cat": "متفرقات", "se": "انخفاض رغبة جنسية أحياناً"}, {"trade": "Fosamax (فوساماكس)", "generic": "Alendronate (أليندرونات)", "use": "علاج هشاشة العظام", "cat": "متفرقات", "se": "حرقان مريء شديد لو نمت بعده، ألم عظام"}, {"trade": "Lioresal (ليوريسال)", "generic": "Baclofen (باكلوفين)", "use": "مرخي للعضلات والتشنج", "cat": "متفرقات", "se": "نعاس، دوخة، ضعف عضلات"}, {"trade": "Zovirax (زوفيراكس)", "generic": "Acyclovir (أسيكلوفير)", "use": "مضاد فيروسي للهربس", "cat": "مضاد حيوي", "se": "غثيان، صداع، وألم مكان الحقن الوريدي"}, {"trade": "Valtrex (فالتريكس)", "generic": "Valacyclovir (فالاسيكلوفير)", "use": "مضاد فيروسي للهربس", "cat": "مضاد حيوي", "se": "صداع، غثيان"}, {"trade": "Tamiflu (تاميفلو)", "generic": "Oseltamivir (أوسيلتاميفير)", "use": "مضاد فيروسي للإنفلونزا", "cat": "مضاد حيوي", "se": "غثيان، قيء بالبداية"}, {"trade": "Diflucan (ديفلوكان)", "generic": "Fluconazole (فلوكونازول)", "use": "مضاد للفطريات فموي", "cat": "مضاد حيوي", "se": "غثيان، صداع، يؤثر على الكبد مع الاستخدام الطويل"}, {"trade": "Sporanox (سبورانوكس)", "generic": "Itraconazole (إيتراكونازول)", "use": "مضاد للفطريات فموي", "cat": "مضاد حيوي", "se": "غثيان، يؤثر على الكبد، ويتداخل مع أدوية كثيرة"}, {"trade": "Grisovin (جريسوفين)", "generic": "Griseofulvin (جريسوفولفين)", "use": "مضاد للفطريات فموي للجلد والشعر", "cat": "مضاد حيوي", "se": "صداع، حساسية من الشمس"}, {"trade": "Monurol (مونورول)", "generic": "Fosfomycin (فوسفوميسين)", "use": "علاج عدوى المسالك البولية جرعة واحدة", "cat": "مضاد حيوي", "se": "إسهال، غثيان"}, {"trade": "Imigran (إميجران)", "generic": "Sumatriptan (سوماتريبتان)", "use": "علاج نوبات الصداع النصفي", "cat": "متفرقات", "se": "ضيق بالصدر، دوخة، وخز"}, {"trade": "Otrivin (أوتريفين)", "generic": "Xylometazoline (زايلوميتازولين)", "use": "قطرة أنف مزيلة للاحتقان", "cat": "صدر وكحة", "se": "حرقان بالأنف، والاستخدام الطويل يسبب احتقاناً ارتدادياً"}, {"trade": "Flixonase (فليكسونيز)", "generic": "Fluticasone nasal (فلوتيكازون أنفي)", "use": "بخاخ أنف كورتيزون لحساسية الأنف", "cat": "صدر وكحة", "se": "نزيف أنف خفيف، تهيج"}, {"trade": "Nasonex (نازونكس)", "generic": "Mometasone nasal (موميتازون أنفي)", "use": "بخاخ أنف كورتيزون لحساسية الأنف", "cat": "صدر وكحة", "se": "تهيج ونزيف أنف خفيف"}, {"trade": "Xenical (زينيكال)", "generic": "Orlistat (أورليستات)", "use": "يمنع امتصاص الدهون لإنقاص الوزن", "cat": "متفرقات", "se": "براز دهني، غازات، سلس براز أحياناً"}, {"trade": "Pentasa (بنتاسا)", "generic": "Mesalazine (ميسالازين)", "use": "علاج التهاب القولون التقرحي", "cat": "معدة", "se": "غثيان، صداع، إسهال"}, {"trade": "Ganaton (جاناتون)", "generic": "Itopride (إيتوبرايد)", "use": "منظم لحركة المعدة والهضم", "cat": "معدة", "se": "إسهال، صداع"}, {"trade": "Dicetel (دايسيتل)", "generic": "Pinaverium (بينافيريوم)", "use": "مضاد لتقلصات القولون", "cat": "معدة", "se": "اضطراب معدة خفيف"}, {"trade": "Betaserc (بيتاسيرك)", "generic": "Betahistine (بيتاهستين)", "use": "علاج الدوار وطنين الأذن", "cat": "متفرقات", "se": "صداع، اضطراب معدة"}, {"trade": "Cinnarizine (سيناريزين)", "generic": "Cinnarizine (سيناريزين)", "use": "علاج الدوار ودوار الحركة", "cat": "متفرقات", "se": "نعاس، جفاف فم"}, {"trade": "Bilastine (بيلاستين)", "generic": "Bilastine (بيلاستين)", "use": "مضاد للحساسية", "cat": "حساسية", "se": "نعاس خفيف، صداع"}, {"trade": "Levocet (ليفوسيت)", "generic": "Levocetirizine (ليفوسيتيريزين)", "use": "مضاد للحساسية", "cat": "حساسية", "se": "نعاس، جفاف بالفم"}, {"trade": "Ezetrol (إزيترول)", "generic": "Ezetimibe (إزيتيميب)", "use": "خافض للكوليسترول", "cat": "كوليسترول", "se": "إسهال، ألم عضلات"}, {"trade": "Onglyza (أونجليزا)", "generic": "Saxagliptin (ساكساجلبتين)", "use": "علاج السكري من النوع الثاني", "cat": "سكر", "se": "نزلات برد، صداع"}, {"trade": "Novonorm (نوفونورم)", "generic": "Repaglinide (ريباجلينيد)", "use": "علاج السكري مع الوجبات", "cat": "سكر", "se": "انخفاض سكر الدم"}, {"trade": "Insulatard (إنسولاتارد)", "generic": "Insulin isophane NPH (أنسولين متوسط المفعول)", "use": "أنسولين متوسط المفعول للسكري", "cat": "سكر", "se": "انخفاض سكر الدم، زيادة وزن"}, {"trade": "Hygroton (هيجروتون)", "generic": "Chlorthalidone (كلورثاليدون)", "use": "مدر وخافض للضغط", "cat": "ضغط وقلب", "se": "نقص البوتاسيوم، دوخة"}, {"trade": "Imdur (إمدور)", "generic": "Isosorbide mononitrate (إيزوسوربيد)", "use": "يوسع الشرايين لعلاج الذبحة", "cat": "ضغط وقلب", "se": "صداع، هبوط ضغط"}, {"trade": "Ativan (أتيفان)", "generic": "Lorazepam (لورازيبام)", "use": "مهدئ للقلق والتشنجات", "cat": "نفسي وأعصاب", "se": "نعاس، اعتماد مع الاستخدام"}, {"trade": "Rivotril (ريفوتريل)", "generic": "Clonazepam (كلونازيبام)", "use": "مضاد للتشنجات والقلق", "cat": "نفسي وأعصاب", "se": "نعاس، دوخة، اعتماد مع الاستخدام"}, {"trade": "Wellbutrin (ويلبوترين)", "generic": "Bupropion (بوبروبيون)", "use": "مضاد للاكتئاب والإقلاع عن التدخين", "cat": "نفسي وأعصاب", "se": "أرق، جفاف فم، وقد يزيد خطر التشنجات"}, {"trade": "Ebixa (إيبيكسا)", "generic": "Memantine (ميمانتين)", "use": "علاج الزهايمر المتوسط والشديد", "cat": "نفسي وأعصاب", "se": "دوخة، صداع، إمساك"}, {"trade": "Brilinta (بريلينتا)", "generic": "Ticagrelor (تيكاجريلور)", "use": "مضاد للتجلط بعد الجلطات القلبية", "cat": "سيولة", "se": "نزيف، ضيق نفس أحياناً"}];
+const INTERACTIONS = [{"anchor": "Marevan (ماريفان - وارفارين)", "correct": "Brufen (بروفين - إيبوبروفين)", "wrongs": ["Panadol (بنادول)", "Zyrtec (زيرتك)", "Disflatyl (ديسفلاتيل)"], "effect": "الإيبوبروفين والمسكنات من عائلة NSAIDs تزيد خطر النزيف مع الوارفارين"}, {"anchor": "Marevan (ماريفان - وارفارين)", "correct": "Flagyl (فلاجيل - ميترونيدازول)", "wrongs": ["Panadol (بنادول)", "Vidrop (فيدروب)", "Zinc (زنك)"], "effect": "الميترونيدازول يزيد تأثير الوارفارين فيرتفع INR ويزيد خطر النزيف"}, {"anchor": "Zocor (زوكور - سيمفاستاتين)", "correct": "Klacid (كلاسيد - كلاريثروميسين)", "wrongs": ["Panadol (بنادول)", "Zyrtec (زيرتك)", "Vitamin C (فيتامين سي)"], "effect": "الكلاريثروميسين والإريثروميسين يرفعان تركيز السيمفاستاتين ويزيدان خطر تلف العضلات (انحلال الربيدات)"}, {"anchor": "Viagra (فياجرا - سيلدينافيل)", "correct": "Nitroderm (نيتروديرم - نيتروجليسرين)", "wrongs": ["Panadol (بنادول)", "Telfast (تلفاست)", "Disflatyl (ديسفلاتيل)"], "effect": "الجمع بينهما يسبب هبوطاً حاداً وخطيراً في ضغط الدم"}, {"anchor": "Cipro (سيبرو - سيبروفلوكساسين)", "correct": "مضادات الحموضة ومنتجات الألبان والكالسيوم", "wrongs": ["شرب مياه وفيرة", "تناوله بعد الأكل", "Panadol (بنادول)"], "effect": "الكالسيوم ومضادات الحموضة تمنع امتصاص السيبروفلوكساسين فيفشل العلاج (اترك ساعتين على الأقل بينهما)"}, {"anchor": "Aldactone (ألداكتون - سبيرونولاكتون)", "correct": "مكملات البوتاسيوم وبدائل الملح", "wrongs": ["Panadol (بنادول)", "Zyrtec (زيرتك)", "Vitamin C (فيتامين سي)"], "effect": "السبيرونولاكتون يرفع البوتاسيوم أصلاً، ومع مكملات البوتاسيوم يرتفع لمستويات خطيرة تؤثر على القلب"}, {"anchor": "Zestril (زيستريل - ليزينوبريل)", "correct": "Brufen (بروفين - إيبوبروفين)", "wrongs": ["Panadol (بنادول)", "Telfast (تلفاست)", "Disflatyl (ديسفلاتيل)"], "effect": "الإيبوبروفين يقلل تأثير الليزينوبريل الخافض للضغط وقد يضر الكلية معه"}, {"anchor": "Lanoxin (لانوكسين - ديجوكسين)", "correct": "Isoptin (أيزوبتين - فيراباميل)", "wrongs": ["Panadol (بنادول)", "Zyrtec (زيرتك)", "Fluimucil (فليوموسيل)"], "effect": "الفيراباميل يرفع تركيز الديجوكسين بالدم فيسبب سمية (غثيان واضطراب رؤية ونظم)"}, {"anchor": "Tramal (ترامال - ترامادول)", "correct": "Zoloft (زولوفت - سيرترالين)", "wrongs": ["Panadol (بنادول)", "Disflatyl (ديسفلاتيل)", "Zinc (زنك)"], "effect": "الجمع بين الترامادول ومضادات الاكتئاب يزيد خطر متلازمة السيروتونين (رعشة وتشوش وارتفاع حرارة وسرعة نبض)"}, {"anchor": "Methotrexate (ميثوتريكسات)", "correct": "Brufen (بروفين - إيبوبروفين)", "wrongs": ["Panadol (بنادول)", "Zyrtec (زيرتك)", "Vitamin C (فيتامين سي)"], "effect": "مضادات الالتهاب NSAIDs تقلل طرح الميثوتريكسات فيرتفع تركيزه وتزيد سميته"}, {"anchor": "Plavix (بلافيكس - كلوبيدوجريل)", "correct": "Omepral (أوميبرال - أوميبرازول)", "wrongs": ["Panadol (بنادول)", "Zyrtec (زيرتك)", "Disflatyl (ديسفلاتيل)"], "effect": "الأوميبرازول والإيزوميبرازول يقللان فعالية الكلوبيدوجريل فيضعف مفعوله المضاد للجلط"}, {"anchor": "Plavix (بلافيكس - كلوبيدوجريل)", "correct": "Brufen (بروفين - إيبوبروفين)", "wrongs": ["Panadol (بنادول)", "Telfast (تلفاست)", "Vidrop (فيدروب)"], "effect": "الإيبوبروفين مع الكلوبيدوجريل يزيد خطر النزيف بشكل كبير"}, {"anchor": "Flagyl (فلاجيل - ميترونيدازول)", "correct": "الكحول والأدوية السائلة المحتوية عليه", "wrongs": ["Panadol (بنادول)", "Zyrtec (زيرتك)", "Vidrop (فيدروب)"], "effect": "شرب الكحول مع الميترونيدازول يسبب تفاعلاً مزعجاً: قيء شديد واحمرار بالوجه وخفقان وصداع"}, {"anchor": "Aldactone (ألداكتون - سبيرونولاكتون)", "correct": "Lanoxin (لانوكسين - ديجوكسين)", "wrongs": ["Panadol (بنادول)", "Disflatyl (ديسفلاتيل)", "Mucosolvan (ميوكوسولفان)"], "effect": "السبيرونولاكتون يؤثر على تركيز الديجوكسين وقد يزيد سميته"}, {"anchor": "Doxycycline (فيبراميسين - دوكسيسيكلين)", "correct": "الحليب ومشتقاته والكالسيوم", "wrongs": ["Panadol (بنادول)", "شرب مياه وفيرة", "Zyrtec (زيرتك)"], "effect": "الكالسيوم يرتبط بالدوكسيسيكلين ويمنع امتصاصه فيفشل العلاج"}];
+const PER_ROUND = 10;
+let round = [], idx = 0, score = 0, answered = false, lastMode = 'mixed';
+
+function shuffle(a) {
+  const arr = [...a];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function nameQuestion(d) {
+  const pool = shuffle(DRUGS.filter(x => x.cat === d.cat && x !== d));
+  const wrong = pool.slice(0, 3);
+  while (wrong.length < 3) {
+    const x = DRUGS[Math.floor(Math.random() * DRUGS.length)];
+    if (x !== d && !wrong.includes(x)) wrong.push(x);
+  }
+  return { tag: "المادة الفعالة", inter: false,
+    text: "ما هو الاسم العلمي (المادة الفعالة) في: " + d.trade + "؟",
+    options: shuffle([d.generic, ...wrong.map(w => w.generic)]),
+    correct: d.generic,
+    explain: d.trade.split(" (")[0] + " مادته الفعالة هي " + d.generic + "، ويستخدم كـ" + d.use + ".",
+    se: d.se };
+}
+function useQuestion(d) {
+  const others = DRUGS.filter(x => x.cat !== d.cat && x.use !== d.use);
+  const wrong = shuffle(others).slice(0, 3);
+  return { tag: "الاستخدام", inter: false,
+    text: "ما هو الاستخدام الأساسي لدواء " + d.trade + "؟",
+    options: shuffle([d.use, ...wrong.map(w => w.use)]),
+    correct: d.use,
+    explain: d.trade.split(" (")[0] + " (" + d.generic + ") يستخدم كـ" + d.use + ".",
+    se: d.se };
+}
+function interQuestion(x) {
+  return { tag: "تداخل دوائي", inter: true,
+    text: "أي مما يلي لا يجب تناوله مع " + x.anchor + "؟",
+    options: shuffle([x.correct, ...x.wrongs]),
+    correct: x.correct,
+    explain: "اللي ممكن يحصل: " + x.effect + ".",
+    se: null };
+}
+function buildRound(mode) {
+  const qs = [];
+  if (mode === 'names') shuffle(DRUGS).slice(0, PER_ROUND).forEach(d => qs.push(nameQuestion(d)));
+  else if (mode === 'uses') shuffle(DRUGS).slice(0, PER_ROUND).forEach(d => qs.push(useQuestion(d)));
+  else if (mode === 'interactions') shuffle(INTERACTIONS).slice(0, Math.min(PER_ROUND, INTERACTIONS.length)).forEach(x => qs.push(interQuestion(x)));
+  else {
+    shuffle(DRUGS).slice(0, 7).forEach((d, i) => qs.push(i % 2 ? useQuestion(d) : nameQuestion(d)));
+    shuffle(INTERACTIONS).slice(0, 3).forEach(x => qs.push(interQuestion(x)));
+    return shuffle(qs);
+  }
+  return qs;
+}
+function startQuiz(mode) {
+  lastMode = mode;
+  round = buildRound(mode);
+  idx = 0; score = 0;
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  document.getElementById('q-total').textContent = round.length;
+  showQuestion();
+}
+function showQuestion() {
+  answered = false;
+  const q = round[idx];
+  document.getElementById('q-num').textContent = idx + 1;
+  document.getElementById('score').textContent = score;
+  document.getElementById('progress-bar').style.width = (idx / round.length * 100) + '%';
+  const tag = document.getElementById('q-tag');
+  tag.textContent = q.tag;
+  tag.className = 'q-tag' + (q.inter ? ' inter' : '');
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('explain').classList.add('hidden');
+  document.getElementById('next-btn').classList.add('hidden');
+  const box = document.getElementById('answers');
+  box.innerHTML = '';
+  q.options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'ans';
+    b.textContent = opt;
+    b.onclick = () => pick(b, opt, q);
+    box.appendChild(b);
+  });
+}
+function pick(btn, opt, q) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.ans').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.correct) b.classList.add('correct');
+  });
+  const right = opt === q.correct;
+  if (right) score++; else btn.classList.add('wrong');
+  document.getElementById('score').textContent = score;
+  document.getElementById('progress-bar').style.width = ((idx + 1) / round.length * 100) + '%';
+  const ex = document.getElementById('explain');
+  let txt = (right ? "صحيح! " : "إجابة غير صحيحة. ") + q.explain;
+  ex.textContent = txt;
+  if (q.se) {
+    const s = document.createElement('span');
+    s.className = 'se';
+    s.textContent = "أهم الآثار الجانبية المذكورة على العلبة: " + q.se;
+    ex.appendChild(s);
+  }
+  ex.classList.remove('hidden');
+  const nb = document.getElementById('next-btn');
+  nb.textContent = idx === round.length - 1 ? "عرض النتيجة" : "السؤال التالي";
+  nb.classList.remove('hidden');
+}
+function nextQuestion() {
+  if (idx < round.length - 1) { idx++; showQuestion(); }
+  else showResult();
+}
+function showResult() {
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.remove('hidden');
+  const pct = score / round.length;
+  document.getElementById('result-emoji').textContent = pct === 1 ? "🏆" : pct >= 0.8 ? "🎉" : pct >= 0.5 ? "👍" : "💪";
+  document.getElementById('result-score').textContent = score + " / " + round.length;
+  document.getElementById('result-msg').textContent = pct === 1 ? "علامة كاملة! مستوى صيدلي محترف" :
+    pct >= 0.8 ? "ممتاز! معلوماتك قوية جداً" :
+    pct >= 0.5 ? "كويس، بس لسه في مجال للتطوير" : "محتاج مراجعة، جرب تاني وهتتحسن";
+  const best = Math.max(score, +(localStorage.getItem('pharmaQuizBest') || 0));
+  localStorage.setItem('pharmaQuizBest', best);
+  document.getElementById('best-result').textContent = "أفضل نتيجة ليك: " + best + " / " + round.length;
+  updateBest();
+}
+function updateBest() {
+  const best = localStorage.getItem('pharmaQuizBest');
+  if (best) document.getElementById('best-score').textContent = "أفضل نتيجة ليك: " + best + " / " + PER_ROUND;
+}
+function restart() { startQuiz(lastMode); }
+function goHome() {
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('start-screen').classList.remove('hidden');
+  updateBest();
+}
+function toggleSuggest() {
+  const box = document.getElementById('sg-box');
+  if (!box) return;
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden')) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function sendSuggestion() {
+  const nameEl = document.getElementById('sg-name');
+  const textEl = document.getElementById('sg-text');
+  const note = document.getElementById('sg-note');
+  const name = (nameEl.value || '').trim();
+  const text = (textEl.value || '').trim();
+  if (!text) { note.textContent = 'اكتب اقتراحك الأول.'; textEl.focus(); return; }
+  const subject = 'اقتراح تعديل أو تحسين - فارما كويز';
+  let body = '';
+  if (name) body += 'الاسم: ' + name + '\n\n';
+  body += 'الاقتراح:\n' + text + '\n\n---\nصفحة اللعبة: ' + location.origin + location.pathname;
+  note.textContent = 'مفيش بريد؟ ابعت على hamdyomar532@gmail.com';
+  window.location.href = 'mailto:hamdyomar532@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+updateBest();
+if (location.search.includes('q=inter')) startQuiz('interactions');
+else if (location.search.includes('q=1')) startQuiz('mixed');
+if (location.search.includes('demo=1')) {
+  const q0 = round[0];
+  document.querySelectorAll('.ans').forEach(b => { if (b.textContent === q0.correct) b.click(); });
+}
+</script>
+</body>
+</html>
