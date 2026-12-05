@@ -23,7 +23,7 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==location.origin)return;
-  if(/\/(data|prices)\.json$/.test(u.pathname))return;
+  if(/\/data\.json$/.test(u.pathname))return;
 
   e.respondWith((async()=>{
     const hit=await caches.match(r,{ignoreSearch:true});
