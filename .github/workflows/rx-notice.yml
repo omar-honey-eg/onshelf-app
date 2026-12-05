@@ -1,0 +1,19 @@
+name: rx-notice
+on: push
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply patch
+        run: python3 rx_apply.py .
+      - name: commit
+        run: |
+          git config user.name "dawapedia-bot"
+          git config user.email "dawapedia-bot@users.noreply.github.com"
+          git rm -q rx_apply.py .github/workflows/rx-notice.yml
+          git add -A
+          git commit -m "Add pharmacists-only badge and first-open notice; sw v28"
+          git push origin HEAD:main
