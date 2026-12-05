@@ -74,6 +74,25 @@ footer a{color:var(--g)}
 #rxm .ok{display:block;width:100%;background:#0f766e;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
 #rxm .ok:active{background:#0b5c56}
 #rxm .fine{display:block;margin-top:9px;font-size:11.5px;color:#8aa19c;text-align:center}
+.addp{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 15px;text-align:center}
+.addp p{margin:0 0 10px;font-size:12.6px;color:var(--muted);line-height:1.7}
+.addp button,#apm .go{background:var(--g);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+#usr{display:none;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 15px}
+#usr h3{margin:0 0 6px;font-size:14px;font-weight:800}
+#usr .un{margin:0 0 6px;font-size:12px;color:var(--muted);line-height:1.7}
+#usr .ug{margin:12px 0 6px;font-size:13px;font-weight:800;color:var(--g)}
+#usr .upd{font-size:11.5px;color:#8aa19c;margin-top:8px}
+#apm{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(9,32,29,.55)}
+#apm.open{display:flex}
+#apm .bx{background:#fff;border-radius:18px;width:100%;max-width:400px;max-height:92vh;overflow:auto;padding:16px;text-align:right}
+#apm h3{margin:0 0 4px;font-size:17px;font-weight:800;color:#0b3b36}
+#apm .n{font-size:12px;color:var(--muted);line-height:1.6}
+#apm label{display:block;font-size:13px;margin-top:9px;color:#33524e;font-weight:600}
+#apm input{width:100%;font:inherit;font-size:15px;padding:9px;border:1.5px solid #d1dbd8;border-radius:10px;margin-top:3px;background:#fff;color:var(--t)}
+#apm input:focus{outline:none;border-color:var(--g)}
+#apm .row{display:flex;gap:8px;margin-top:14px}#apm .row button{flex:1}
+#apm .no{background:#e3ecea;color:var(--t);border:0;border-radius:12px;padding:11px;font-size:15px;font-family:inherit;cursor:pointer}
+#apmsg{font-size:13px;margin-top:9px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -215,6 +234,10 @@ footer a{color:var(--g)}
 
   <div class="empty" id="empty">مفيش فرع بالاسم ده. جرّب اسم المحافظة، أو اسأل على 16682.</div>
 
+  <section class="addp"><p>عندك صيدلية (أي صيدلية، مش بس الإسعاف)؟ ابعت بياناتها وصاحب التطبيق هيراجعها. بتظهر في قسم منفصل وبس بعد الموافقة.</p><button type="button" onclick="apOpen()">ضيف صيدليتك</button></section>
+
+  <section id="usr"></section>
+
   <div class="soon"><b>قريباً (حسب موقع الشركة):</b> العلمين، مرسى مطروح، شرم الشيخ، العريش.</div>
 
   <section class="src" id="src">
@@ -234,6 +257,14 @@ footer a{color:var(--g)}
     &copy; 2026 عمر الجعفراوي
   </footer>
 </main>
+<div id="apm" role="dialog" aria-modal="true" aria-label="ضيف صيدليتك"><div class="bx"><h3>ضيف صيدليتك</h3>
+<div class="n">بيانات الصيدلية بس، ومن غير أي بيانات شخصية. الطلب بيتراجع قبل ما يظهر في التطبيق.</div>
+<label>اسم الصيدلية<input id="apn" autocomplete="off" maxlength="120"></label>
+<label>المحافظة<input id="apg" autocomplete="off" maxlength="60"></label>
+<label>العنوان بالتفصيل (الشارع والمنطقة)<input id="apa" autocomplete="off" maxlength="250"></label>
+<label>رقم تليفون الصيدلية (اختياري)<input id="app" inputmode="tel" autocomplete="off" maxlength="30" placeholder="رقم الصيدلية مش رقم شخصي"></label>
+<label>ملاحظة (اختياري)<input id="aps" autocomplete="off" maxlength="250"></label>
+<div id="apmsg"></div><div class="row"><button class="go" id="apgo" type="button" onclick="apSend()">إرسال</button><button class="no" type="button" onclick="apClose()">إلغاء</button></div></div></div>
 
 <div id="rxm" role="dialog" aria-modal="true" aria-labelledby="rxmt"><div class="bx"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9.2 12h5.6M12 9.2v5.6"/></svg></div><h3 id="rxmt">للصيادلة والصيدليات</h3><p>دواپيديا أداة شغل جوه الصيدلية: أسماء وأسعار وتصنيف قانوني. مش بديل عن تشخيص أو علاج. لو انت مش صيدلي، اسأل صيدلي أو دكتور قبل ما تاخد دواء.</p><button class="ok" type="button" onclick="rxClose()">فاهم</button><span class="fine">التنبيه بيظهر مرة واحدة. تقدر تفتحه تاني من الشارة اللي فوق.</span></div></div>
 <script>
@@ -280,6 +311,27 @@ if(!seen)setTimeout(window.rxOpen,400);
   }
   q.addEventListener('input',run);
   run();
+})();
+</script>
+<script>
+(function(){var FU="https://docs.google.com/forms/d/e/1FAIpQLSd-oBJqFjV5uDxlX9h6XuqyFi_KFTBwXwSO5A_0DtH1xGn_TQ/formResponse",m=document.getElementById('apm'),g=function(i){return document.getElementById(i)};
+window.apOpen=function(){['apn','apg','apa','app','aps'].forEach(function(i){g(i).value=''});g('apmsg').textContent='';g('apgo').disabled=false;m.classList.add('open')};
+window.apClose=function(){m.classList.remove('open')};
+m.addEventListener('click',function(e){if(e.target===m)apClose()});
+window.apSend=function(){var n=g('apn').value.trim(),v=g('apg').value.trim(),a=g('apa').value.trim(),p=g('app').value.trim(),s=g('aps').value.trim(),ms=g('apmsg');
+ if(!n||!v||!a){ms.textContent='اكتب اسم الصيدلية والمحافظة والعنوان';return}
+ var t=new Date().toISOString().slice(0,10),c=0;try{var r=JSON.parse(localStorage.getItem('dwp_ap')||'{}');c=r.d===t?r.c:0;if(c>=3){ms.textContent='وصلت للحد اليومي، جرب بكرة';return}}catch(e){}
+ var f=new URLSearchParams();f.append('entry.1495623647',n);f.append('entry.2057167552',v);f.append('entry.1712664114',a);f.append('entry.1086036006',p);f.append('entry.1131728660',s);
+ g('apgo').disabled=true;ms.textContent='جاري الإرسال…';
+ fetch(FU,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:f.toString()}).then(function(){try{localStorage.setItem('dwp_ap',JSON.stringify({d:t,c:c+1}))}catch(e){}ms.textContent='تم الإرسال ✅ هيتراجع قبل ما يظهر. شكرا ليك!';setTimeout(apClose,2200)}).catch(function(){ms.textContent='تعذر الإرسال، تأكد من النت وجرب تاني';g('apgo').disabled=false})}
+/* approved user-added pharmacies (separate from the Esaaf 24 list) */
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+fetch('pharmacies.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(P){
+ if(!P||!P.items||!P.items.length)return;var by={},ord=[];P.items.forEach(function(x){if(!by[x.gov]){by[x.gov]=[];ord.push(x.gov)}by[x.gov].push(x)});
+ var h='<h3>صيدليات أضافها زوّار التطبيق</h3><p class="un">دي صيدليات مستقلة (مش من الإسعاف 24)، اتضافت بطلب من أصحابها وراجعها صاحب التطبيق. راجع البيانات مع الصيدلية نفسها.</p>';
+ ord.forEach(function(k){h+='<div class="ug">'+E(k)+'</div>';by[k].forEach(function(x){h+='<div class="br"><div class="nm">'+E(x.name)+'</div><div class="ad">'+E(x.addr)+'</div>'+(x.phone?'<div class="ad" dir="ltr" style="text-align:right">'+E(x.phone)+'</div>':'')+'</div>'})});
+ h+=P.updated?'<div class="upd">آخر مراجعة: '+E(P.updated)+'</div>':'';
+ var d=g('usr');d.innerHTML=h;d.style.display='block'}).catch(function(){});
 })();
 </script>
 </body>
