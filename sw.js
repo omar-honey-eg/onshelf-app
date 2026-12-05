@@ -1,5 +1,5 @@
 /* دواپيديا - service worker */
-const V='onshelf-v32'; /* dwp-cats */
+const V='onshelf-v33'; /* dwp-cats */
 const CORE=[
   './','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',
   './privacy.html','./quiz.html','./otc.html','./eda.html','./esaaf.html'

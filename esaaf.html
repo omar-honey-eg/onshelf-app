@@ -75,6 +75,11 @@ footer a{color:var(--g)}
 #rxm .ok:active{background:#0b5c56}
 #rxm .fine{display:block;margin-top:9px;font-size:11.5px;color:#8aa19c;text-align:center}
 .addp .dis{margin:10px 0 0;font-size:11.5px;color:#8aa19c;line-height:1.7}
+.chn{margin-top:16px}.chb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--g);color:#0b3b36;border-radius:14px;padding:12px 14px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}.chb i{font-style:normal;transition:transform .2s}.chb.op i{transform:rotate(180deg)}.chn h3{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--t)}.chn .un{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.7}
+.cc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px}
+.cc .nm{font-size:15px;font-weight:800;color:#0b3b36}.cc .ct{font-size:13px;margin-top:3px;color:var(--t)}.cc .sr{font-size:11.5px;color:#8aa19c;margin-top:2px;line-height:1.6}
+.cc .ac{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}.cc .ac a{flex:1;min-width:120px;text-align:center;text-decoration:none;font-size:13px;font-weight:700;padding:9px 6px;border-radius:11px}
+.cc .tl{background:var(--g);color:#fff}.cc .lc{background:#e6f4f1;color:#0b3b36;border:1.5px solid var(--g)}
 .near{display:block;margin-top:16px;text-align:center;background:#e6f4f1;color:#0b3b36;border:1.5px solid var(--g);border-radius:14px;padding:12px;font-size:15px;font-weight:800;text-decoration:none}
 #usr .mp{display:inline-block;margin-top:5px;font-size:12.5px;color:var(--g);font-weight:700;text-decoration:none;margin-inline-end:12px}
 #usr .rp{margin-top:5px;font-size:12.5px;color:#a33;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;font-weight:700}
@@ -247,6 +252,12 @@ footer a{color:var(--g)}
 
   <div class="empty" id="empty">مفيش فرع بالاسم ده. جرّب اسم المحافظة، أو اسأل على 16682.</div>
 
+  <section class="chn"><button type="button" id="chb" class="chb" aria-expanded="false" aria-controls="chc" onclick="var c=document.getElementById('chc'),o=c.style.display==='block';c.style.display=o?'none':'block';this.setAttribute('aria-expanded',!o);this.classList.toggle('op',!o)"><span>🏪 أكبر سلاسل الصيدليات (الخط الساخن والفروع)</span><i>▾</i></button><div id="chc" style="display:none"><p class="un" style="margin-top:10px">رقم الخط الساخن ولينك فروع كل سلسلة من موقعها الرسمي. الأعداد بتتحط بس لما يكون ليها مصدر رسمي، وبتتراجع بشكل دوري.</p>
+<div class="cc"><div class="nm">صيدليات العزبي</div><div class="ct">512 فرع في مصر</div><div class="sr">المصدر: موقع الشركة الرسمي (صفحة About)، اتراجع 5 ديسمبر 2026</div><div class="ac"><a class="tl" href="tel:19600">📞 19600</a><a class="lc" href="https://elezabypharmacy.com/storelocator/" target="_blank" rel="noopener">محدد الفروع</a></div></div>
+<div class="cc"><div class="nm">صيدليات لوتس</div><div class="ct">20 فرع مدرج على موقع الشركة</div><div class="sr">المصدر: صفحة الفروع في الموقع الرسمي، اتراجعت 5 ديسمبر 2026</div><div class="ac"><a class="tl" href="tel:16310">📞 16310</a><a class="lc" href="https://www.lotusonline.com/branches" target="_blank" rel="noopener">الفروع</a></div></div>
+<div class="cc"><div class="nm">صيدليات سيف</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">موقع الشركة مفيهوش قائمة فروع، اتصل بالخط الساخن أو افتح الموقع</div><div class="ac"><a class="tl" href="tel:19199">📞 19199</a><a class="lc" href="https://seif-online.com/ar" target="_blank" rel="noopener">الموقع الرسمي</a></div></div>
+<div class="cc"><div class="nm">صيدليات مصر</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">الفروع بتظهر على صفحة "فروعنا" في موقع الشركة</div><div class="ac"><a class="tl" href="tel:19110">📞 19110</a><a class="lc" href="https://misrpharmacies.com/%d8%a7%d9%84%d8%b9%d9%86%d8%a7%d9%8a%d8%a9-%d8%a8%d8%a7%d9%84%d8%b4%d8%b9%d8%b1-%d8%a7%d9%84%d8%b9%d9%86%d8%a7%d9%8a%d8%a9-%d8%a8%d8%a7%d9%84%d8%a8%d8%b4%d8%b1%d8%a9/?lang=ar" target="_blank" rel="noopener">فروعنا</a></div></div>
+<div class="cc"><div class="nm">صيدليات علي وعلي</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">الخط الساخن من موقع الشركة الرسمي</div><div class="ac"><a class="tl" href="tel:19905">📞 19905</a><a class="lc" href="https://www.aliandalieg.com/" target="_blank" rel="noopener">الموقع الرسمي</a></div></div></div></section>
   <a class="near" href="https://www.google.com/maps/search/%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9+%D9%82%D8%B1%D9%8A%D8%A8%D8%A9+%D9%85%D9%86%D9%8A" target="_blank" rel="noopener">📍 أقرب صيدلية ليك (على خرائط جوجل)</a>
   <section class="addp"><p>عندك صيدلية (أي صيدلية، مش بس الإسعاف)؟ ابعت بياناتها وصاحب التطبيق هيراجعها. بتظهر في قسم منفصل وبس بعد الموافقة.</p><button type="button" onclick="apOpen()">ضيف صيدليتك</button><p class="dis">البيانات بتيجي من أصحاب الصيدليات ومراجعتها شكلية بس. مش ضمان إن الصيدلية مرخصة. لو لقيت مشكلة، بلّغ عنها.</p></section>
 
