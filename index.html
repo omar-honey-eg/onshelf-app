@@ -30,7 +30,11 @@ window.goatcounter={no_onload:true,path:function(p){
     try{ window.goatcounter.count({no_session:true}) }catch(e){}
   }
   window.addEventListener("load",gc);
-  window.addEventListener("hashchange",function(){tries=0;gc()});
+  window.addEventListener("hashchange",function(){
+    var h=location.hash;
+    if(h===""||h==="#")return; /* فتح/قفل الخصوصية مش زيارة قسم */
+    tries=0;gc();
+  });
 })();
 </script>
 <style>
@@ -193,7 +197,7 @@ nav a.on .ti{transform:translateY(-1px)}
       </div>
       <div id="privacy">
         التطبيق لا يجمع بيانات شخصية ولا يطلب تسجيل دخول. الإعدادات المفضلة تُحفظ على جهازك فقط.
-        قسم الكويز فيه عدّاد زيارات مجهول (GoatCounter) بدون أي بيانات شخصية.
+        فيه عدّاد زيارات مجهول (GoatCounter) بيعدّ فتح كل قسم، من غير أي بيانات شخصية.
         الأداة تعليمية، والبيانات مجمعة من مصادر عامة؛ راجع الصيدلية والنشرة قبل أي استخدام.
         <a href="privacy.html">التفاصيل</a>
       </div>
