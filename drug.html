@@ -60,6 +60,16 @@ tr.me{background:#e3f1ef;font-weight:700}
 #sg{max-width:860px;margin:10px auto 0;padding:0 14px;text-align:center}#sg #sgb{background:none;border:1px solid var(--g);color:var(--g);border-radius:16px;padding:4px 14px;font-size:13px;cursor:pointer}
 #sgf{text-align:right}#sg input,#sg textarea{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #bcd3cf;border-radius:8px;margin:3px 0;direction:rtl}
 #sg textarea{min-height:48px}#sgf button{background:var(--g);color:#fff;border:0;border-radius:8px;padding:6px 16px;font-size:14px;cursor:pointer}
+.old{font-size:10px;color:#9aaeaa;text-decoration:line-through;font-weight:400;margin-inline-end:6px}
+.sgp{background:#fff;border:1px solid #d97706;color:#8a5a00;border-radius:14px;padding:2px 10px;font-size:12px;font-family:inherit;cursor:pointer;margin-inline-start:6px}
+#pov{position:fixed;inset:0;background:#0007;display:none;z-index:12;align-items:center;justify-content:center;padding:14px}
+#pbx{background:#fff;border-radius:16px;padding:16px;max-width:420px;width:100%;max-height:92vh;overflow:auto}
+#pbx h3{margin:0 0 4px;font-size:16px;color:var(--g)}#pbx label{display:block;font-size:13px;margin-top:8px;color:#33524e}
+#pbx input{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid #bcd3cf;border-radius:8px;margin-top:3px}
+#pbx .row{display:flex;gap:8px;margin-top:12px}#pbx .row button{flex:1;padding:9px;border-radius:10px;border:0;font:inherit;font-size:15px;cursor:pointer}
+#pbx .go{background:var(--g);color:#fff}#pbx .no{background:#dcebe8;color:var(--t)}
+#pmsg{font-size:13px;margin-top:8px;line-height:1.7}
+#pdate{font-size:12px;color:#51706b;margin:4px 2px;display:none}
 
 .card.s1{background:#ffedd5;border-inline-start:7px solid #ea580c}
 .card.s3{background:#fee2e2;border-inline-start:7px solid #dc2626}
@@ -85,9 +95,15 @@ tr.me{background:#e3f1ef;font-weight:700}
 <span class="it"><span class="sw" style="background:#7e22ce"></span><b>بنفسجي متقطع: للمراجعة</b> مادة مدرجة أو قريبة من المدرج، ولا يمكن الجزم بالتقييد على المستحضر الجاهز. لا تعتمد على اللون وحده.</span>
 <span class="it"><span class="sw" style="background:#2563eb"></span><b>وسم أزرق (ليس جدول مخدرات)</b> مستحضرات في دليل هيئة الدواء للمستحضرات التي قد يُساء استخدامها: جابابنتين، إسزوبيكلون، كلوزابين، سيكلوبنتولات، تروبيكاميد. الصرف بتذكرة طبية فقط، علاج شهر في المرة، وبنفس التذكرة حتى 3 مرات أو مدتها أيهما أقل.</span>
 <div class="nt">أداة تعليمية وليست استشارة قانونية. التلوين حسب المادة الفعالة فقط، وقد لا يشمل كل مستحضر. المصدر: قرار وزير الصحة والسكان رقم 44 لسنة 2026 (الوقائع المصرية 17/2/2026) المعدّل بقرار 242 لسنة 2026 (الوقائع المصرية 17/8/2026). الوسم الأزرق: دليل هيئة الدواء EDREX: GL.CIP/PPMA.002 إصدار 1/2026 بتاريخ 30/6/2026. راجع الجدول الرسمي وسجل هيئة الدواء قبل الصرف.</div></div>
-<div id="info"></div>
+<div id="info"></div><div id="pdate"></div>
 <div id="res"></div>
 </main><div id="ov"><div id="sh"></div></div>
+<div id="pov" role="dialog" aria-modal="true" aria-label="اقتراح تعديل سعر"><div id="pbx"><h3>اقتراح تعديل سعر</h3>
+<div class="note" style="margin:0">الاقتراح بيوصل لصاحب التطبيق للمراجعة، ومفيش تغيير بيحصل تلقائي. من غير أي بيانات شخصية.</div>
+<label>اسم الدواء<input id="pn" autocomplete="off"></label>
+<label>السعر الجديد (ج.م)<input id="pp" inputmode="decimal" autocomplete="off" placeholder="مثال: 45.5"></label>
+<label>المصدر أو ملاحظة (اختياري)<input id="ps" autocomplete="off" placeholder="مثال: سعر الصيدلية بعد الزيادة"></label>
+<div id="pmsg"></div><div class="row"><button class="go" id="pgo" type="button" onclick="sendP()">إرسال الاقتراح</button><button class="no" type="button" onclick="closeP()">إلغاء</button></div></div></div>
 <section id="sg"><a class="sgl" href="https://docs.google.com/forms/d/e/1FAIpQLSeU4fRewEskboylWHcdVGuPrtenmWIBVdyXdgI8awMgpSIe7w/viewform" target="_blank" rel="noopener">📝 اقتراح لزميل</a><button id="sgb" onclick="document.getElementById('sgf').style.display='block';this.style.display='none'">💡 اقتراح أو ملاحظة</button>
 <div id="sgf" style="display:none"><input id="sgn" placeholder="الاسم (اختياري)"><textarea id="sgt" rows="2" placeholder="اقتراحك أو الخطأ اللي لقيته"></textarea><button onclick="sendSg()">إرسال</button> <span class="note">يفتح تطبيق البريد، بدون حفظ بيانات.</span></div></section>
 <footer>
@@ -149,7 +165,7 @@ function card_(hits){return hits.map(([s,i])=>{const d=D[i];const na_=(ALT.get(g
   const sc_=SCHED[i],scc=sc_?(sc_==="1"?"s1":sc_==="3"?"s3":"sq"):"";return `<div class="card ${scc}" onclick="openD(${i})"><div class="n">${esc(d[0])}</div><div class="ar">${esc(d[1])}</div>
   <div class="sc">${esc(d[2]||'—')} • ${esc(d[3])}</div>
   <div class="tags">${sc_?`<span class="stag ${scc}">${SCHN[sc_]}</span>`:''}${EDAG.has(i)?`<span class="btag">تذكرة طبية فقط • علاج شهر • حتى 3 مرات</span>`:''}${d[4]?`<span class="tag f">${FL[d[4]]}</span>`:''}${d[5]?`<span class="tag">التركيز: <bdi>${esc(d[5])}</bdi></span>`:''}${d[6]?`<span class="tag">العبوة: <bdi>${esc(d[6])}</bdi></span>`:''}${note?`<span class="tag w">${/N\/A/i.test(note)?'غير متوفر حاليا في المخزون أو غالبا ناقص في سوق الدواء':esc(note)}</span>`:''}${na_>0?`<span class="tag">${na_} بدائل</span>`:''}${SAFE.has(d[2])?'<span class="tag w">⚠ تحذيرات</span>':''}
-  <span class="price">${d[7]!=null?d[7].toLocaleString('en')+' ج.م <small>(يونيو 2026)</small>':'—'}</span></div></div>`}).join('');}
+  <button class="sgp" type="button" onclick="event.stopPropagation();sgP(${i})">اقترح تعديل سعر</button><span class="price">${OV[i]&&OV[i].o!=null?`<span class="old">${OV[i].o.toLocaleString('en')}</span>`:''}${d[7]!=null?d[7].toLocaleString('en')+' ج.م <small>('+(OV[i]?'محدّث '+OV[i].d:'يونيو 2026')+')</small>':'—'}</span></div></div>`}).join('');}
 function more_(){return ALLH.length>SHOWN?`<div style="text-align:center;margin:10px"><button class="chip" onclick="showMore()">عرض المزيد (${ALLH.length-SHOWN})</button></div>`:''}
 function showMore(){SHOWN+=100;document.getElementById('res').innerHTML=card_(ALLH.slice(0,SHOWN))+more_();document.getElementById('info').textContent='النتائج: '+ALLH.length.toLocaleString('ar-EG')+' (عرض '+Math.min(SHOWN,ALLH.length)+')'}
 let ALLH=[],SHOWN=60;
@@ -219,7 +235,7 @@ function openD(i){
  const bad=e=>!!e[10];const prices=grp.filter(j=>!bad(D[j])).map(j=>D[j][7]).filter(x=>x!=null),minP=prices.length?Math.min(...prices):-1;
  const sf=SAFE.get(d[2]);
  let h=`<button class="x" onclick="closeD()">✕</button><h2>${esc(d[0])}</h2><div class="ar">${esc(d[1])}</div><div class="sc">${esc(d[2]||'—')} • ${esc(d[3])}</div>
- <div class="tags">${d[4]?`<span class="tag f">${FL[d[4]]}</span>`:''}${d[5]?`<span class="tag">التركيز: <bdi>${esc(d[5])}</bdi></span>`:''}${d[6]?`<span class="tag">العبوة: <bdi>${esc(d[6])}</bdi></span>`:''}<span class="price">${d[7]!=null?d[7].toLocaleString('en')+' ج.م':'—'}</span></div>`;
+ <div class="tags">${d[4]?`<span class="tag f">${FL[d[4]]}</span>`:''}${d[5]?`<span class="tag">التركيز: <bdi>${esc(d[5])}</bdi></span>`:''}${d[6]?`<span class="tag">العبوة: <bdi>${esc(d[6])}</bdi></span>`:''}<button class="sgp" type="button" onclick="sgP(${i})">اقترح تعديل سعر</button><span class="price">${OV[i]&&OV[i].o!=null?`<span class="old">${OV[i].o.toLocaleString('en')}</span>`:''}${d[7]!=null?d[7].toLocaleString('en')+' ج.م':'—'}</span></div>${OV[i]?`<div class="note">السعر محدّث بتاريخ ${OV[i].d}${OV[i].s?' • المصدر: '+esc(OV[i].s):''}</div>`:''}`;
  {if(EDAG.has(i))h+=`<div class="sbn" style="background:#dbeafe"><b>دليل هيئة الدواء للمستحضرات التي قد يُساء استخدامها (30/6/2026)</b>: الصرف بتذكرة طبية فقط، علاج شهر في المرة، وبنفس التذكرة حتى 3 مرات أو المدة المحددة أيهما أقل. ختم التذكرة وتسجيل حركة الصنف. ليس من جداول المخدرات.</div>`;const q=SCHED[i];if(q)h+=`<div class="sbn" style="background:${q==="1"?"#ffedd5":q==="3"?"#fee2e2":"#f3e8ff"}"><b>${SCHN[q]}</b>: ${q==="1"?"جواهر مخدرة، الصرف بتذكرة طبية فقط وبحد أقصى للوصفة، وليس بيعًا عاديًا.":q==="3"?"مادة تخضع لبعض قيود المخدرات، لا تُباع إلا في الأحوال المصرح بها قانونًا.":"للمراجعة: تأكد من وضع المستحضر قبل الصرف."}</div>`}
  h+=`<div class="sec"><h3>⚠ تحذيرات سريعة (حمل / رضاعة / أطفال)</h3>`;
  if(sf){
@@ -244,6 +260,26 @@ function sendSg(){const n=document.getElementById('sgn').value.trim(),s=document
  const body=s+(n?'\n\nالاسم: '+n:'')+'\n\n(من دواپيديا)';
  location.href='mailto:hamdyomar532@gmail.com?subject='+encodeURIComponent('اقتراح لتطبيق دواپيديا')+'&body='+encodeURIComponent(body)}
 const DATE='يونيو 2026';
+const OV={},FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSfaO9yz2baC-rtXvBRY4hAwA3wfsr-1OXSfx__GLGSeRBi4aA/formResponse";
+function pk(d){return [d[0],d[5]||'',d[4]||'',d[6]||''].join('|')}
+fetch('prices.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(P=>{
+ if(!P||!P.items)return;let n=0;const m=new Map();D.forEach((d,i)=>{const k=pk(d);if(!m.has(k))m.set(k,[]);m.get(k).push(i)});
+ for(const k in P.items){const is=m.get(k),it=P.items[k];if(is&&typeof it.p==='number'){is.forEach(i=>{const o=typeof it.o==='number'?it.o:D[i][7];D[i][7]=it.p;OV[i]=Object.assign({},it,{o:o})});n++}}
+ if(P.updated){const e=document.getElementById('pdate');e.textContent='آخر معالجة لتعديلات الأسعار: '+P.updated+' • أسعار معدّلة: '+n+' • باقي الأسعار بتاريخ يونيو 2026';e.style.display='block'}
+ if(n)run()}).catch(()=>{});
+let pI=-1;
+function sgP(i){pI=i;const d=D[i];document.getElementById('pn').value=d[0];document.getElementById('pp').value='';document.getElementById('ps').value='';document.getElementById('pmsg').textContent='';document.getElementById('pgo').disabled=false;document.getElementById('pov').style.display='flex';setTimeout(()=>document.getElementById('pp').focus(),50)}
+function closeP(){document.getElementById('pov').style.display='none'}
+function sendP(){const msg=document.getElementById('pmsg'),n=document.getElementById('pn').value.trim(),p=pn(document.getElementById('pp').value),s=document.getElementById('ps').value.trim();
+ if(!n){msg.textContent='اكتب اسم الدواء';return}
+ if(p===null||p<=0){msg.textContent='اكتب السعر الجديد بالأرقام';return}
+ let c=0,t=new Date().toISOString().slice(0,10);try{const r=JSON.parse(localStorage.getItem('dwp_sg')||'{}');c=r.d===t?r.c:0;if(c>=5){msg.textContent='وصلت للحد اليومي للاقتراحات، جرب بكرة';return}}catch(e){}
+ const cur=pI>=0&&D[pI][0]===n?D[pI][7]:null;
+ const f=new URLSearchParams();f.append('entry.95115750',n.slice(0,200));f.append('entry.1725636321',String(p));
+ f.append('entry.1525138194',(s.slice(0,400)+(cur!=null?' [السعر الحالي في التطبيق: '+cur+']':'')).trim());
+ document.getElementById('pgo').disabled=true;msg.textContent='جاري الإرسال…';
+ fetch(FORM_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:f.toString()}).then(()=>{try{localStorage.setItem('dwp_sg',JSON.stringify({d:t,c:c+1}))}catch(e){}msg.textContent='تم الإرسال ✅ هيتراجع قبل أي تعديل. شكرا ليك!';setTimeout(closeP,1800)}).catch(()=>{msg.textContent='تعذر الإرسال، تأكد من النت وجرب تاني';document.getElementById('pgo').disabled=false})}
+document.getElementById('pov').addEventListener('click',e=>{if(e.target.id==='pov')closeP()});
 /* service worker handled by the shell */
 document.getElementById('q').addEventListener('input',run);const u=new URLSearchParams(location.search).get('q');if(u)document.getElementById('q').value=u;run();const o=new URLSearchParams(location.search).get('open');if(o!==null)openD(+o);
 </script></body></html>
