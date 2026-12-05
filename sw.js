@@ -1,5 +1,5 @@
 /* دواپيديا - service worker */
-const V='onshelf-v24';
+const V='onshelf-v25';
 const CORE=[
   './','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',
   './privacy.html','./quiz.html','./otc.html','./eda.html'
@@ -23,7 +23,7 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==location.origin)return;
-  if(/\/data\.json$/.test(u.pathname))return;
+  if(/\/(data|prices)\.json$/.test(u.pathname))return;
 
   e.respondWith((async()=>{
     const hit=await caches.match(r,{ignoreSearch:true});
