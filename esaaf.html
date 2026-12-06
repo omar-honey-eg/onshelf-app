@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<meta name="description" content="فروع صيدليات الإسعاف 24 في محافظات مصر والخط الساخن 16682، بقائمة قابلة للبحث ومصادرها.">
-<title>صيدليات الإسعاف 24 | دواپيديا</title>
+<meta name="description" content="سلاسل الصيدليات في مصر وفروعها والخطوط الساخنة، وفروع الإسعاف 24 بقائمة قابلة للبحث ومصادرها.">
+<title>صيدليات وأماكن | دواپيديا</title>
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>window.goatcounter={path:function(){return "/onshelf-app/esaaf"}};</script>
@@ -92,6 +92,13 @@ footer a{color:var(--g)}
 #nsh .br{background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px;margin-bottom:6px}#nsh .br .nm{font-size:14.5px;font-weight:800;color:#0b3b36}#nsh .br .ad{font-size:12.5px;color:var(--muted);margin-top:2px}
 #nsh .emp{background:#fff;border:1px dashed #cfdad6;border-radius:13px;padding:12px;font-size:13px;color:var(--muted);line-height:1.7;text-align:center}
 #nsh .emp button{margin-top:8px;background:var(--g);color:#fff;border:0;border-radius:11px;padding:9px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.vh{margin:14px 2px 10px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.chr{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.chh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:13px 14px;font:inherit;cursor:pointer;text-align:right;color:var(--t)}
+.chh span{display:block}.chh b{display:block;font-size:15.5px;font-weight:800;color:#0b3b36}.chh small{display:block;font-size:12.2px;color:var(--muted);margin-top:2px}
+.chh i{font-style:normal;font-size:20px;color:var(--g);transition:transform .2s}.chh[aria-expanded=true] i.dn{transform:rotate(180deg)}
+.chd{padding:0 10px 10px}.cc.in{border:0;background:#f4f9f8;margin:0}
+.bk{margin:12px 0 4px;background:#fff;border:1.5px solid var(--g);color:#0b3b36;border-radius:12px;padding:9px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .chn{margin-top:16px}.chb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--g);color:#0b3b36;border-radius:14px;padding:12px 14px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}.chb i{font-style:normal;transition:transform .2s}.chb.op i{transform:rotate(180deg)}.chn h3{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--t)}.chn .un{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.7}
 .cc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px}
 .cc .nm{font-size:15px;font-weight:800;color:#0b3b36}.cc .ct{font-size:13px;margin-top:3px;color:var(--t)}.cc .sr{font-size:11.5px;color:#8aa19c;margin-top:2px;line-height:1.6}
@@ -136,9 +143,9 @@ footer a{color:var(--g)}
     <div class="toprow">
       <a class="back" href="index.html" aria-label="رجوع للتطبيق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <div>
-        <h1>صيدليات الإسعاف 24</h1>
-        <span class="en" dir="ltr">Esaaf 24 &middot; Pharmacies</span>
-        <p>فروع الشبكة في المحافظات، ورقم الخط الساخن.</p>
+        <h1 id="ttl">صيدليات وأماكن</h1>
+        <span class="en" dir="ltr" id="ttl2">Pharmacies &amp; Places</span>
+        <p id="ttl3">سلاسل الصيدليات وفروعها، والصيدليات المستقلة.</p>
       </div>
     </div>
     <div class="rxrow"><button class="rxbadge" type="button" onclick="rxOpen()" title="التطبيق للصيادلة والصيدليات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9.2 12h5.6M12 9.2v5.6"/></svg><span>للصيادلة والصيدليات</span></button></div>
@@ -146,6 +153,23 @@ footer a{color:var(--g)}
 </header>
 
 <main class="wrap">
+<div id="v-main">
+  <p class="vh">اختار سلسلة. الإسعاف 24 بتفتح فروعها بالعناوين. باقي السلاسل بتفتح الخط الساخن ولينك فروعها الرسمي.</p>
+  <div class="chl">
+<div class="chr"><button type="button" class="chh" aria-expanded="false" onclick="chTog(this)"><span><b>صيدليات العزبي</b><small>512 فرع في مصر (حسب موقعهم الرسمي)</small></span><i class="dn">▾</i></button><div class="chd" style="display:none"><div class="cc in"><div class="nm">صيدليات العزبي</div><div class="ct">512 فرع في مصر</div><div class="sr">المصدر: موقع الشركة الرسمي (صفحة About)، اتراجع 5 ديسمبر 2026</div><div class="ac"><a class="tl" href="tel:19600">📞 19600</a><a class="lc" href="https://elezabypharmacy.com/storelocator/" target="_blank" rel="noopener">محدد الفروع</a></div></div></div></div>
+<div class="chr"><button type="button" class="chh" onclick="vsGo(1)"><span><b>الإسعاف 24</b><small>35 فرع في 23 محافظة، اضغط لعرض الفروع</small></span><i>‹</i></button></div>
+<div class="chr"><button type="button" class="chh" aria-expanded="false" onclick="chTog(this)"><span><b>صيدليات لوتس</b><small>20 فرع مدرج على موقع الشركة</small></span><i class="dn">▾</i></button><div class="chd" style="display:none"><div class="cc in"><div class="nm">صيدليات لوتس</div><div class="ct">20 فرع مدرج على موقع الشركة</div><div class="sr">المصدر: صفحة الفروع في الموقع الرسمي، اتراجعت 5 ديسمبر 2026</div><div class="ac"><a class="tl" href="tel:16310">📞 16310</a><a class="lc" href="https://www.lotusonline.com/branches" target="_blank" rel="noopener">الفروع</a></div></div></div></div>
+<div class="chr"><button type="button" class="chh" aria-expanded="false" onclick="chTog(this)"><span><b>صيدليات سيف</b><small>العدد غير معلن رسمياً</small></span><i class="dn">▾</i></button><div class="chd" style="display:none"><div class="cc in"><div class="nm">صيدليات سيف</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">موقع الشركة مفيهوش قائمة فروع، اتصل بالخط الساخن أو افتح الموقع</div><div class="ac"><a class="tl" href="tel:19199">📞 19199</a><a class="lc" href="https://seif-online.com/ar" target="_blank" rel="noopener">الموقع الرسمي</a></div></div></div></div>
+<div class="chr"><button type="button" class="chh" aria-expanded="false" onclick="chTog(this)"><span><b>صيدليات مصر</b><small>العدد غير معلن رسمياً</small></span><i class="dn">▾</i></button><div class="chd" style="display:none"><div class="cc in"><div class="nm">صيدليات مصر</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">الفروع بتظهر على صفحة "فروعنا" في موقع الشركة</div><div class="ac"><a class="tl" href="tel:19110">📞 19110</a><a class="lc" href="https://misrpharmacies.com/%d8%a7%d9%84%d8%b9%d9%86%d8%a7%d9%8a%d8%a9-%d8%a8%d8%a7%d9%84%d8%b4%d8%b9%d8%b1-%d8%a7%d9%84%d8%b9%d9%86%d8%a7%d9%8a%d8%a9-%d8%a8%d8%a7%d9%84%d8%a8%d8%b4%d8%b1%d8%a9/?lang=ar" target="_blank" rel="noopener">فروعنا</a></div></div></div></div>
+<div class="chr"><button type="button" class="chh" aria-expanded="false" onclick="chTog(this)"><span><b>صيدليات علي وعلي</b><small>العدد غير معلن رسمياً</small></span><i class="dn">▾</i></button><div class="chd" style="display:none"><div class="cc in"><div class="nm">صيدليات علي وعلي</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">الخط الساخن من موقع الشركة الرسمي</div><div class="ac"><a class="tl" href="tel:19905">📞 19905</a><a class="lc" href="https://www.aliandalieg.com/" target="_blank" rel="noopener">الموقع الرسمي</a></div></div></div></div>
+  </div>
+  <a class="near" href="https://www.google.com/maps/search/%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9+%D9%82%D8%B1%D9%8A%D8%A8%D8%A9+%D9%85%D9%86%D9%8A" target="_blank" rel="noopener">📍 أقرب صيدلية ليك (على خرائط جوجل)</a>
+  <section class="addp"><p>عندك صيدلية (أي صيدلية، مش بس الإسعاف)؟ ابعت بياناتها وصاحب التطبيق هيراجعها. بتظهر في قسم منفصل وبس بعد الموافقة.</p><button type="button" onclick="apOpen()">ضيف صيدليتك</button><p class="dis">البيانات بتيجي من أصحاب الصيدليات ومراجعتها شكلية بس. مش ضمان إن الصيدلية مرخصة. لو لقيت مشكلة، بلّغ عنها.</p></section>
+
+  <section id="usr"></section>
+</div>
+<div id="v-es" style="display:none">
+<button type="button" class="bk" onclick="vsGo(0)">‹ كل السلاسل والأماكن</button>
   <section class="hot">
     <div class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/></svg></div>
     <div>
@@ -269,17 +293,6 @@ footer a{color:var(--g)}
 
   <div class="empty" id="empty">مفيش فرع بالاسم ده. جرّب اسم المحافظة، أو اسأل على 16682.</div>
 
-  <section class="chn"><button type="button" id="chb" class="chb" aria-expanded="false" aria-controls="chc" onclick="var c=document.getElementById('chc'),o=c.style.display==='block';c.style.display=o?'none':'block';this.setAttribute('aria-expanded',!o);this.classList.toggle('op',!o)"><span>🏪 أكبر سلاسل الصيدليات (الخط الساخن والفروع)</span><i>▾</i></button><div id="chc" style="display:none"><p class="un" style="margin-top:10px">رقم الخط الساخن ولينك فروع كل سلسلة من موقعها الرسمي. الأعداد بتتحط بس لما يكون ليها مصدر رسمي، وبتتراجع بشكل دوري.</p>
-<div class="cc"><div class="nm">صيدليات العزبي</div><div class="ct">512 فرع في مصر</div><div class="sr">المصدر: موقع الشركة الرسمي (صفحة About)، اتراجع 5 ديسمبر 2026</div><div class="ac"><a class="tl" href="tel:19600">📞 19600</a><a class="lc" href="https://elezabypharmacy.com/storelocator/" target="_blank" rel="noopener">محدد الفروع</a></div></div>
-<div class="cc"><div class="nm">صيدليات لوتس</div><div class="ct">20 فرع مدرج على موقع الشركة</div><div class="sr">المصدر: صفحة الفروع في الموقع الرسمي، اتراجعت 5 ديسمبر 2026</div><div class="ac"><a class="tl" href="tel:16310">📞 16310</a><a class="lc" href="https://www.lotusonline.com/branches" target="_blank" rel="noopener">الفروع</a></div></div>
-<div class="cc"><div class="nm">صيدليات سيف</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">موقع الشركة مفيهوش قائمة فروع، اتصل بالخط الساخن أو افتح الموقع</div><div class="ac"><a class="tl" href="tel:19199">📞 19199</a><a class="lc" href="https://seif-online.com/ar" target="_blank" rel="noopener">الموقع الرسمي</a></div></div>
-<div class="cc"><div class="nm">صيدليات مصر</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">الفروع بتظهر على صفحة "فروعنا" في موقع الشركة</div><div class="ac"><a class="tl" href="tel:19110">📞 19110</a><a class="lc" href="https://misrpharmacies.com/%d8%a7%d9%84%d8%b9%d9%86%d8%a7%d9%8a%d8%a9-%d8%a8%d8%a7%d9%84%d8%b4%d8%b9%d8%b1-%d8%a7%d9%84%d8%b9%d9%86%d8%a7%d9%8a%d8%a9-%d8%a8%d8%a7%d9%84%d8%a8%d8%b4%d8%b1%d8%a9/?lang=ar" target="_blank" rel="noopener">فروعنا</a></div></div>
-<div class="cc"><div class="nm">صيدليات علي وعلي</div><div class="ct">العدد غير معلن رسمياً</div><div class="sr">الخط الساخن من موقع الشركة الرسمي</div><div class="ac"><a class="tl" href="tel:19905">📞 19905</a><a class="lc" href="https://www.aliandalieg.com/" target="_blank" rel="noopener">الموقع الرسمي</a></div></div></div></section>
-  <button type="button" class="near" onclick="nsOpen()">📍 صيدليات قريبة مني</button>
-  <section class="addp"><p>عندك صيدلية (أي صيدلية، مش بس الإسعاف)؟ ابعت بياناتها وصاحب التطبيق هيراجعها. بتظهر في قسم منفصل وبس بعد الموافقة.</p><button type="button" onclick="apOpen()">ضيف صيدليتك</button><p class="dis">البيانات بتيجي من أصحاب الصيدليات ومراجعتها شكلية بس. مش ضمان إن الصيدلية مرخصة. لو لقيت مشكلة، بلّغ عنها.</p></section>
-
-  <section id="usr"></section>
-
   <div class="soon"><b>قريباً (حسب موقع الشركة):</b> العلمين، مرسى مطروح، شرم الشيخ، العريش.</div>
 
   <section class="src" id="src">
@@ -293,16 +306,13 @@ footer a{color:var(--g)}
     </ul>
     <div class="upd">آخر تحقق: 5 ديسمبر 2026 &middot; بنراجعها كل كام شهر.</div>
   </section>
+</div>
 
   <footer>
     <a href="index.html">رجوع لدواپيديا</a> &middot; بيانات مجمعة من مصادر عامة<br>
     &copy; 2026 عمر الجعفراوي
   </footer>
 </main>
-<div id="nsh" role="dialog" aria-modal="true" aria-label="صيدليات قريبة مني"><div class="hd"><b>صيدليات قريبة مني</b><button type="button" onclick="nsClose()">إغلاق</button></div><div class="bd">
-<a class="mp" href="https://www.google.com/maps/search/%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9+%D9%82%D8%B1%D9%8A%D8%A8%D8%A9+%D9%85%D9%86%D9%8A" target="_blank" rel="noopener">📍 أقرب صيدلية ليك (على خرائط جوجل)</a>
-<p class="hn">مفيش عندنا إحداثيات للفروع، فالقوائم تحت مش مترتبة بالقرب. زرار الخرائط فوق هو اللي بيرتبهم حسب موقعك الحالي (من غير ما نحفظ موقعك).</p>
-<div id="nsc"></div><div id="nsi"></div></div></div>
 <div id="apm" role="dialog" aria-modal="true" aria-label="ضيف صيدليتك"><div class="bx"><h3>ضيف صيدليتك</h3>
 <div class="n">بيانات الصيدلية بس، ومن غير أي بيانات شخصية. الطلب بيتراجع قبل ما يظهر في التطبيق.</div>
 <label>اسم الصيدلية<input id="apn" autocomplete="off" maxlength="120"></label>
@@ -397,13 +407,12 @@ fetch('pharmacies.json?'+Date.now(),{cache:'no-store'}).then(function(r){return 
 })();
 </script>
 <script>
-(function(){var N=document.getElementById('nsh'),g=function(i){return document.getElementById(i)};
-window.nsOpen=function(){var c=g('chc'),u=g('usr');
- g('nsc').innerHTML='<h3>السلاسل الكبيرة</h3>'+(c?c.innerHTML:'')+'<div class="cc"><div class="nm">الإسعاف 24</div><div class="ct">35 فرع في 23 محافظة</div><div class="sr">القائمة الكاملة بالعناوين في آخر تحقق 5 ديسمبر 2026</div><div class="ac"><a class="tl" href="tel:16682">📞 16682</a><a class="lc" href="#" onclick="nsClose();var e=document.getElementById(\'q\');if(e){e.scrollIntoView({behavior:\'smooth\'});}return false">قائمة الفروع</a></div></div>';
- var ui=(u&&u.style.display==='block')?u.innerHTML:'';
- g('nsi').innerHTML=ui?ui.replace('<h3>','<h3 style="margin-top:20px">').replace(/class="mp"/g,'class="mp2"'):'<h3>صيدليات مستقلة</h3><div class="emp">لسه مفيش صيدليات مستقلة معتمدة. عندك صيدلية؟ ضيفها وهتظهر هنا بعد المراجعة.<br><button type="button" onclick="apOpen()">ضيف صيدليتك</button></div>';
- N.classList.add('open');N.scrollTop=0;document.body.style.overflow='hidden'};
-window.nsClose=function(){N.classList.remove('open');document.body.style.overflow=''};
+(function(){var g=function(i){return document.getElementById(i)},M=g('v-main'),E=g('v-es');
+window.chTog=function(b){var d=b.parentNode.querySelector('.chd'),o=d.style.display==='block';d.style.display=o?'none':'block';b.setAttribute('aria-expanded',!o)};
+window.vsGo=function(n){M.style.display=n?'none':'block';E.style.display=n?'block':'none';
+ g('ttl').textContent=n?'صيدليات الإسعاف 24':'صيدليات وأماكن';g('ttl2').innerHTML=n?'Esaaf 24 &middot; Pharmacies':'Pharmacies &amp; Places';g('ttl3').textContent=n?'فروع الشبكة في المحافظات، ورقم الخط الساخن.':'سلاسل الصيدليات وفروعها، والصيدليات المستقلة.';
+ try{history.replaceState(null,'',n?'#es':location.pathname+location.search)}catch(e){}window.scrollTo(0,0)};
+if(location.hash==='#es')vsGo(1);
 })();
 </script>
 </body>
