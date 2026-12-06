@@ -1,8 +1,8 @@
 /* دواپيديا - service worker */
-const V='onshelf-v37'; /* dwp-cats */
+const V='onshelf-v38'; /* dwp-cats */
 const CORE=[
   './','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',
-  './privacy.html','./quiz.html','./otc.html','./eda.html','./esaaf.html'
+  './privacy.html','./quiz.html','./otc.html','./eda.html','./esaaf.html','./upd.js'
 ];
 const OFF='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أوفلاين</title><body style="font-family:system-ui,Tahoma,sans-serif;background:#f4f7f6;color:#16302d;display:grid;place-items:center;height:100vh;margin:0;text-align:center;padding:24px"><div><div style="font-size:34px">📴</div><h2 style="margin:10px 0 6px;font-size:17px">محتاج نت أول مرة</h2><p style="margin:0;font-size:13px;color:#5d7671;line-height:1.7">القسم ده بيتحمّل أول مرة من النت وبعدها بيشتغل أوفلاين.<br>افتحه مرة واحدة وانت متصل.</p></div></body></html>';
 
