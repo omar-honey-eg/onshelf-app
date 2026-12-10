@@ -1585,6 +1585,14 @@ document.addEventListener('click',function(e){
   if(!el)return;
   if(el.getAttribute('data-act')==='pr-range'){ui.profitRange=el.getAttribute('data-v');render();}
 });
+document.addEventListener('input',function(e){
+  if(e.target.id==='minMargin'){
+    var raw=e.target.value;
+    if(raw==='')return;
+    var v=Math.max(0,parseFloat(raw)||0);
+    db.settings.minMargin=v;save();
+  }
+});
 document.addEventListener('change',function(e){
   if(e.target.id==='prFrom'){ui.profitFrom=e.target.value;render();}
   if(e.target.id==='prTo'){ui.profitTo=e.target.value;render();}
