@@ -256,17 +256,42 @@ nav.tabs .t:active svg{transform:scale(.9)}
 .sheet-head .x{background:#eef1f8}
 .rcpt{border-color:#d6def0}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+.brand #hdrLine{font-size:11.5px;opacity:.85;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand #hdrLine .aname{display:inline;font-size:11.5px;font-weight:900;opacity:1;letter-spacing:.2px;line-height:1.2}
+.brand #hdrLine .dot{margin:0 5px;opacity:.7}
+.brand #hdrLine span,.brand #hdrLine b{display:inline;font-size:11.5px}
+/* ---- home dashboard ---- */
+.hero{background:linear-gradient(160deg,#1e40af 0,#17307f 100%);color:#fff;border-radius:20px;
+padding:20px 18px;margin:14px 0 12px;box-shadow:0 10px 26px rgba(30,64,175,.22);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset-inline-start:-30px;top:-40px;width:140px;height:140px;
+border-radius:50%;background:rgba(255,255,255,.10)}
+.hero-kicker{font-size:12px;font-weight:800;opacity:.8;letter-spacing:.4px}
+.appname{font-size:30px;font-weight:900;margin:2px 0 6px;letter-spacing:-.8px;line-height:1.15}
+.hero-sub{font-size:13px;opacity:.88;margin:0}
+.homeacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.bigact{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 12px;display:flex;
+flex-direction:column;align-items:center;gap:6px;box-shadow:0 3px 12px rgba(30,64,175,.08);
+transition:transform .12s ease,box-shadow .2s ease}
+.bigact:active{transform:scale(.97)}
+.bigact .ai{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--greenbg);color:var(--g)}
+.bigact .ai svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bigact b{font-size:15.5px;font-weight:900}
+.bigact small{font-size:11.5px;color:var(--muted);font-weight:700}
+.bigact.sale{background:linear-gradient(160deg,#1e40af,#17307f);border:0;color:#fff;box-shadow:0 8px 20px rgba(30,64,175,.28)}
+.bigact.sale .ai{background:rgba(255,255,255,.18);color:#fff}
+.bigact.sale small{color:rgba(255,255,255,.8)}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap">
-    <div class="brand">
+    <div class="brand" data-act="go-home" style="cursor:pointer">
       <div class="logo"><svg viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5"/><path d="M12 8.5v7"/></svg></div>
       <div style="flex:1">
         <b id="pharmName">صيدلية</b>
-        <span id="hdrSub">كاشير · مخزون · مشتريات</span>
+        <span id="hdrLine"><b class="aname" id="appNameHdr">اسم البرنامج</b><span class="dot">·</span><span id="hdrSub">كاشير · مخزون · مشتريات</span></span>
       </div>
       <button class="hbtn" data-act="ret-home" aria-label="المرتجعات">
         <svg viewBox="0 0 24 24"><path d="M8 6L4 10l4 4"/><path d="M4 10h10a6 6 0 0 1 0 12H7"/></svg>
@@ -2612,6 +2637,73 @@ render=function(){
   var v=$('view');
   if(v){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');}
 };
+
+/* ================= home dashboard + app name ================= */
+var APP_NAME='اسم البرنامج';
+function isTodayISO(iso){
+  var d=new Date(iso);
+  if(isNaN(d.getTime()))return false;
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())===todayISO();
+}
+function homeStats(){
+  var sales=0,profit=0,count=0;
+  db.sales.forEach(function(s){
+    if(!isTodayISO(s.at))return;
+    count++;
+    sales+=Number(s.total)||0;
+    profit+=Number(s.profit)||0;
+  });
+  return {sales:round2(sales),profit:round2(profit),count:count};
+}
+function viewHome(){
+  var st=homeStats(),sh=openShift();
+  var h='<div class="hero"><div class="hero-kicker">أهلًا بيك</div>'+
+    '<h1 class="appname">'+esc(APP_NAME)+'</h1>'+
+    '<p class="hero-sub">'+esc(db.settings.pharmacy)+' · بيع ومخزون وخزينة</p></div>';
+  h+='<div class="homeacts">'+
+    '<button class="bigact sale" data-act="home-sale"><span class="ai">'+IC.cart+'</span><b>فاتورة بيع</b><small>افتح الكاشير</small></button>'+
+    '<button class="bigact" data-act="home-buy"><span class="ai">'+IC.box+'</span><b>فاتورة شراء</b><small>بضاعة من مورد</small></button>'+
+  '</div>';
+  h+='<h2 class="sec">ملخص النهاردة<span class="ln"></span></h2>';
+  h+='<div class="stats">'+
+    '<div class="stat"><b>'+money(st.sales)+'</b><span>مبيعات النهاردة (ج.م)</span></div>'+
+    '<div class="stat"><b>'+money(st.profit)+'</b><span>ربح النهاردة (ج.م)</span></div>'+
+    '<div class="stat wide"><b>'+money(cashBalance())+'</b><span>رصيد الدرج دلوقتي (ج.م)</span></div>'+
+  '</div>';
+  h+='<div class="card"><div class="row"><span class="muted">فواتير النهاردة</span><span class="spacer"></span><b>'+st.count+'</b></div>'+
+    '<div class="row" style="margin-top:6px"><span class="muted">الوردية</span><span class="spacer"></span>'+
+    (sh?'<span class="pill ok">مفتوحة من '+fmtTime(sh.openedAt)+'</span>':'<span class="pill warn">مقفولة</span>')+'</div>'+
+    '<div class="row" style="margin-top:6px"><span class="muted">مستحق على العملاء</span><span class="spacer"></span><b>'+money(totalDebt())+' ج.م</b></div></div>';
+  h+='<div class="two"><button class="btn ghost" data-act="home-returns">المرتجعات</button>'+
+    '<button class="btn ghost" data-act="home-cash">الخزينة</button></div>';
+  return h;
+}
+var _renderHome=render;
+render=function(){
+  if(route==='home'){
+    $('view').innerHTML=viewHome();
+    var tabs=document.querySelectorAll('nav.tabs button[data-tab]');
+    for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('on');
+    $('hdrSub').textContent='لوحة الصيدلية';
+    var v=$('view');
+    v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');
+    return;
+  }
+  _renderHome();
+};
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='go-home'){route='home';render();window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(act==='home-sale'){route='pos';render();window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(act==='home-buy'){purSheet();return;}
+  if(act==='home-returns'){route='returns';render();window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(act==='home-cash'){route='cash';render();window.scrollTo({top:0,behavior:'smooth'});return;}
+});
+route='home';
+var _an=$('appNameHdr');if(_an)_an.textContent=APP_NAME;
+render();
 
 
 /* ================= seed ================= */
