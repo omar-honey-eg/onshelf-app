@@ -3496,7 +3496,7 @@ function printSettingsHtml(){
   return '<div class="card"><h2 class="sec">إعدادات الطباعة<span class="ln"></span></h2>'+
     '<label class="f" for="prPaper">مقاس الورق</label>'+
     '<select class="field" id="prPaper">'+
-      '<option value="80"'+(p.paper!=='a4'?' selected':'')+'>٨٠ مم (رول كاشير)</option>'+
+      '<option value="80"'+(p.paper!=='a4'?' selected':'')+'>٨٠ مم (رول طباعة)</option>'+
       '<option value="a4"'+(p.paper==='a4'?' selected':'')+'>A4</option>'+
     '</select>'+
     '<div class="two" style="margin-top:8px">'+
@@ -3728,7 +3728,7 @@ function balEqText(qty,it){
 var ROLES=[
   {key:'owner',t:'مالك',perms:{sale:1,purchase:1,returns:1,stocktake:1,settings:1,users:1,price:1}},
   {key:'manager',t:'مدير',perms:{sale:1,purchase:1,returns:1,stocktake:1,settings:1,users:0,price:1}},
-  {key:'cashier',t:'كاشير',perms:{sale:1,purchase:0,returns:1,stocktake:0,settings:0,users:0,price:0}},
+  {key:'cashier',t:'مبيعات',perms:{sale:1,purchase:0,returns:1,stocktake:0,settings:0,users:0,price:0}},
   {key:'stock',t:'مخزن',perms:{sale:0,purchase:1,returns:0,stocktake:1,settings:0,users:0,price:0}}
 ];
 var PERM_LABELS=[['sale','البيع'],['purchase','المشتريات'],['returns','المرتجعات'],['stocktake','الجرد'],['settings','الإعدادات'],['users','المستخدمين'],['price','تعديل الأسعار']];
@@ -4808,7 +4808,7 @@ function empForm(id){
   openSheet(e?'تعديل موظف':'موظف جديد',
     '<label class="f" for="efName">الاسم</label><input class="field" id="efName" value="'+esc(e?e.name:'')+'" placeholder="اسم الموظف">'+
     '<label class="f" for="efPhone" style="margin-top:10px">التليفون</label><input class="field" id="efPhone" type="tel" inputmode="tel" value="'+esc(e?(e.phone||''):'')+'">'+
-    '<label class="f" for="efJob" style="margin-top:10px">الوظيفة</label><input class="field" id="efJob" value="'+esc(e?(e.job||''):'')+'" placeholder="كاشير / مساعد / محاسب">'+
+    '<label class="f" for="efJob" style="margin-top:10px">الوظيفة</label><input class="field" id="efJob" value="'+esc(e?(e.job||''):'')+'" placeholder="مبيعات / مساعد / محاسب">'+
     '<div class="two" style="margin-top:10px">'+
       '<div><label class="f" for="efHire">تاريخ التعيين</label><input class="field" id="efHire" type="date" value="'+esc(e?(e.hiredAt||e.at||todayISO()).slice(0,10):todayISO())+'"></div>'+
       '<div><label class="f" for="efSalary">الراتب الشهري</label><input class="field" id="efSalary" type="number" inputmode="decimal" min="0" step="50" value="'+(e?money(e.salary):'')+'"></div>'+
@@ -5522,7 +5522,7 @@ function subsPickHtml(itemId,q){
 }
 function subsPickSheet(itemId){
   var it=itemById(itemId);if(!it)return;
-  var h='<div class="card"><p class="small muted" style="margin:0 0 8px">اختار البدائل اللي تتقترح على الكاشير لو «'+esc(it.name)+'» خلص من المخزون.</p>'+
+  var h='<div class="card"><p class="small muted" style="margin:0 0 8px">اختار البدائل اللي تتقترح في فاتورة البيع لو «'+esc(it.name)+'» خلص من المخزون.</p>'+
     '<input class="field" id="spQ" placeholder="دوّر على الصنف...">'+
     '<div id="spList" style="max-height:320px;overflow:auto;margin-top:8px">'+subsPickHtml(itemId,'')+'</div></div>';
   openSheet('بدائل «'+it.name+'»',h);
@@ -5531,11 +5531,11 @@ function subsPickSheet(itemId){
 }
 function subsSheet(){
   var h='<div class="card"><h3 style="margin:0 0 6px;font-size:15px">البدائل</h3>'+
-    '<p class="small muted" style="margin:0 0 8px">اختار صنف وحدد بدائله. لو الصنف خلص، الكاشير يشوف البديل المتاح.</p>'+
+    '<p class="small muted" style="margin:0 0 8px">اختار صنف وحدد بدائله. لو الصنف خلص، تظهر البدائل المتاحة في فاتورة البيع.</p>'+
     '<input class="field" id="subsQ" placeholder="دوّر على صنف...">'+
     '<div id="subsList" style="max-height:240px;overflow:auto;margin-top:8px">'+subsListHtml('')+'</div></div>';
   h+='<div class="card"><h3 style="margin:0 0 6px;font-size:15px">تحذيرات التداخل</h3>'+
-    '<p class="small muted" style="margin:0 0 8px">حدد صنفين ورسالة تحذير. بتظهر كتنبيه في الكاشير وقت البيع — للعرض بس، مش بتمنع البيع.</p>'+
+    '<p class="small muted" style="margin:0 0 8px">حدد صنفين ورسالة تحذير. بتظهر كتنبيه في فاتورة البيع — للعرض بس، مش بتمنع البيع.</p>'+
     interListHtml()+'<button class="btn ghost wide" data-act="inter-new" style="margin-top:8px">+ تحذير جديد</button></div>';
   openSheet('البدائل والتداخل',h);
   var q=$('subsQ');
@@ -7509,6 +7509,28 @@ cartLinesHtml=function(){
   h+='<button class="btn ghost wide" data-act="cart-add-line" style="margin-top:8px">+ إضافة سطر</button>';
   return h;
 };
+/* ================= تحديث تلقائي للنسخة + تسمية فاتورة بيع (build 45) ================= */
+var __BUILD__="b1796875629";
+(function(){
+  try{
+    if(sessionStorage.getItem('aqr-reload')===__BUILD__)sessionStorage.removeItem('aqr-reload');
+  }catch(e){}
+  setTimeout(function(){
+    try{
+      if(!window.fetch)return;
+      fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+        var m=t.match(/__BUILD__\s*=\s*"([^"]+)"/);
+        if(!m||!m[1]||m[1]===__BUILD__)return;
+        var done=false;
+        try{done=sessionStorage.getItem('aqr-reload')===m[1];}catch(e){}
+        if(done)return;
+        try{sessionStorage.setItem('aqr-reload',m[1]);}catch(e){}
+        var u=location.pathname+'?v='+Date.now();
+        location.replace(u);
+      }).catch(function(){});
+    }catch(e){}
+  },1600);
+})();
 
 /* ================= seed ================= */
 function seed(){
