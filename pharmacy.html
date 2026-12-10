@@ -339,9 +339,13 @@ background:radial-gradient(closest-side,rgba(255,255,255,.30),rgba(255,255,255,0
     <div class="brand" data-act="go-home" style="cursor:pointer">
       <div class="logo"><svg viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5"/><path d="M12 8.5v7"/></svg></div>
       <div style="flex:1">
-        <b id="pharmName">صيدلية</b>
+        
         <span id="hdrLine"><b class="aname" id="appNameHdr">أقرباذين</b><span class="dot">·</span><span id="hdrSub">كاشير · مخزون · مشتريات</span></span>
       </div>
+      <button class="hbtn" data-act="settings" aria-label="الإعدادات">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4.2 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1A1.7 1.7 0 0 0 3 15a1.7 1.7 0 0 0-1.6-1H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 3 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2 2.1 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>
+        <span>إعدادات</span>
+      </button>
       <button class="hbtn" data-act="ret-home" aria-label="المرتجعات">
         <svg viewBox="0 0 24 24"><path d="M8 6L4 10l4 4"/><path d="M4 10h10a6 6 0 0 1 0 12H7"/></svg>
         <span>مرتجعات</span>
@@ -445,7 +449,7 @@ var KEY='pharmacy.db.v2', V1KEY='pharmacy.inventory.v1';
 var db=null, mem=null, storageOk=true;
 
 function blank(){return {items:[],batches:[],sales:[],purchases:[],suppliers:[],customers:[],payments:[],cash:[],shifts:[],
-  seq:{sale:1,pur:1},settings:{minMargin:15,pharmacy:'صيدلية النور'},draft:[]};}
+  seq:{sale:1,pur:1},settings:{minMargin:15,pharmacy:'',address:'',phone:''},draft:[]};}
 function readRaw(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){storageOk=false;return mem;}}
 function save(){mem=db;try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true;}catch(e){storageOk=false;}}
 
@@ -459,7 +463,11 @@ function load(){
   }else{
     db=d;
     ['items','batches','sales','purchases','suppliers','customers','payments','cash','shifts'].forEach(function(k){if(!Array.isArray(db[k]))db[k]=[];});
-    if(!db.settings)db.settings={minMargin:15,pharmacy:'صيدلية النور'};
+    if(!db.settings)db.settings={minMargin:15,pharmacy:'',address:'',phone:''};
+    if(db.settings.pharmacy==='صيدلية النور'||db.settings.pharmacy==='اسم صيدليتك')db.settings.pharmacy='';
+    if(db.settings.address==null)db.settings.address='';
+    if(db.settings.phone==null)db.settings.phone='';
+    if(db.settings.minMargin==null)db.settings.minMargin=15;
     if(!db.draft)db.draft=[];
     if(!db.seq)db.seq={sale:1,pur:1};
     db.items.forEach(function(it){
@@ -725,7 +733,10 @@ function createSale(discount,paid,payType,customerId){
 }
 
 function receiptText(s){
-  var t=db.settings.pharmacy+'\n';
+  var st=db.settings||{};
+  var t='';
+  if(st.pharmacy)t+=st.pharmacy+'\n';
+  if(st.phone)t+='ت: '+st.phone+'\n';
   t+='فاتورة رقم '+s.no+' — '+fmtDate(s.at.slice(0,10))+' '+fmtTime(s.at)+'\n';
   t+='----------------\n';
   s.lines.forEach(function(l){t+=l.qty+' × '+l.name+' = '+money(l.price*l.qty)+'\n';});
@@ -741,7 +752,8 @@ function receiptSheet(s){
   var rows='';
   s.lines.forEach(function(l){rows+='<tr><td>'+l.qty+' × '+esc(l.name)+'</td><td class="n">'+money(l.price*l.qty)+'</td></tr>';});
   var cust=s.customerId?custById(s.customerId):null;
-  var h='<div class="rcpt"><h3>'+esc(db.settings.pharmacy)+'</h3>'+
+  var st=db.settings||{};
+  var h='<div class="rcpt">'+rcptHeadHtml()+
     '<div class="sub">فاتورة رقم '+s.no+' · <span dir="ltr">'+fmtTime(s.at)+' '+fmtDate(s.at.slice(0,10))+'</span></div>'+
     '<table>'+rows+
       '<tr class="sum"><td>الإجمالي</td><td class="n">'+money(s.subtotal)+'</td></tr>'+
@@ -1298,7 +1310,7 @@ if(!navigator.onLine)$('netPill').classList.remove('hidden');
 
 load();
 ui.cart=db.draft||[];
-$('pharmName').textContent=db.settings.pharmacy;
+var _pn=$('pharmName');if(_pn){var _pns=(db.settings&&db.settings.pharmacy)||'';_pn.textContent=_pns;_pn.style.display=_pns?'':'none';}
 render();
 loadDrugs();
 /* ================= purchases (phase 2) ================= */
@@ -1316,6 +1328,40 @@ function purStatus(p){
 }
 function purIsLate(p){return purRemaining(p)>0&&!!p.due&&p.due<todayISO();}
 function purLinesTotal(lines){return round2(lines.reduce(function(s,l){return s+(Number(l.boxes)||0)*(Number(l.costBox)||0);},0));}
+function purSubtotal(lines){return round2((lines||[]).reduce(function(s,l){return s+(Number(l.boxes)||0)*(Number(l.costBox)||0);},0));}
+function purDiscAmt(p){
+  var sub=purSubtotal(p.lines),v=Math.max(0,Number(p.discVal)||0);
+  var d=(p.discType==='amt')?v:sub*v/100;
+  return round2(Math.min(sub,Math.max(0,d)));
+}
+function purNet(p){return round2(purSubtotal(p.lines)-purDiscAmt(p));}
+function purVatAmt(p){return round2(purNet(p)*Math.max(0,Number(p.vat)||0)/100);}
+function purGrand(p){return round2(purNet(p)+purVatAmt(p));}
+function purReview(){
+  var p=ui.pur,up=0,down=0,same=0,fresh=0,diff=0;
+  (p.lines||[]).forEach(function(l){
+    var prev=Number(l.prevCost)||0,cur=Number(l.costBox)||0,boxes=Number(l.boxes)||0;
+    if(!prev){fresh++;return;}
+    if(cur>prev+0.009){up++;diff+=(cur-prev)*boxes;}
+    else if(cur<prev-0.009){down++;diff+=(cur-prev)*boxes;}
+    else same++;
+  });
+  return {up:up,down:down,same:same,fresh:fresh,diff:round2(diff)};
+}
+function purReviewHtml(){
+  var r=purReview();
+  if(!(r.up||r.down||r.same||r.fresh))return '';
+  var parts=[];
+  if(r.up)parts.push(r.up+' صنف أغلى');
+  if(r.down)parts.push(r.down+' أرخص');
+  if(r.same)parts.push(r.same+' زي آخر سعر');
+  if(r.fresh)parts.push(r.fresh+' أول مرة');
+  var col=r.diff>0.009?'var(--red)':(r.diff<-0.009?'var(--g2)':'var(--muted)');
+  var sign=r.diff>0.009?'+':'';
+  return '<div style="background:var(--soft,#f6f8fc);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:13px">'+
+    '<b>مراجعة الأسعار:</b> '+parts.join(' · ')+
+    ((r.up||r.down)?' — <span style="color:'+col+';font-weight:800">فرق التكلفة '+sign+money(r.diff)+' ج.م</span>':'')+'</div>';
+}
 function owedToSuppliers(){return round2(db.purchases.reduce(function(s,p){return s+purRemaining(p);},0));}
 function supStats(sid){
   var tot=0,paid=0,cnt=0;
@@ -1365,17 +1411,29 @@ function pchip(v,label,cur){return '<button class="chip '+(cur===v?'on':'')+'" d
 
 /* ---------- new purchase sheet ---------- */
 function purSheet(){
-  ui.pur={supplierId:(db.suppliers[0]||{}).id||'',at:todayISO(),due:'',paid:'',lines:[],newSup:false,q:''};
+  ui.pur={supplierId:(db.suppliers[0]||{}).id||'',at:todayISO(),due:'',paid:'',lines:[],newSup:false,q:'',discType:'pct',discVal:'',vat:''};
   drawPurSheet();
 }
 function purTotalsHtml(){
   var p=ui.pur;
-  var tot=purLinesTotal(p.lines);
+  var sub=purSubtotal(p.lines),disc=purDiscAmt(p),net=purNet(p),vat=purVatAmt(p),tot=round2(net+vat);
   var paid=Math.max(0,Number(p.paid)||0);
   var rest=round2(tot-paid);
-  return '<div class="row" style="margin-top:8px"><span class="muted">إجمالي الفاتورة</span><span class="spacer"></span><b style="font-size:18px">'+money(tot)+' ج.م</b></div>'+
-    '<div class="row"><span class="muted">الباقي على الصيدلية (آجل)</span><span class="spacer"></span>'+
+  var h='<div class="row" style="margin-top:8px"><span class="muted">إجمالي الأصناف</span><span class="spacer"></span><b>'+money(sub)+' ج.م</b></div>';
+  if(disc>0)h+='<div class="row"><span class="muted">خصم المورد'+(p.discType!=='amt'&&Number(p.discVal)?' ('+Number(p.discVal)+'%)':'')+'</span><span class="spacer"></span><b style="color:var(--red)">− '+money(disc)+' ج.م</b></div>';
+  if(vat>0)h+='<div class="row"><span class="muted">ضريبة '+(Number(p.vat)||0)+'%</span><span class="spacer"></span><b>'+money(vat)+' ج.م</b></div>';
+  h+='<div class="row"><span class="muted">إجمالي الفاتورة</span><span class="spacer"></span><b style="font-size:18px">'+money(tot)+' ج.م</b></div>';
+  h+='<div class="row"><span class="muted">الباقي على الصيدلية (آجل)</span><span class="spacer"></span>'+
     '<b style="color:'+(rest>0?'var(--red)':'var(--g2)')+'">'+money(Math.max(0,rest))+' ج.م</b></div>';
+  return h;
+}
+function purLineReviewHtml(l){
+  var prev=Number(l.prevCost)||0,cur=Number(l.costBox)||0;
+  if(!prev)return '<div style="margin-top:5px"><span class="pill none">أول شراء للصنف</span></div>';
+  var diff=cur-prev,pct=Math.round(Math.abs(diff)/prev*100);
+  if(diff>0.009)return '<div style="margin-top:5px"><span class="pill gone">أغلى '+pct+'% من آخر شراء</span> <span class="small muted">كان '+money(prev)+'</span></div>';
+  if(diff<-0.009)return '<div style="margin-top:5px"><span class="pill ok">أرخص '+pct+'% من آخر شراء</span> <span class="small muted">كان '+money(prev)+'</span></div>';
+  return '<div style="margin-top:5px"><span class="pill none">زي آخر سعر شراء ('+money(prev)+')</span></div>';
 }
 function purLinesHtml(){
   var p=ui.pur;
@@ -1391,6 +1449,7 @@ function purLinesHtml(){
       '</div>'+
       '<div><label class="f">الصلاحية</label><input class="field" data-pl="exp" data-i="'+i+'" value="'+(l.exp||'')+'" type="month"></div>'+
       '<div class="small muted" style="margin-top:4px">'+l.boxes+' علبة = '+(l.boxes*(l.unitsPerBox||1))+' وحدة · الإجمالي: '+money((Number(l.boxes)||0)*(Number(l.costBox)||0))+' ج.م</div>'+
+      purLineReviewHtml(l)+
     '</div>';
   });
   return h;
@@ -1411,8 +1470,17 @@ function drawPurSheet(){
     '<div class="card"><label class="f" for="purQ">ضيف صنف</label>'+
       '<div class="searchbar"><span class="ic">'+IC.search+'</span><input id="purQ" placeholder="اسم الصنف أو الباركود…" autocomplete="off"></div>'+
       '<div id="purRes"></div></div>'+
-    '<div class="card"><h2 class="sec">أصناف الفاتورة<span class="ln"></span></h2><div id="purLines">'+purLinesHtml()+'</div>'+
+    '<div class="card"><h2 class="sec">أصناف الفاتورة<span class="ln"></span></h2><div id="purReview">'+purReviewHtml()+'</div><div id="purLines">'+purLinesHtml()+'</div>'+
       '<div id="purTotals">'+purTotalsHtml()+'</div></div>'+
+    '<div class="card"><h2 class="sec">خصم المورد والضريبة<span class="ln"></span></h2>'+
+      '<div class="two">'+
+        '<div><label class="f" for="purDiscType">نوع الخصم</label><select class="field" id="purDiscType">'+
+          '<option value="pct"'+(p.discType!=='amt'?' selected':'')+'>نسبة %</option>'+
+          '<option value="amt"'+(p.discType==='amt'?' selected':'')+'>مبلغ ج.م</option></select></div>'+
+        '<div><label class="f" for="purDiscVal">قيمة الخصم</label><input class="field" id="purDiscVal" type="number" inputmode="decimal" min="0" step="0.25" value="'+(p.discVal===''?'':p.discVal)+'" placeholder="0"></div>'+
+      '</div>'+
+      '<div style="margin-top:8px"><label class="f" for="purVat">الضريبة %</label><input class="field" id="purVat" type="number" inputmode="decimal" min="0" step="0.5" value="'+(p.vat===''?'':p.vat)+'" placeholder="0"></div>'+
+      '<p class="small muted" style="margin:8px 0 0">الخصم بيتوزع على تكلفة الأصناف. الضريبة بتتسجل على الفاتورة بس ومش بتدخل في تكلفة الصنف.</p></div>'+
     '<div class="card"><label class="f" for="purPaid">المدفوع للمورد دلوقتي (ج.م)</label>'+
       '<input class="field" id="purPaid" type="number" inputmode="decimal" min="0" step="0.25" value="'+(p.paid===''?'':p.paid)+'" placeholder="0">'+
       '<p class="small muted" style="margin:8px 0 0">سيبها 0 لو الفاتورة كلها آجل. تقدر تدفع جزء دلوقتي والباقي بعدين.</p></div>'+
@@ -1430,6 +1498,9 @@ function bindPur(){
   var du=$('purDue');if(du)du.addEventListener('change',function(){ui.pur.due=this.value||'';});
   var pd=$('purPaid');if(pd)pd.addEventListener('input',function(){ui.pur.paid=this.value;var t=$('purTotals');if(t)t.innerHTML=purTotalsHtml();});
   var q=$('purQ');if(q)q.addEventListener('input',function(){purSearch(this.value);});
+  var dt=$('purDiscType');if(dt)dt.addEventListener('change',function(){ui.pur.discType=this.value;refreshPurTotals();});
+  var dv=$('purDiscVal');if(dv)dv.addEventListener('input',function(){ui.pur.discVal=this.value;refreshPurTotals();});
+  var vt=$('purVat');if(vt)vt.addEventListener('input',function(){ui.pur.vat=this.value;refreshPurTotals();});
   var card=$('sheetCard');
   card.addEventListener('change',function(e){
     var el=e.target;
@@ -1440,10 +1511,19 @@ function bindPur(){
     var l=ui.pur.lines[i];if(!l)return;
     if(key==='exp')l.exp=el.value||'';
     else l[key]=Math.max(0,parseFloat(el.value)||0);
-    $('purLines').innerHTML=purLinesHtml();
-    $('purTotals').innerHTML=purTotalsHtml();
-    var pd2=$('purPaid');if(pd2)ui.pur.paid=pd2.value;
+    refreshPurLines();
   });
+}
+function refreshPurLines(){
+  var l=$('purLines');if(l)l.innerHTML=purLinesHtml();
+  var rv=$('purReview');if(rv)rv.innerHTML=purReviewHtml();
+  var t=$('purTotals');if(t)t.innerHTML=purTotalsHtml();
+  var pd=$('purPaid');if(pd)ui.pur.paid=pd.value;
+}
+function refreshPurTotals(){
+  var t=$('purTotals');if(t)t.innerHTML=purTotalsHtml();
+  var rv=$('purReview');if(rv)rv.innerHTML=purReviewHtml();
+  var pd=$('purPaid');if(pd)ui.pur.paid=pd.value;
 }
 function purSearch(q){
   var box=$('purRes');if(!box)return;
@@ -1470,19 +1550,20 @@ function purAddItem(id){
   ui.pur.lines.forEach(function(l){if(l.itemId===id)ex=l;});
   if(ex){ex.boxes=(Number(ex.boxes)||0)+1;}
   else{
-    ui.pur.lines.push({itemId:id,name:it.name,boxes:1,costBox:round2(latestCost(id)*unitsPerBox(it)),exp:monthAdd(nowMonth(),12),unitsPerBox:unitsPerBox(it)});
+    var lastBox=round2(latestCost(id)*unitsPerBox(it));
+    ui.pur.lines.push({itemId:id,name:it.name,boxes:1,costBox:lastBox,prevCost:lastBox,exp:monthAdd(nowMonth(),12),unitsPerBox:unitsPerBox(it)});
   }
   $('purQ').value='';$('purRes').innerHTML='';
-  $('purLines').innerHTML=purLinesHtml();$('purTotals').innerHTML=purTotalsHtml();
+  refreshPurLines();
   var pd=$('purPaid');if(pd)ui.pur.paid=pd.value;
 }
 function purAddNew(name){
   name=(name||'').trim();if(!name)return;
   var it={id:uid(),name:name,en:'',bc:'',price:0,min:5,at:todayISO()};
   db.items.push(it);
-  ui.pur.lines.push({itemId:it.id,name:it.name,boxes:1,costBox:0,exp:monthAdd(nowMonth(),12),unitsPerBox:1,isNew:true});
+  ui.pur.lines.push({itemId:it.id,name:it.name,boxes:1,costBox:0,prevCost:0,exp:monthAdd(nowMonth(),12),unitsPerBox:1,isNew:true});
   $('purQ').value='';$('purRes').innerHTML='';
-  $('purLines').innerHTML=purLinesHtml();$('purTotals').innerHTML=purTotalsHtml();
+  refreshPurLines();
   var pd=$('purPaid');if(pd)ui.pur.paid=pd.value;
   toast('الصنف اتضاف — اكتب سعر الشراء والصلاحية');
 }
@@ -1492,7 +1573,9 @@ function purSave(){
   if(!p.lines.length)return fail('ضيف صنف واحد على الأقل.');
   var bad=p.lines.some(function(l){return !(Number(l.boxes)>0);});
   if(bad)return fail('فيه صنف كمية صفر.');
-  var total=purLinesTotal(p.lines);
+  var sub=purSubtotal(p.lines),disc=purDiscAmt(p),vatPct=Math.max(0,Number(p.vat)||0),vatAmt=purVatAmt(p);
+  var total=round2(sub-disc+vatAmt);
+  var factor=sub>0?round2((sub-disc)/sub):1;
   var paid=Math.max(0,Number(p.paid)||0);
   if(paid>total+0.009)return fail('المدفوع أكبر من إجمالي الفاتورة.');
   var sup=null;
@@ -1512,14 +1595,16 @@ function purSave(){
     var it=itemById(l.itemId);
     var perBox=unitsPerBox(it||{perBox:l.unitsPerBox||1,perStrip:0});
     var units=Math.round((Number(l.boxes)||0)*perBox);
-    var unitCost=round2((Number(l.costBox)||0)/perBox);
+    var unitCost=round2(((Number(l.costBox)||0)/perBox)*factor);
     db.batches.push({id:batchId,itemId:l.itemId,qty:units,remaining:units,
       exp:l.exp||'',cost:unitCost,at:at,supplier:sup.name,purId:purId});
     return {itemId:l.itemId,name:it?it.name:l.name,boxes:Number(l.boxes)||0,costBox:Number(l.costBox)||0,
-      units:units,unitCost:unitCost,exp:l.exp||'',batchId:batchId};
+      prevCost:Number(l.prevCost)||0,units:units,unitCost:unitCost,exp:l.exp||'',batchId:batchId};
   });
   var rec={id:purId,no:db.seq.pur++,supplierId:sup.id,supplierName:sup.name,
-    at:new Date(at+'T10:00:00').toISOString(),due:p.due||'',lines:lines,total:total,paid:round2(Math.min(paid,total))};
+    at:new Date(at+'T10:00:00').toISOString(),due:p.due||'',lines:lines,
+    sub:sub,discType:p.discType||'pct',discVal:Number(p.discVal)||0,disc:disc,vat:vatPct,vatAmt:vatAmt,
+    total:total,paid:round2(Math.min(paid,total))};
   db.purchases.push(rec);
   if(rec.paid>0)db.cash.push({id:uid(),at:new Date().toISOString(),dir:'out',amount:rec.paid,kind:'purchase',ref:'مشتريات #'+rec.no+' — '+sup.name});
   save();closeSheet();route='purchases';render();
@@ -1534,6 +1619,8 @@ function purViewSheet(id){
   var h='<div class="card"><div class="row"><span class="muted">المورد</span><span class="spacer"></span><b>'+esc(p.supplierName)+'</b></div>'+
     '<div class="row"><span class="muted">التاريخ</span><span class="spacer"></span><b>'+fmtDate(String(p.at).slice(0,10))+'</b></div>'+
     (p.due?'<div class="row"><span class="muted">الاستحقاق</span><span class="spacer"></span><b>'+fmtDate(p.due)+'</b></div>':'')+
+    ((p.disc||0)>0?'<div class="row"><span class="muted">خصم المورد'+(p.discType==='amt'?'':' ('+(Number(p.discVal)||0)+'%)')+'</span><span class="spacer"></span><b style="color:var(--red)">− '+money(p.disc)+' ج.م</b></div>':'')+
+    ((p.vatAmt||0)>0?'<div class="row"><span class="muted">ضريبة '+(Number(p.vat)||0)+'%</span><span class="spacer"></span><b>'+money(p.vatAmt)+' ج.م</b></div>':'')+
     '<div class="row"><span class="muted">الإجمالي</span><span class="spacer"></span><b>'+money(p.total)+' ج.م</b></div>'+
     '<div class="row"><span class="muted">المدفوع</span><span class="spacer"></span><b>'+money(p.paid)+' ج.م</b></div>'+
     '<div class="row"><span class="muted">الباقي</span><span class="spacer"></span><b style="color:'+(st.r>0?'var(--red)':'var(--g2)')+'">'+money(st.r)+' ج.م</b></div>'+
@@ -1625,7 +1712,7 @@ document.addEventListener('click',function(e){
   if(act==='pur-line-del'){
     var i=parseInt(el.getAttribute('data-i'),10);
     ui.pur.lines.splice(i,1);
-    $('purLines').innerHTML=purLinesHtml();$('purTotals').innerHTML=purTotalsHtml();
+    refreshPurLines();
     var pd=$('purPaid');if(pd)ui.pur.paid=pd.value;
     return;
   }
@@ -1934,7 +2021,10 @@ function createSale(discount,paid,payType,customerId){
   return sale;
 }
 function receiptText(s){
-  var t=db.settings.pharmacy+'\n';
+  var st=db.settings||{};
+  var t='';
+  if(st.pharmacy)t+=st.pharmacy+'\n';
+  if(st.phone)t+='ت: '+st.phone+'\n';
   t+='فاتورة رقم '+s.no+' — '+fmtDate(s.at.slice(0,10))+' '+fmtTime(s.at)+'\n';
   t+='----------------\n';
   s.lines.forEach(function(l){t+=l.qty+' '+l.unitLabel+' × '+l.name+' = '+money(lineNet(l))+(l.disc?' (خصم '+money(l.disc)+')':'')+'\n';});
@@ -1952,7 +2042,8 @@ function receiptSheet(s){
     rows+='<tr><td>'+l.qty+' '+esc(l.unitLabel||'')+' × '+esc(l.name)+(l.disc?' <span class="small muted">(خصم '+money(l.disc)+')</span>':'')+'</td><td class="n">'+money(lineNet(l))+'</td></tr>';
   });
   var cust=s.customerId?custById(s.customerId):null;
-  var h='<div class="rcpt"><div class="rh"><b>'+esc(db.settings.pharmacy)+'</b>'+
+  var st=db.settings||{};
+  var h='<div class="rcpt">'+rcptHeadHtml()+
     '<span class="small muted">فاتورة رقم '+s.no+' · '+fmtDate(s.at.slice(0,10))+' '+fmtTime(s.at)+'</span></div>'+
     '<table>'+rows+
     '<tr class="sum"><td>الإجمالي</td><td class="n">'+money(s.subtotal)+'</td></tr>'+
@@ -2679,7 +2770,10 @@ render=function(){
   if(v){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');}
 };
 /* ================= home dashboard + app name ================= */
-var APP_NAME='أقرباذين';
+var APP_NAME_PHARMACY='أقرباذين';
+var APP_NAME_STORE='حسابة';
+var APP_EDITION='pharmacy'; /* pharmacy | store */
+var APP_NAME=(APP_EDITION==='store')?APP_NAME_STORE:APP_NAME_PHARMACY;
 function isTodayISO(iso){
   var d=new Date(iso);
   if(isNaN(d.getTime()))return false;
@@ -2697,9 +2791,9 @@ function homeStats(){
 }
 function viewHome(){
   var st=homeStats(),sh=openShift();
-  var h='<div class="hero"><div class="hero-kicker">أهلًا بيك</div>'+
+  var h='<div class="hero"><div class="hero-kicker">أهلًا بيك في</div>'+
     '<h1 class="appname">'+esc(APP_NAME)+'</h1>'+
-    '<p class="hero-sub">'+esc(db.settings.pharmacy)+' · بيع ومخزون وخزينة</p></div>';
+    '<p class="hero-sub">بيع ومخزون وخزينة</p></div>';
   h+='<div class="homeacts">'+
     '<button class="bigact sale" data-act="home-sale"><span class="ai">'+IC.cart+'</span><b>فاتورة بيع</b><small>افتح الكاشير</small></button>'+
     '<button class="bigact" data-act="home-buy"><span class="ai">'+IC.box+'</span><b>فاتورة شراء</b><small>بضاعة من مورد</small></button>'+
@@ -2985,6 +3079,67 @@ document.addEventListener('click',function(e){
     toast(autoPrintOn()?'الطبع هيبقى تلقائي بعد كل فاتورة':'الطبع التلقائي اتقفل');
     return;
   }
+});
+/* ================= settings: receipt identity (name + logo + phone) ================= */
+function rcptHeadHtml(){
+  var st=db.settings||{};
+  if(!st.pharmacy&&!st.logo&&!st.phone)return '';
+  var h='<div class="rcpthead" style="text-align:center;margin-bottom:8px">';
+  if(st.logo)h+='<img src="'+st.logo+'" alt="" style="max-height:56px;max-width:70%;display:block;margin:0 auto 6px">';
+  if(st.pharmacy)h+='<h3 style="margin:0 0 2px">'+esc(st.pharmacy)+'</h3>';
+  if(st.phone)h+='<div class="small muted" dir="ltr">'+esc(st.phone)+'</div>';
+  h+='</div>';
+  return h;
+}
+function settingsSheet(){
+  var st=db.settings||{};
+  var h='<div class="card">'+
+    '<p class="small muted" style="margin:0 0 10px">البيانات دي بتظهر على الفاتورة والطباعة بس — مش في واجهة البرنامج.</p>'+
+    '<label class="f" for="setName">اسم الصيدلية</label>'+
+    '<input class="field" id="setName" value="'+esc(st.pharmacy||'')+'" placeholder="اختياري — لو فاضي مش هيظهر">'+
+    '<div style="margin-top:10px"><label class="f" for="setLogo">الشعار (صورة)</label>'+
+    '<input class="field" id="setLogo" type="file" accept="image/*">'+
+    (st.logo?'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><img src="'+st.logo+'" style="height:48px;border-radius:10px;border:1px solid var(--line)"><button class="x" style="width:30px;height:30px;font-size:18px" data-act="set-logo-del">×</button></div>':'')+
+    '</div>'+
+    '<div style="margin-top:10px"><label class="f" for="setPhone">التليفون</label>'+
+    '<input class="field" id="setPhone" type="tel" inputmode="tel" value="'+esc(st.phone||'')+'" placeholder="اختياري"></div>'+
+    '</div>'+
+    '<button class="btn primary wide" data-act="set-save" style="margin-bottom:22px">حفظ</button>';
+  openSheet('الإعدادات',h);
+}
+function settingsSave(){
+  var st=db.settings||(db.settings={});
+  st.pharmacy=((($('setName')||{}).value)||'').trim();
+  st.phone=((($('setPhone')||{}).value)||'').trim();
+  save();closeSheet();render();toast('اتحفظت الإعدادات');
+}
+function settingsLogoPick(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=240,w=img.width,h=img.height;
+      if(w>max){h=Math.round(h*max/w);w=max;}
+      if(h>max){w=Math.round(w*max/h);h=max;}
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+      var url=c.toDataURL('image/jpeg',0.82);
+      db.settings=db.settings||{};db.settings.logo=url;save();settingsSheet();toast('اترفع الشعار');
+    };
+    img.src=fr.result;
+  };
+  fr.readAsDataURL(f);
+}
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='setLogo')settingsLogoPick(e.target);
+});
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var a=el.getAttribute('data-act');
+  if(a==='settings'){settingsSheet();return;}
+  if(a==='set-save'){settingsSave();return;}
+  if(a==='set-logo-del'){db.settings.logo='';save();settingsSheet();toast('اتشال الشعار');return;}
 });
 
 /* ================= seed ================= */
