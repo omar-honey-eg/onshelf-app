@@ -6457,6 +6457,16 @@ render=function(){
     (t[1]?'<span class="small muted" style="font-size:12px">'+t[1]+'</span>':'');
   v.insertBefore(d,v.firstChild);
 };
+/* ================= عنوان الشاشة الكبير (build 37 — العنوان بس) ================= */
+(function(){
+  var st=document.createElement('style');
+  st.id='screenTitleStyle';
+  st.textContent=[
+    '.screen-title h1{font-size:27px!important;line-height:1.15!important}',
+    '@media (min-width:720px){.screen-title h1{font-size:34px!important}}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
 
 /* ================= seed ================= */
 function seed(){
