@@ -6431,6 +6431,32 @@ document.addEventListener('click',function(e){
     return;
   }
 });
+/* ================= عنوان كبير لكل شاشة (build 36) ================= */
+var SCREEN_TITLES={
+  pos:['الكاشير','بيع نقدي وآجل'],
+  stock:['المخزون','أصناف · دفعات · صلاحية'],
+  purchases:['المشتريات','فواتير الموردين والدفع'],
+  customers:['العملاء','أرصدة وكشوف حساب'],
+  profit:['الأرباح','هوامش وتكاليف'],
+  cash:['الخزينة','درجين وورديات'],
+  returns:['المرتجعات','مرتجع عميل ومورد'],
+  suppliers:['الموردين','أرصدة وكشوف'],
+  staff:['الموظفين','حضور وسلف ورواتب'],
+  settings:['الإعدادات','بيانات الصيدلية والصلاحيات']
+};
+var _render36=render;
+render=function(){
+  _render36.apply(null,arguments);
+  var v=$('view');if(!v)return;
+  if(v.querySelector('.screen-title'))return;
+  var t=SCREEN_TITLES[route];if(!t)return;
+  var d=document.createElement('div');
+  d.className='screen-title';
+  d.style.cssText='margin:16px 2px 10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap';
+  d.innerHTML='<h1 style="margin:0;font-size:26px;font-weight:900;letter-spacing:-.5px;line-height:1.15;color:var(--t)">'+t[0]+'</h1>'+
+    (t[1]?'<span class="small muted" style="font-size:12px">'+t[1]+'</span>':'');
+  v.insertBefore(d,v.firstChild);
+};
 
 /* ================= seed ================= */
 function seed(){
