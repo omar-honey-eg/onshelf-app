@@ -3476,6 +3476,160 @@ posBodyHtml=function(){
     '<div class="poscol">'+posCartOnly()+'</div>'+
   '</div>';
 };
+/* ================= multi-barcode + GS1 (DataMatrix) ================= */
+function itemCodes(it){
+  if(!it)return [];
+  var a=[];
+  if(it.bc)a.push(String(it.bc));
+  (it.bcs||[]).forEach(function(c){if(c&&a.indexOf(String(c))<0)a.push(String(c));});
+  return a;
+}
+function parseGS1(raw){
+  var s=String(raw||'').replace(/\|/g,'\u001d');
+  var out={};
+  var m=s.match(/(?:^|[^0-9])01(\d{14})/);
+  if(m)out.gtin=m[1];
+  m=s.match(/(?:^|[^0-9])17(\d{6})/);
+  if(m)out.exp=m[1];
+  m=s.match(/(?:^|[^0-9])10([^\u001d]{1,20})/);
+  if(m)out.batch=m[1].replace(/[^\w\-]/g,'').slice(0,20);
+  if(!out.gtin&&/^\d{14}$/.test(s))out.gtin=s;
+  return out;
+}
+function gs1ExpMonth(yymmdd){
+  if(!yymmdd||yymmdd.length<6)return '';
+  var yy=parseInt(yymmdd.slice(0,2),10),mm=parseInt(yymmdd.slice(2,4),10);
+  if(!mm||mm>12)return '';
+  return (2000+yy)+'-'+pad2(mm);
+}
+function gs1Readable(yymmdd){
+  var mo=gs1ExpMonth(yymmdd);
+  if(!mo)return '';
+  var parts=mo.split('-');
+  return parts[1]+'/'+parts[0];
+}
+function findByCode(code){
+  var c=String(code||'').trim();
+  if(!c)return null;
+  var g=parseGS1(c);
+  var cands=[c];
+  if(g.gtin){cands.push(g.gtin);cands.push(String(parseInt(g.gtin,10)));}
+  var i,j;
+  for(i=0;i<db.items.length;i++){
+    var codes=itemCodes(db.items[i]);
+    for(j=0;j<codes.length;j++){
+      for(var k=0;k<cands.length;k++){
+        if(codes[j]===cands[k])return db.items[i];
+      }
+    }
+  }
+  for(i=0;i<db.items.length;i++){
+    var cs=itemCodes(db.items[i]);
+    for(j=0;j<cs.length;j++){
+      for(var k2=0;k2<cands.length;k2++){
+        if(cands[k2].length>5&&cs[j].replace(/^0+/,'')===cands[k2].replace(/^0+/,''))return db.items[i];
+      }
+    }
+  }
+  return null;
+}
+function addItemCode(id,code){
+  var it=itemById(id);if(!it)return false;
+  code=String(code||'').trim();if(!code)return false;
+  if(itemCodes(it).indexOf(code)>-1)return false;
+  if(!Array.isArray(it.bcs))it.bcs=[];
+  it.bcs.push(code);
+  return true;
+}
+function delItemCode(id,code){
+  var it=itemById(id);if(!it)return false;
+  if(it.bc===code){it.bc=(it.bcs&&it.bcs[0])||'';it.bcs=(it.bcs||[]).filter(function(c){return c!==it.bc;}).slice(1);}
+  it.bcs=(it.bcs||[]).filter(function(c){return c!==code;});
+  save();return true;
+}
+/* scan → auto add in POS, and in purchases with expiry from GS1 */
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(!el||!el.id)return;
+  var v=String(el.value||'').trim();
+  if(v.length<6)return;
+  if(el.id==='posQ'){
+    var it=findByCode(v);
+    if(it){
+      el.value=it.name;
+      try{ui.q=it.name;patchPos();}catch(e){}
+      setTimeout(function(){
+        var btn=document.querySelector('[data-act="pos-add"][data-id="'+it.id+'"]')||document.querySelector('[data-act="pos-add"]');
+        if(btn){btn.click();}
+        var pq=$('posQ');if(pq)pq.value='';
+        try{patchPos();}catch(e){}
+        toast('اتضاف '+it.name);
+      },60);
+    }
+    return;
+  }
+  if(el.id==='purQ'){
+    var it2=findByCode(v);
+    if(it2){
+      var g=parseGS1(v);
+      purAddItem(it2.id);
+      if(g.exp){
+        var mo=gs1ExpMonth(g.exp);
+        var lines=ui.pur.lines;
+        var last=lines[lines.length-1];
+        if(last&&last.itemId===it2.id&&mo){last.exp=mo;}
+        if(mo){
+          var box=$('purLines');if(box)box.innerHTML=purLinesHtml();
+          toast('صلاحية الكود: '+gs1Readable(g.exp)+(g.batch?' · تشغيلة '+g.batch:''));
+        }
+      }
+      var pq2=$('purQ');if(pq2)pq2.value='';
+      var res=$('purRes');if(res)res.innerHTML='';
+    }
+  }
+});
+/* codes section in the item card */
+function codesSectionHtml(id){
+  var it=itemById(id);if(!it)return '';
+  var codes=itemCodes(it);
+  var h='<div class="card"><h2 class="sec">الأكواد<span class="ln"></span></h2>';
+  if(!codes.length)h+='<p class="small muted" style="margin:4px 0 8px">مفيش أكواد للصنف ده.</p>';
+  codes.forEach(function(c){
+    h+='<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">'+
+      '<span class="small" dir="ltr" style="font-family:ui-monospace,monospace">'+esc(c)+'</span><span class="spacer"></span>'+
+      '<button class="x" style="width:26px;height:26px;font-size:16px" data-act="code-del" data-id="'+id+'" data-code="'+esc(c)+'">×</button></div>';
+  });
+  h+='<div class="bcrow" style="margin-top:8px"><input class="field" id="newCode" placeholder="ضيف كود (علبة/شريط/مستورد)" autocomplete="off">'+
+    '<button class="bcbtn" data-act="code-add" data-id="'+id+'">ضيف</button></div></div>';
+  return h;
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var a=el.getAttribute('data-act');
+  if(a==='code-add'){
+    var id=el.getAttribute('data-id');
+    var inp=$('newCode');
+    var code=inp?String(inp.value||'').trim():'';
+    if(!code){toast('اكتب الكود');return;}
+    if(addItemCode(id,code)){save();toast('اتضاف الكود');}
+    else toast('الكود موجود بالفعل');
+    movesSheet(id);
+    return;
+  }
+  if(a==='code-del'){
+    delItemCode(el.getAttribute('data-id'),el.getAttribute('data-code'));
+    movesSheet(el.getAttribute('data-id'));
+    toast('اتشال الكود');
+    return;
+  }
+});
+/* inject codes section into the card */
+var _moves0=movesSheet;
+movesSheet=function(id){
+  _moves0.apply(null,arguments);
+  var card=$('sheetCard');
+  if(card)card.insertAdjacentHTML('beforeend',codesSectionHtml(id));
+};
 
 /* ================= seed ================= */
 function seed(){
