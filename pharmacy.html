@@ -7512,7 +7512,7 @@ cartLinesHtml=function(){
   return h;
 };
 /* ================= تحديث تلقائي للنسخة + تسمية فاتورة بيع (build 45) ================= */
-var __BUILD__="b1796875907";
+var __BUILD__="b1796876008";
 (function(){
   try{
     if(sessionStorage.getItem('aqr-reload')===__BUILD__)sessionStorage.removeItem('aqr-reload');
@@ -7687,6 +7687,31 @@ document.addEventListener('click',function(e){
     return;
   }
 },true);
+/* ================= فحص نسخة مستمر كل ٢٠ ثانية (build 47) ================= */
+(function(){
+  var CHECK_MS=20000;
+  function stampOf(txt){
+    var m=txt.match(/__BUILD__\s*=\s*"([^"]+)"/);
+    return m?m[1]:'';
+  }
+  function check(){
+    try{
+      if(!window.fetch)return;
+      fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+        var s=stampOf(t);
+        if(!s||s===__BUILD__)return;
+        var done=false;
+        try{done=sessionStorage.getItem('aqr-reload')===s;}catch(e){}
+        if(done)return;
+        try{sessionStorage.setItem('aqr-reload',s);}catch(e){}
+        location.replace(location.pathname+'?v='+Date.now());
+      }).catch(function(){});
+    }catch(e){}
+  }
+  setTimeout(check,1600);
+  setInterval(check,CHECK_MS);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+})();
 
 /* ================= seed ================= */
 function seed(){
