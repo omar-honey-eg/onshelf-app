@@ -5480,6 +5480,232 @@ document.addEventListener('click',function(e){
   if(a==='st-reports'){stocktakeReportSheet();return;}
   if(a==='st-open'){stocktakeOpen(id);return;}
 });
+/* ================= بدائل · تداخل · نسخة احتياطية (build 28) ================= */
+function subsMap(){if(!db.subs||typeof db.subs!=='object')db.subs={};return db.subs;}
+function interList(){if(!Array.isArray(db.inter))db.inter=[];return db.inter;}
+
+/* ---- settings entry points ---- */
+var _settingsSheet28=settingsSheet;
+settingsSheet=function(){
+  _settingsSheet28.apply(null,arguments);
+  var sc=$('sheetCard');if(!sc)return;
+  var d=document.createElement('div');
+  d.innerHTML='<button class="btn ghost wide" data-act="subs-open" style="margin-bottom:14px">البدائل والتداخل</button>'+
+    '<button class="btn ghost wide" data-act="bk-open" style="margin-bottom:14px">نسخة احتياطية / استرجاع</button>';
+  sc.appendChild(d);
+};
+
+/* ---- substitutes ---- */
+function subsListHtml(q){
+  var m=subsMap(),out='';
+  var list=db.items.filter(function(x){return !q||x.name.toLowerCase().indexOf(q.toLowerCase())>=0}).slice(0,50);
+  if(!list.length)return '<p class="small muted">مفيش أصناف.</p>';
+  list.forEach(function(x){
+    var n=(m[x.id]||[]).length;
+    out+='<button class="resline" style="width:100%;text-align:start" data-act="subs-pick" data-id="'+x.id+'">'+
+      '<div class="nm"><b>'+esc(x.name)+'</b><span class="small muted">'+unitsText(qtyOf(x.id),x)+'</span></div>'+
+      '<span class="small b">'+(n?n+' بديل':'—')+'</span></button>';
+  });
+  return out;
+}
+function subsPickHtml(itemId,q){
+  var m=subsMap(),cur=m[itemId]||[],out='';
+  var list=db.items.filter(function(x){return x.id!==itemId&&(!q||x.name.toLowerCase().indexOf(q.toLowerCase())>=0)}).slice(0,60);
+  if(!list.length)return '<p class="small muted">مفيش نتايج.</p>';
+  list.forEach(function(x){
+    var on=cur.indexOf(x.id)>=0;
+    out+='<button class="resline" style="width:100%;text-align:start" data-act="subs-toggle" data-id="'+x.id+'" data-src="'+itemId+'">'+
+      '<div class="nm"><b>'+esc(x.name)+'</b><span class="small muted">'+unitsText(qtyOf(x.id),x)+'</span></div>'+
+      '<span class="small b" style="color:'+(on?'var(--g)':'var(--muted)')+'">'+(on?'✓ محدد':'+')+'</span></button>';
+  });
+  return out;
+}
+function subsPickSheet(itemId){
+  var it=itemById(itemId);if(!it)return;
+  var h='<div class="card"><p class="small muted" style="margin:0 0 8px">اختار البدائل اللي تتقترح على الكاشير لو «'+esc(it.name)+'» خلص من المخزون.</p>'+
+    '<input class="field" id="spQ" placeholder="دوّر على الصنف...">'+
+    '<div id="spList" style="max-height:320px;overflow:auto;margin-top:8px">'+subsPickHtml(itemId,'')+'</div></div>';
+  openSheet('بدائل «'+it.name+'»',h);
+  var q=$('spQ');
+  if(q)q.addEventListener('input',function(){var l=$('spList');if(l)l.innerHTML=subsPickHtml(itemId,this.value);});
+}
+function subsSheet(){
+  var h='<div class="card"><h3 style="margin:0 0 6px;font-size:15px">البدائل</h3>'+
+    '<p class="small muted" style="margin:0 0 8px">اختار صنف وحدد بدائله. لو الصنف خلص، الكاشير يشوف البديل المتاح.</p>'+
+    '<input class="field" id="subsQ" placeholder="دوّر على صنف...">'+
+    '<div id="subsList" style="max-height:240px;overflow:auto;margin-top:8px">'+subsListHtml('')+'</div></div>';
+  h+='<div class="card"><h3 style="margin:0 0 6px;font-size:15px">تحذيرات التداخل</h3>'+
+    '<p class="small muted" style="margin:0 0 8px">حدد صنفين ورسالة تحذير. بتظهر كتنبيه في الكاشير وقت البيع — للعرض بس، مش بتمنع البيع.</p>'+
+    interListHtml()+'<button class="btn ghost wide" data-act="inter-new" style="margin-top:8px">+ تحذير جديد</button></div>';
+  openSheet('البدائل والتداخل',h);
+  var q=$('subsQ');
+  if(q)q.addEventListener('input',function(){var l=$('subsList');if(l)l.innerHTML=subsListHtml(this.value);});
+}
+function interListHtml(){
+  var arr=interList();
+  if(!arr.length)return '<p class="small muted">مفيش تحذيرات مسجلة.</p>';
+  return arr.map(function(p,i){
+    var a=itemById(p.a),b=itemById(p.b);
+    return '<div class="resline" style="width:100%"><div class="nm"><b>'+esc((a?a.name:'?')+' + '+(b?b.name:'?'))+'</b>'+
+      '<span class="small muted">'+esc(p.note||'تحذير تداخل')+'</span></div>'+
+      '<button class="x" style="width:30px;height:30px;font-size:18px" data-act="inter-del" data-i="'+i+'">×</button></div>';
+  }).join('');
+}
+function interNewSheet(){
+  var opts=db.items.slice(0,600).map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+'</option>'}).join('');
+  var h='<div class="card"><label class="f" for="interA">الصنف الأول</label><select class="field" id="interA">'+opts+'</select>'+
+    '<label class="f" for="interB" style="margin-top:8px">الصنف التاني</label><select class="field" id="interB">'+opts+'</select>'+
+    '<label class="f" for="interNote" style="margin-top:8px">رسالة التحذير</label>'+
+    '<input class="field" id="interNote" placeholder="مثال: نفس المادة الفعالة — متصرفهمش مع بعض">'+
+    '<button class="btn primary wide" data-act="inter-save" style="margin-top:10px">حفظ التحذير</button></div>';
+  openSheet('تحذير تداخل جديد',h);
+}
+function interWarnings(){
+  if(!ui.cart||!ui.cart.length)return [];
+  var ids={};ui.cart.forEach(function(l){ids[l.itemId]=1;});
+  var out=[];
+  interList().forEach(function(p){
+    if(ids[p.a]&&ids[p.b]){
+      var a=itemById(p.a),b=itemById(p.b);
+      out.push((a?a.name:'?')+' + '+(b?b.name:'?')+(p.note?' — '+p.note:''));
+    }
+  });
+  return out;
+}
+
+/* ---- sale-time hints ---- */
+var _addToCart28=addToCart;
+addToCart=function(id,n){
+  var it=itemById(id);
+  _addToCart28.apply(null,arguments);
+  if(!it)return;
+  if(qtyOf(id)>0)return;
+  var subs=(subsMap()[id]||[]).map(itemById).filter(function(s){return s&&qtyOf(s.id)>0});
+  if(subs.length)toast('بدائل متاحة لـ«'+it.name+'»: '+subs.slice(0,3).map(function(s){return s.name}).join(' · '));
+};
+var _render28=render;
+render=function(){
+  _render28.apply(null,arguments);
+  if(route!=='pos')return;
+  var v=$('view');if(!v)return;
+  var msgs=interWarnings();
+  if(!msgs.length)return;
+  var d=document.createElement('div');
+  d.className='card';
+  d.style.cssText='margin:0 0 10px;background:var(--amberbg,#fff6e5);border-color:#f0d9a8';
+  d.innerHTML='<b style="font-size:13px;color:#a16207">تنبيه تداخل</b>'+
+    msgs.map(function(m){return '<div class="small" style="margin-top:4px">'+esc(m)+'</div>'}).join('');
+  v.insertBefore(d,v.firstChild);
+};
+
+/* ---- backup / restore / offline ---- */
+function downloadFile(name,text,mime){
+  var b=new Blob([text],{type:mime||'application/json;charset=utf-8'});
+  var u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);if(a.parentNode)a.parentNode.removeChild(a);},1500);
+}
+function lastBackupText(){
+  var t=db.meta&&db.meta.lastBackup;
+  if(!t)return 'لسه مفيش نسخة';
+  var d=new Date(t);
+  return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear()+' — '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
+function bkSheet(){
+  var h='<div class="card"><h3 style="margin:0 0 6px;font-size:15px">نسخة احتياطية</h3>'+
+    '<p class="small muted" style="margin:0 0 8px">البيانات محفوظة على الجهاز ده بس. نزّل نسخة كل يوم — ملف JSON واحد فيه كل حاجة (أصناف، دفعات، فواتير، عملاء، خزنة).</p>'+
+    '<div class="small" style="margin-bottom:10px">آخر نسخة: <b>'+esc(lastBackupText())+'</b></div>'+
+    '<button class="btn primary wide" data-act="bk-export">تنزيل نسخة (JSON)</button>'+
+    '<button class="btn ghost wide" data-act="bk-import" style="margin-top:8px">استرجاع من ملف</button>'+
+    '<input id="bkFile" type="file" accept="application/json,.json" style="display:none"></div>'+
+    '<div class="card"><h3 style="margin:0 0 6px;font-size:15px">نسخة أوفلاين</h3>'+
+    '<p class="small muted" style="margin:0 0 8px">نزّل البرنامج نفسه كملف واحد يفتح من غير نت.</p>'+
+    '<button class="btn ghost wide" data-act="bk-self">تنزيل نسخة أوفلاين</button></div>'+
+    '<p class="small muted" style="text-align:center;margin-bottom:20px">مفيش أي إرسال تلقائي — النسخ بتتنزّل على جهازك بس.</p>';
+  openSheet('نسخة احتياطية',h,function(){
+    var f=$('bkFile');
+    if(f)f.addEventListener('change',function(){
+      var file=this.files&&this.files[0];if(!file)return;
+      var fr=new FileReader();
+      fr.onload=function(){
+        var d=null;
+        try{d=JSON.parse(fr.result);}catch(e){}
+        if(!d||!Array.isArray(d.items)){toast('الملف مش نسخة صالحة');return;}
+        bkPending=d;
+        var h2='<div class="card"><p class="small">الملف فيه <b>'+d.items.length+'</b> صنف و <b>'+((d.sales||[]).length)+'</b> فاتورة'+
+          (d.meta&&d.meta.savedAt?' (محفوظ '+esc(String(d.meta.savedAt).slice(0,10))+')':'')+'.</p>'+
+          '<p class="small" style="color:#b91c1c;margin-top:8px">الاسترجاع هيمسح كل البيانات الحالية ويحط مكانها اللي في الملف.</p>'+
+          '<button class="btn primary wide" data-act="bk-import-confirm" style="margin-top:10px">استبدال البيانات</button>'+
+          '<button class="btn ghost wide" data-act="bk-open" style="margin-top:8px">إلغاء</button></div>';
+        openSheet('تأكيد الاسترجاع',h2);
+      };
+      fr.readAsText(file);
+    });
+  });
+}
+var bkPending=null;
+function bkExport(){
+  db.meta=db.meta||{};
+  db.meta.lastBackup=new Date().toISOString();
+  db.meta.savedAt=new Date().toISOString();
+  save();
+  downloadFile('aqrabadhin-backup-'+todayISO()+'.json',JSON.stringify(db));
+  closeSheet();
+  toast('اتنزلت النسخة الاحتياطية');
+}
+function bkSelf(){
+  toast('بنجهّز النسخة الأوفلاين...');
+  fetch(location.href.split('?')[0],{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    downloadFile('aqrabadhin-offline.html',t,'text/html;charset=utf-8');
+    toast('اتنزلت نسخة أوفلاين — افتحها من الملفات');
+  }).catch(function(){toast('مش عارف أنزّل النسخة دلوقتي');});
+}
+function bkImportConfirm(){
+  if(!bkPending)return;
+  var d=bkPending;
+  ['items','batches','sales','purchases','suppliers','customers','payments','cash','shifts'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
+  if(!d.settings)d.settings={minMargin:15,pharmacy:'',address:'',phone:''};
+  if(!d.seq)d.seq={sale:1,pur:1};
+  if(!d.draft)d.draft=[];
+  db=d;save();bkPending=null;closeSheet();render();
+  toast('اترجع البيانات من الملف');
+}
+
+/* ---- events ---- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act'),id=el.getAttribute('data-id');
+  if(act==='subs-open'){subsSheet();return;}
+  if(act==='subs-pick'){subsPickSheet(id);return;}
+  if(act==='subs-toggle'){
+    var src=el.getAttribute('data-src'),m=subsMap(),cur=m[src]||[];
+    var i=cur.indexOf(id);
+    if(i>=0)cur.splice(i,1);else cur.push(id);
+    m[src]=cur;save();
+    var l=$('spList');if(l)l.innerHTML=subsPickHtml(src,($('spQ')||{}).value||'');
+    return;
+  }
+  if(act==='inter-new'){interNewSheet();return;}
+  if(act==='inter-save'){
+    var a=($('interA')||{}).value,b=($('interB')||{}).value,note=(($('interNote')||{}).value||'').trim();
+    if(!a||!b||a===b){toast('اختار صنفين مختلفين');return;}
+    interList().push({a:a,b:b,note:note||'تحذير تداخل'});
+    save();subsSheet();toast('اتحفظ التحذير');
+    return;
+  }
+  if(act==='inter-del'){
+    var idx=parseInt(el.getAttribute('data-i'),10);
+    if(!isNaN(idx)){interList().splice(idx,1);save();subsSheet();toast('اتشال التحذير');}
+    return;
+  }
+  if(act==='bk-open'){bkSheet();return;}
+  if(act==='bk-export'){bkExport();return;}
+  if(act==='bk-self'){bkSelf();return;}
+  if(act==='bk-import'){var f=$('bkFile');if(f)f.click();return;}
+  if(act==='bk-import-confirm'){bkImportConfirm();return;}
+});
+window.addEventListener('offline',function(){toast('أوفلاين — البرنامج شغال عادي');});
 
 /* ================= seed ================= */
 function seed(){
