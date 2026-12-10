@@ -6064,6 +6064,88 @@ document.addEventListener('click',function(e){
   if(ui.retP){ui.retP.date=t;var d=$('retpDate');if(d)d.value=t;var l=$('retpList');if(l)l.innerHTML=retpPurRows(ui.retP);}
   if(ui.retC){ui.retC.date=t;var d2=$('retpCDate');if(d2)d2.value=t;var l2=$('retpCList');if(l2)l2.innerHTML=retpSaleRows(ui.retC);}
 });
+/* ================= الكتالوج: الإنجليزي أساسي والترتيب بيرجّح الإنجليزي (build 32) ================= */
+function catRank(q,limit){
+  if(!catReady())return [];
+  var nq=norm(q);if(!nq||nq.length<2)return [];
+  var lim=limit||24;
+  var enS=[],enH=[],arS=[],arH=[],i,d;
+  for(i=0;i<drugs.length;i++){
+    d=drugs[i];
+    if(d.nen.indexOf(nq)===0)enS.push(d);
+    else if(d.nar.indexOf(nq)===0)arS.push(d);
+    else if(d.nen.indexOf(nq)>-1)enH.push(d);
+    else if(d.nar.indexOf(nq)>-1)arH.push(d);
+    if(enS.length>=lim)break;
+  }
+  return enS.concat(arS,enH,arH).slice(0,lim);
+}
+searchDrugs=function(q){return catRank(q,24);};
+
+function catRowHtml(d,i,act){
+  return '<button class="resline" style="width:100%;text-align:start" data-act="'+act+'" data-i="'+i+'">'+
+    '<div class="nm"><b style="font-size:14.5px;letter-spacing:.1px;direction:ltr;text-align:start">'+esc(d.en||d.ar)+'</b>'+
+    '<span class="small muted" style="font-size:11.5px">'+esc(d.ar||'')+'</span></div>'+
+    '<span class="small b">+</span></button>';
+}
+pickerHtml=function(q){
+  if(!q||q.length<2)return '';
+  if(drugsState==='loading')return '<div class="results"><div class="hint">بنجهّز قائمة الأدوية…</div></div>';
+  if(drugsState==='failed')return '<div class="results"><div class="hint">قائمة الأدوية مش متاحة — اكتب الاسم وكمّل عادي.</div></div>';
+  var res=catRank(q,24);
+  if(!res.length)return '<div class="results"><div class="hint">مفيش دواء بالاسم ده — تقدر تضيفه بالاسم اللي كتبته.</div></div>';
+  var h='<div class="results">';
+  for(var i=0;i<res.length;i++)h+=catRowHtml(res[i],i,'pick-drug');
+  return h+'</div>';
+};
+
+catMatches=function(q,limit){
+  var res=catRank(q,Math.max(limit||6,20));
+  var have=catNamesSet(),out=[];
+  for(var i=0;i<res.length&&out.length<(limit||6);i++){
+    var d=res[i];
+    if(!have[(d.ar||'').trim().toLowerCase()])out.push(d);
+  }
+  return out;
+};
+
+catSheet=function(){
+  var h='<div class="card"><p class="small muted" style="margin:0 0 8px">دوّر بالاسم الإنجليزي أو العربي — دوس على الصنف يتضاف للمخزون، وبعدها تحدد السعر والوحدات.</p>'+
+    '<input class="field" id="catQ" placeholder="اسم الدواء بالإنجليزي أو العربي..." autocomplete="off" style="direction:ltr;text-align:start">'+
+    '<div id="catRes" style="margin-top:8px">'+(catReady()?'<p class="small muted">اكتب حرفين على الأقل.</p>':'<p class="small muted">بنجهّز الكتالوج… جرّب تاني بعد ثانية.</p>')+'</div></div>';
+  openSheet('ضيف من الكتالوج',h,function(){
+    var q=$('catQ');if(!q)return;
+    q.addEventListener('input',function(){
+      var box=$('catRes');if(!box)return;
+      var v=this.value;
+      if(!catReady()){box.innerHTML='<p class="small muted">الكتالوج لسه بيتحمّل…</p>';return;}
+      var res=catMatches(v,20);
+      if(!res.length){box.innerHTML='<p class="small muted">'+(v.length<2?'اكتب حرفين على الأقل.':'مفيش نتايج في الكتالوج.')+'</p>';return;}
+      var out='';
+      for(var i=0;i<res.length;i++)out+=catRowHtml(res[i],i,'cat-pick');
+      box.innerHTML=out;
+      ui.catRes=res;
+    });
+  });
+};
+
+catPosAppend=function(){
+  if(route!=='pos')return;
+  var q=ui.q||'';
+  var v=$('view');if(!v)return;
+  var old=v.querySelector('.cat-pos-card');if(old)old.parentNode.removeChild(old);
+  if(q.length<2||!catReady())return;
+  var res=catMatches(q,5);
+  if(!res.length)return;
+  var d=document.createElement('div');
+  d.className='card cat-pos-card';
+  d.style.cssText='margin:10px 0';
+  var rows='';
+  for(var i=0;i<res.length;i++)rows+=catRowHtml(res[i],i,'cat-pos');
+  d.innerHTML='<div class="small muted" style="margin-bottom:6px">من الكتالوج</div>'+rows;
+  ui.catPos=res;
+  v.appendChild(d);
+};
 
 /* ================= seed ================= */
 function seed(){
