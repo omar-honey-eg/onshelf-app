@@ -885,7 +885,8 @@ function viewStock(){
   h+='<div class="chips">'+
     chip('all','الكل',f)+chip('low','قرب يخلص',f)+chip('out','ناقص',f)+chip('soon','قرب ينتهي',f)+chip('expired','منتهي',f)+
   '</div>';
-  h+='<button class="btn primary wide" data-act="item-new" style="margin:0 0 12px">+ صنف جديد</button>';
+  h+='<button class="btn primary wide" data-act="item-new" style="margin:0 0 8px">+ صنف جديد</button>'+
+     '<button class="btn ghost wide" data-act="count-open" style="margin:0 0 12px">جرد الأصناف</button>';
   if(!list.length){
     h+='<div class="empty"><div class="ic">'+IC.box+'</div><h3>مفيش أصناف هنا</h3><p>جرّب فلتر تاني أو ضيف صنف جديد.</p></div>';
     return h;
@@ -3225,6 +3226,119 @@ function movesSheet(id){
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   if(el.getAttribute('data-act')==='item-moves'){movesSheet(el.getAttribute('data-id'));}
+});
+/* ================= stocktake (جرد) + adjustments ================= */
+function adjList(){if(!Array.isArray(db.adjusts))db.adjusts=[];return db.adjusts;}
+ui.count=null;
+
+function applyCount(itemId,counted,note){
+  var it=itemById(itemId);if(!it)return null;
+  var before=qtyOf(itemId);
+  var diff=Math.round((Number(counted)||0)-before);
+  if(!diff)return null;
+  var at=new Date().toISOString();
+  if(diff>0){
+    db.batches.push({id:uid(),itemId:itemId,qty:diff,remaining:diff,exp:'',cost:round2(latestCost(itemId)),
+      at:at,supplier:'',note:'تسوية جرد'});
+  }else{
+    var need=-diff;
+    var bs=db.batches.filter(function(b){return b.itemId===itemId&&b.remaining>0;});
+    bs.sort(function(a,b){
+      var ea=String(a.exp||'9999'),eb=String(b.exp||'9999');
+      if(ea!==eb)return ea<eb?-1:1;
+      return String(a.at||'')<String(b.at||'')?-1:1;
+    });
+    bs.forEach(function(b){
+      if(need<=0)return;
+      var take=Math.min(b.remaining,need);
+      b.remaining-=take;need-=take;
+    });
+  }
+  var rec={id:uid(),at:at,itemId:itemId,name:it.name,before:before,after:before+diff,diff:diff,
+    cost:round2(latestCost(itemId)),note:note||'جرد'};
+  adjList().push(rec);
+  return rec;
+}
+
+function countSheet(){
+  ui.count={q:'',vals:{},note:''};
+  drawCount();
+}
+function countRows(){
+  var q=norm(ui.count.q||'');
+  var list=db.items.filter(function(it){return !q||norm(it.name).indexOf(q)>-1||(it.bc||'').indexOf(ui.count.q)>-1;});
+  return list.slice(0,200);
+}
+function countSummary(){
+  var c=ui.count,rows=0,up=0,down=0,val=0;
+  Object.keys(c.vals).forEach(function(id){
+    var raw=c.vals[id];if(raw===''||raw==null)return;
+    var it=itemById(id);if(!it)return;
+    var before=qtyOf(id),diff=Math.round((Number(raw)||0)-before);
+    if(!diff)return;
+    rows++;
+    if(diff>0)up+=diff;else down-=diff;
+    val+=diff*round2(latestCost(id));
+  });
+  return {rows:rows,up:up,down:down,val:round2(val)};
+}
+function countSumHtml(){
+  var sm=countSummary();
+  return '<div class="card" style="padding:10px 12px"><div class="row"><span class="small muted">أصناف فيها فرق</span><span class="spacer"></span><b>'+sm.rows+'</b></div>'+
+    '<div class="row"><span class="small muted">زيادة</span><span class="spacer"></span><b style="color:var(--g2)">+'+sm.up+'</b></div>'+
+    '<div class="row"><span class="small muted">نقص</span><span class="spacer"></span><b style="color:var(--red)">−'+sm.down+'</b></div>'+
+    '<div class="row"><span class="small muted">قيمة الفرق بالتكلفة</span><span class="spacer"></span><b style="color:'+(sm.val<0?'var(--red)':(sm.val>0?'var(--g2)':'var(--muted)'))+'">'+money(sm.val)+' ج.م</b></div></div>';
+}
+function drawCount(){
+  var list=countRows(),c=ui.count,sm=countSummary();
+  var h='<div class="card" style="padding:12px">'+
+    '<div class="searchbar"><span class="ic">'+IC.search+'</span><input id="cntQ" placeholder="دوّر على صنف تجرده…" value="'+esc(c.q||'')+'" autocomplete="off"></div>'+
+    '<p class="small muted" style="margin:8px 0 0">اكتب العدد اللي عدّيته فعليًا في الرف. سيب الباقي فاضي.</p>'+
+  '</div>';
+  h+='<div id="cntSum">'+countSumHtml()+'</div>';
+  h+='<div class="card" style="padding:8px 10px">';
+  if(!list.length)h+='<p class="small muted" style="margin:6px">مفيش أصناف بالاسم ده.</p>';
+  list.forEach(function(it){
+    var before=qtyOf(it.id);
+    var v=c.vals[it.id];
+    h+='<div style="border-bottom:1px solid var(--line);padding:8px 2px">'+
+      '<div class="row"><div class="nm" style="flex:1"><b style="font-size:14px">'+esc(it.name)+'</b>'+
+      '<span class="small muted">المفروض '+unitsText(before,it)+'</span></div>'+
+      '<input class="field" data-cnt="'+it.id+'" type="number" inputmode="numeric" min="0" step="1" value="'+(v===undefined?'':v)+'" placeholder="العدد" style="width:88px;text-align:center;padding:8px 6px"></div>'+
+    '</div>';
+  });
+  h+='</div>';
+  h+='<button class="btn primary wide" data-act="count-save" style="margin-bottom:22px">حفظ التسويات</button>';
+  openSheet('الجرد',h);
+  var q=$('cntQ');
+  if(q){
+    q.addEventListener('input',function(){ui.count.q=this.value;});
+    q.addEventListener('change',function(){ui.count.q=this.value;drawCount();});
+    q.addEventListener('keydown',function(e){if(e.key==='Enter'){ui.count.q=this.value;drawCount();}});
+  }
+}
+function countSave(){
+  var c=ui.count,applied=0,val=0;
+  Object.keys(c.vals).forEach(function(id){
+    var raw=c.vals[id];if(raw===''||raw==null)return;
+    var rec=applyCount(id,raw,'جرد');
+    if(rec){applied++;val+=rec.diff*rec.cost;}
+  });
+  if(!applied){toast('مفيش فروق تتسجل');return;}
+  save();closeSheet();render();
+  toast('اتسجلت '+applied+' تسوية جرد — قيمة الفرق '+money(round2(val))+' ج.م');
+}
+document.addEventListener('input',function(e){
+  if(!e.target||!e.target.getAttribute)return;
+  var id=e.target.getAttribute('data-cnt');
+  if(!id||!ui.count)return;
+  ui.count.vals[id]=e.target.value;
+  var box=$('cntSum');if(box)box.innerHTML=countSumHtml();
+});
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.getAttribute('data-act')==='count-open'){countSheet();return;}
+  if(el.getAttribute('data-act')==='count-save'){countSave();return;}
 });
 
 /* ================= seed ================= */
