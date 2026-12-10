@@ -63,6 +63,13 @@ label.f{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two>*{min-width:0}
 .uchips{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+.custwrap{margin:10px 0 0}
+.custbar{width:100%;display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px;font:inherit;text-align:start}
+.custbar .cicon{width:30px;height:30px;border-radius:10px;background:rgba(15,118,110,.1);color:var(--g);display:grid;place-items:center;flex:none}
+.custbar .cicon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.custbar .ctxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.custbar .ctxt b{font-size:14px}
+.custbar .cchg{font-size:12px;font-weight:800;color:var(--g)}
 .uchip{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:9px;padding:4px 9px;font:inherit;font-size:11.5px;font-weight:700}
 .uchip.on{background:var(--g);border-color:var(--g);color:#fff}
 .two .field{min-width:0}
@@ -1147,6 +1154,7 @@ function saveCustomer(){
   if(!name){err.textContent='اكتب اسم العميل.';err.classList.remove('hidden');return;}
   var c={id:uid(),name:name,phone:phone,at:todayISO()};
   db.customers.push(c);save();
+  ui.posCustomer=c.id;
   if(ui.payType==='credit'){ui.payCustomer=c.id;}
   if($('sheetCard')&&route==='pos'&&ui.cart.length){
     $('sheetCard').innerHTML='<div class="sheet-head"><h2>الدفع</h2><button class="x" data-act="sheet-close">×</button></div>'+payBody();
@@ -2059,6 +2067,63 @@ document.addEventListener('click',function(e){
   if(act==='shift-list'){shiftListSheet();return;}
 });
 
+/* ================= POS customer chip (phase 5) ================= */
+ui.posCustomer=null;
+
+function posCustBar(){
+  var c=ui.posCustomer?custById(ui.posCustomer):null;
+  return '<button class="custbar" data-act="pos-cust">'+
+    '<span class="cicon">'+IC.user+'</span>'+
+    '<span class="ctxt"><b>'+esc(c?c.name:'عميل نقدي')+'</b>'+
+    '<span class="small muted">'+(c?('عليه '+money(balanceOf(c.id))+' ج.م · البيع هيتسجل آجل'):'دوس تختار عميل أو تضيف جديد')+'</span></span>'+
+    '<span class="cchg">'+(c?'تغيير':'اختار')+'</span></button>';
+}
+function viewPos(){
+  var h='<div class="custwrap">'+posCustBar()+'</div>';
+  h+='<div class="searchbar">'+
+    '<button class="scanbtn" data-act="scan-pos" aria-label="امسح الباركود">'+IC.scan+'</button>'+
+    '<div class="inp">'+IC.search+'<input id="posQ" placeholder="امسح أو ابحث عن صنف…" value="'+esc(ui.q)+'" autocomplete="off">'+
+    '<button class="clr '+(ui.q?'':'hidden')+'" id="posClear" data-act="pos-clear">×</button></div></div>';
+  h+='<div id="posBody">'+posBodyHtml()+'</div>';
+  h+='<div style="height:66px"></div>';
+  h+='<div class="checkbar"><div class="in" id="checkbarIn">'+checkbarInner()+'</div></div>';
+  return h;
+}
+function paySheet(){
+  if(!cartTotals().count)return;
+  if(ui.posCustomer){ui.payCustomer=ui.posCustomer;ui.payType='credit';}
+  openSheet('الدفع',payBody(),bindPay);
+}
+function posCustSheet(){
+  var h='<button class="resline" data-act="pos-set-cust" data-id="" style="width:100%;text-align:start">'+
+    '<div class="nm"><b>عميل نقدي</b><span class="small muted">بدون تسجيل آجل</span></div>'+
+    '<span class="price">'+(ui.posCustomer?'':'✓')+'</span></button>';
+  db.customers.slice().sort(function(a,b){return balanceOf(b.id)-balanceOf(a.id);}).forEach(function(c){
+    h+='<button class="resline" data-act="pos-set-cust" data-id="'+c.id+'" style="width:100%;text-align:start">'+
+      '<div class="nm"><b>'+esc(c.name)+'</b><span class="small muted">'+esc(c.phone||'بدون رقم')+'</span></div>'+
+      '<span class="price">'+money(balanceOf(c.id))+'</span></button>';
+  });
+  h+='<button class="btn ghost wide" data-act="cust-new-inline" style="margin-top:10px">+ عميل جديد</button>';
+  openSheet('العميل',h);
+}
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='pos-cust'){posCustSheet();return;}
+  if(act==='pos-set-cust'){
+    var id=el.getAttribute('data-id');
+    ui.posCustomer=id||null;
+    closeSheet();
+    if(route==='pos')render();
+    if(ui.posCustomer){var c=custById(ui.posCustomer);toast('البيع هيتسجل آجل على «'+(c?c.name:'')+'»');}
+    else toast('رجعنا لعميل نقدي');
+    return;
+  }
+  if(act==='rcpt-new'){ui.posCustomer=null;if(route==='pos')setTimeout(render,0);return;}
+});
+
 
 /* ================= seed ================= */
 function seed(){
@@ -2150,4 +2215,4 @@ function seed(){
 
 </script>
 </body>
-            </html>
+  </html>
