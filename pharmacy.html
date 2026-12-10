@@ -281,6 +281,19 @@ transition:transform .12s ease,box-shadow .2s ease}
 .bigact.sale{background:linear-gradient(160deg,#1e40af,#17307f);border:0;color:#fff;box-shadow:0 8px 20px rgba(30,64,175,.28)}
 .bigact.sale .ai{background:rgba(255,255,255,.18);color:#fff}
 .bigact.sale small{color:rgba(255,255,255,.8)}
+
+/* ---- receipt printing ---- */
+@media print{
+  @page{size:80mm auto;margin:4mm}
+  body{background:#fff!important;padding:0!important}
+  body *{visibility:hidden!important}
+  .rcpt,.rcpt *{visibility:visible!important}
+  .sheet,.sheet-card{position:static!important;background:#fff!important;box-shadow:none!important;
+    border-radius:0!important;padding:0!important;max-height:none!important;overflow:visible!important;animation:none!important}
+  .rcpt{position:absolute!important;inset-inline-start:0;top:0;width:72mm;border:0!important;padding:0!important}
+  .rcpt table{font-size:11px}
+  header,nav.tabs,.checkbar,#toast,.sheet-head{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -1922,7 +1935,7 @@ function receiptSheet(s){
   h+='<div class="two" style="margin-top:12px">'+
      '<button class="btn ghost" data-act="rcpt-wa" data-id="'+s.id+'">واتساب</button>'+
      '<button class="btn primary" data-act="rcpt-new">إيصال جديد</button></div>';
-  h+='<p class="small muted" style="text-align:center;margin:10px 0 0">الطباعة الحرارية بلوتوث هتتضاف بعدين.</p>';
+  h+='<p class="small muted" style="text-align:center;margin:10px 0 0">الطبع بيطلع من المتصفح على الطابعة اللي تختارها — الطباعة الحرارية بلوتوث هتتضاف بعدين.</p>';
   openSheet('الإيصال',h);
 }
 
@@ -2910,6 +2923,45 @@ function lineNet(l){
   return round2(gross-d);
 }
 
+/* ================= receipt: print / no print / whatsapp ================= */
+function autoPrintOn(){return !!(db.settings&&db.settings.autoPrint);}
+function setAutoPrint(v){if(!db.settings)db.settings={};db.settings.autoPrint=!!v;save();}
+
+var _receiptSheet2=receiptSheet;
+receiptSheet=function(s){
+  _receiptSheet2(s);
+  var card=$('sheetCard');
+  if(!card)return;
+  var row=document.createElement('div');
+  row.className='two';
+  row.style.marginTop='10px';
+  row.innerHTML='<button class="btn primary" data-act="rcpt-print" data-id="'+s.id+'">اطبع</button>'+
+    '<button class="btn ghost" data-act="rcpt-none">بدون طباعة</button>';
+  card.appendChild(row);
+  var t=document.createElement('button');
+  t.className='btn ghost wide';
+  t.style.marginTop='8px';
+  t.setAttribute('data-act','rcpt-autoprint');
+  t.innerHTML='اطبع دايماً: <b>'+(autoPrintOn()?'مفعّل':'مقفول')+'</b>';
+  card.appendChild(t);
+  if(autoPrintOn())setTimeout(function(){try{window.print();}catch(e){}},400);
+};
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='rcpt-print'){try{window.print();}catch(err){}return;}
+  if(act==='rcpt-none'){closeSheet();if(route==='pos')render();return;}
+  if(act==='rcpt-autoprint'){
+    setAutoPrint(!autoPrintOn());
+    var b=el.querySelector('b');
+    if(b)b.textContent=autoPrintOn()?'مفعّل':'مقفول';
+    toast(autoPrintOn()?'الطبع هيبقى تلقائي بعد كل فاتورة':'الطبع التلقائي اتقفل');
+    return;
+  }
+});
+
 
 /* ================= seed ================= */
 function seed(){
@@ -3002,4 +3054,4 @@ function seed(){
 
 </script>
 </body>
-                                                                                </html>
+  </html>
