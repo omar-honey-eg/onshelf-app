@@ -4372,13 +4372,16 @@ function scanFocus(){
   try{el.setSelectionRange(n,n);}catch(e){}
 }
 /* POS: unknown code stays in the search box so a tap adds it as a new item */
+function cartQtyOf(id){var t=0;ui.cart.forEach(function(l){if(l.itemId===id)t+=Number(l.qty)||0;});return t;}
 function scanForPos(code){
   var it=findByBarcode(code);
   if(it){
+    var before=cartQtyOf(it.id);
     if(qtyOf(it.id)>0){
       addToCart(it.id,1);
-      toast('+1 «'+it.name+'»');
-      scanBeep(true);
+      var after=cartQtyOf(it.id);
+      if(after>before){toast('+1 «'+it.name+'»');scanBeep(true);}
+      else{scanBeep(false);}  /* stock cap toast from addToCart stays visible */
     }else{
       toast('«'+it.name+'» خلص من المخزون');
       scanBeep(false);
