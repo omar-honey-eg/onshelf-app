@@ -7518,7 +7518,7 @@ cartLinesHtml=function(){
   return h;
 };
 /* ================= تحديث تلقائي للنسخة + تسمية فاتورة بيع (build 45) ================= */
-var __BUILD__="b1796876113";
+var __BUILD__="b1796876372";
 (function(){
   try{
     if(sessionStorage.getItem('aqr-reload')===__BUILD__)sessionStorage.removeItem('aqr-reload');
@@ -7797,6 +7797,40 @@ document.addEventListener('click',function(e){
   }
   pwaInstallHelp();
 },true);
+/* ================= تثبيت: نسخ مناسبة لكل جهاز (build 49) ================= */
+function pwaPlatform49(){
+  var ua=navigator.userAgent||'';
+  if(/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'ios';
+  if(/Android/i.test(ua))return 'android';
+  return 'desktop';
+}
+pwaInstallCard=function(){
+  if(isStandalone48)return '';
+  var pf=pwaPlatform49();
+  var title=pf==='desktop'?'ثبّت أقرباذين على جهازك':'ثبّت أقرباذين على شاشة الموبايل';
+  var sub=pf==='desktop'
+    ? 'بتفتح في نافذة لوحدها زي أي برنامج، وتشتغل أوفلاين.'
+    : 'تفتحها من الأيقونة زي أي تطبيق، وتشتغل أوفلاين.';
+  return '<div class="card" style="margin-top:12px;background:linear-gradient(160deg,#eef4ff,#e5ecfa);border-color:#cfdcf7">'+
+    '<div class="row"><div style="flex:1;min-width:0"><b>'+title+'</b>'+
+    '<div class="small muted">'+sub+'</div></div>'+
+    '<button class="btn primary" data-act="pwa-install" style="padding:9px 14px;font-size:13.5px">تثبيت</button></div></div>';
+};
+pwaInstallHelp=function(){
+  var pf=pwaPlatform49();
+  var body;
+  if(pf==='ios'){
+    body='<div class="card"><b>على الآيفون (Safari)</b><div class="small muted" style="margin-top:6px">دوس زرار المشاركة (المربع اللي فوقه سهم) ← «إضافة إلى الشاشة الرئيسية» ← إضافة.</div></div>';
+  }else if(pf==='android'){
+    body='<div class="card"><b>على أندرويد (Chrome)</b><div class="small muted" style="margin-top:6px">دوس قائمة المتصفح (⋮) فوق ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div></div>';
+  }else{
+    body='<div class="card"><b>على الكمبيوتر (Chrome / Edge)</b>'+
+      '<div class="small muted" style="margin-top:6px">في كروم: دوس أيقونة التثبيت اللي في شريط العنوان (جنب النجمة) أو قائمة ⋮ ← «تثبيت أقرباذين» / Install.</div>'+
+      '<div class="small muted" style="margin-top:6px">في Edge: قائمة ⋯ ← Apps ← «Install this site as an app».</div>'+
+      '<div class="small muted" style="margin-top:6px">بعد التثبيت هتفتح في نافذة لوحدها من غير شريط المتصفح، ومن قائمة ابدأ أو الدوك مباشرة.</div></div>';
+  }
+  openSheet('تثبيت على الجهاز',body+'<p class="small muted">لو مش لاقي خيار التثبيت، اتأكد إنك فاتح اللينك في كروم أو إيدج على https.</p>');
+};
 
 /* ================= seed ================= */
 function seed(){
