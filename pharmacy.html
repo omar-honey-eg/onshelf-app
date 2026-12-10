@@ -911,8 +911,9 @@ function viewStock(){
     h+='<article class="item '+cls+'">'+
       '<div class="row"><div class="nm" style="flex:1"><b>'+esc(it.name)+'</b>'+
       (it.en?'<span class="en">'+esc(it.en)+'</span>':'')+'</div>'+
-      '<div style="text-align:end"><b style="font-size:14px">'+unitsText(st.qty,it)+'</b>'+
-      '<div class="small muted">'+money(priceFor(it,'box'))+' ج.م</div></div></div>'+
+      '<div style="text-align:end"><b style="font-size:13.5px">الرصيد: '+unitsText(st.qty,it)+'</b>'+
+      '<div class="small muted">'+balEqText(st.qty,it)+'</div>'+
+      '<div class="small muted">'+money(priceFor(it,'box'))+' ج.م / علبة</div></div></div>'+
       '<div class="meta">'+
         (st.exp?(daysToEnd(st.exp)<0?'<span class="pill gone">منتهي '+fmtMonth(st.exp)+'</span>':
           (daysToEnd(st.exp)<=90?'<span class="pill soon">قرب ينتهي '+fmtMonth(st.exp)+'</span>':'<span class="pill ok">صلاحية '+fmtMonth(st.exp)+'</span>')):
@@ -1892,9 +1893,20 @@ function unitsPerBox(it){
 }
 function unitFactor(it,u){return u==='unit'?1:(u==='strip'?unitsPerStrip(it):unitsPerBox(it));}
 function priceFor(it,u){
-  if(u==='unit')return Number(it.pUnit)||0;
-  if(u==='strip')return Number(it.pStrip)||0;
-  return Number(it.pBox)||Number(it.price)||0;
+  var box=Number(it.pBox)||Number(it.price)||0;
+  if(u==='unit'){
+    var v=Number(it.pUnit);
+    if(v>0)return v;
+    var pb=unitsPerBox(it);
+    return pb>0?Math.round((box/pb)*100)/100:0;
+  }
+  if(u==='strip'){
+    var st=Number(it.pStrip);
+    if(st>0)return st;
+    var ps=unitsPerStrip(it);
+    return ps>0?Math.round((box/ps)*100)/100:0;
+  }
+  return box;
 }
 function unitWord(it,u){return u==='unit'?unitPlural(it.unit):(u==='strip'?'شريط':'علبة');}
 function unitWordFor(it,u,q){
@@ -3219,7 +3231,9 @@ function movesSheet(id){
   var stock=qtyOf(id);
   ui.movesId=id;
   var h='<div class="card">'+
-    '<div class="row"><b style="font-size:16px">'+esc(it.name)+'</b><span class="spacer"></span><b style="font-size:18px">'+unitsText(stock,it)+'</b></div>'+
+    '<div class="row"><b style="font-size:16px">'+esc(it.name)+'</b><span class="spacer"></span>'+
+      '<div style="text-align:end"><b style="font-size:16px">الرصيد: '+unitsText(stock,it)+'</b>'+
+      '<div class="small muted">'+balEqText(stock,it)+'</div></div></div>'+
     '<div class="row"><span class="small muted">سعر بيع العلبة</span><span class="spacer"></span><span class="small">'+money(it.price)+' ج.م</span></div>'+
     '<div class="row"><span class="small muted">آخر سعر شراء للعلبة</span><span class="spacer"></span><span class="small">'+money(round2(latestCost(id)*unitsPerBox(it)))+' ج.م</span></div>'+
     '<div class="row"><span class="small muted">عدد الحركات</span><span class="spacer"></span><span class="small">'+mv.length+'</span></div>'+
@@ -3631,6 +3645,17 @@ movesSheet=function(id){
   var card=$('sheetCard');
   if(card)card.insertAdjacentHTML('beforeend',codesSectionHtml(id));
 };
+
+/* balance shown with unit + box equivalent */
+function balEqText(qty,it){
+  var pb=unitsPerBox(it),q=Math.max(0,Math.round(Number(qty)||0));
+  if(!pb)return '';
+  var boxes=Math.round((q/pb)*100)/100;
+  var t='= '+boxes+' علبة';
+  if(q>0&&q<pb)t+=' · أقل من علبة';
+  if(q===0)t='مفيش رصيد';
+  return t;
+}
 /* ================= users, roles, permissions ================= */
 var ROLES=[
   {key:'owner',t:'مالك',perms:{sale:1,purchase:1,returns:1,stocktake:1,settings:1,users:1,price:1}},
