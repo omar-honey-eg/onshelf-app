@@ -864,6 +864,12 @@ function collectSheet(id){
     '<div class="card" style="margin-top:6px"><div class="row"><span class="muted">المديونية الحالية</span><span class="spacer"></span><b>'+money(bal)+' ج.م</b></div></div>'+
     '<label class="f" for="colAmt">المبلغ المحصّل (ج.م)</label>'+
     '<input class="field" id="colAmt" type="number" inputmode="decimal" min="0" step="1" value="'+money(Math.max(0,bal))+'">'+
+    '<label class="f" style="margin-top:10px">تدخل فين؟</label>'+
+    '<div class="chips" style="padding:0 0 6px">'+
+      '<button class="chip on" data-act="col-src" data-v="daily" id="colDaily">الخزنة اليومية</button>'+
+      '<button class="chip" data-act="col-src" data-v="main" id="colMain">الرئيسية</button>'+
+      '<button class="chip" data-act="col-src" data-v="bank" id="colBank">تحويل بنكي</button>'+
+    '</div>'+
     '<button class="btn primary wide" data-act="col-confirm" data-id="'+id+'" style="margin-top:12px">تأكيد التحصيل</button>');
 }
 
@@ -1241,14 +1247,22 @@ document.addEventListener('click',function(e){
     window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(reminderText(c)),'_blank');
     return;
   }
+  if(act==='col-src'){
+    ui.colSrc=el.getAttribute('data-v');
+    [['colDaily','daily'],['colMain','main'],['colBank','bank']].forEach(function(pair){
+      var x=document.getElementById(pair[0]);if(x)x.className='chip '+(ui.colSrc===pair[1]?'on':'');
+    });
+    return;
+  }
   if(act==='col-confirm'){
     var amt=Math.max(0,parseFloat(($('colAmt')||{}).value||'0')||0);
     if(!amt){toast('اكتب المبلغ');return;}
-    db.payments.push({id:uid(),customerId:id,at:new Date().toISOString(),amount:amt});
+    var src=ui.colSrc||'daily';
+    db.payments.push({id:uid(),customerId:id,at:new Date().toISOString(),amount:amt,src:src,by:whoNow()});
     var cc=custById(id);
-    db.cash.push({id:uid(),at:new Date().toISOString(),dir:'in',amount:amt,kind:'collect',ref:'تحصيل من '+(cc?cc.name:'')});
+    if(src!=='bank')db.cash.push({id:uid(),at:new Date().toISOString(),dir:'in',amount:amt,kind:'collect',ref:'تحصيل من '+(cc?cc.name:''),box:src,by:whoNow()});
     save();closeSheet();render();
-    toast('تم تسجيل تحصيل '+money(amt)+' ج.م');
+    toast('تم تسجيل تحصيل '+money(amt)+' ج.م في '+boxLabel(src));
     return;
   }
 });
@@ -4061,15 +4075,17 @@ function supSave(id){
 function supPaySheet(id){
   var s=supplierById(id);if(!s)return;
   var d=supDue(id);
-  ui.supPayMethod='cash';
+  ui.supPaySrc='daily';
   var h='<div class="card" style="margin-top:4px"><div class="row" style="margin:0"><span class="muted">المستحق للمورد</span><span class="spacer"></span>'+
     '<b style="font-size:20px;color:'+(d>0.004?'var(--red)':'var(--g2)')+'">'+money(Math.max(0,d))+' ج.م</b></div></div>'+
     '<label class="f" for="spAmt">المبلغ (ج.م)</label>'+
     '<input class="field" id="spAmt" type="number" inputmode="decimal" min="0" step="0.01" value="'+(d>0.004?money(d):'')+'" style="font-size:20px;text-align:center;font-weight:800">'+
-    '<label class="f" style="margin-top:10px">طريقة الدفع</label>'+
-    '<div class="two">'+
-      '<button class="btn primary" data-act="sup-pay-method" data-v="cash" id="spCash">نقدي</button>'+
-      '<button class="btn ghost" data-act="sup-pay-method" data-v="transfer" id="spTransfer">تحويل بنكي</button></div>'+
+    '<label class="f" style="margin-top:10px">ادفع من</label>'+
+    '<div class="chips" style="padding:0 0 6px">'+
+      '<button class="chip on" data-act="sup-pay-method" data-v="daily" id="spDaily">الخزنة اليومية ('+money(dailyBalance())+')</button>'+
+      '<button class="chip" data-act="sup-pay-method" data-v="main" id="spMain">الرئيسية ('+money(mainBalance())+')</button>'+
+      '<button class="chip" data-act="sup-pay-method" data-v="bank" id="spBank">تحويل بنكي</button>'+
+    '</div>'+
     '<label class="f" for="spNote" style="margin-top:10px">ملاحظة</label>'+
     '<input class="field" id="spNote" placeholder="اختياري — رقم التحويل أو إيصال">'+
     '<div class="err hidden" id="spErr"></div>'+
@@ -4077,23 +4093,27 @@ function supPaySheet(id){
   openSheet('دفعة لـ '+s.name,h);
 }
 function supPayMethod(v){
-  ui.supPayMethod=v;
-  var c=$('spCash'),t=$('spTransfer');
-  if(c){c.className='btn '+(v==='cash'?'primary':'ghost');}
-  if(t){t.className='btn '+(v==='transfer'?'primary':'ghost');}
+  ui.supPaySrc=v;
+  [['spDaily','daily'],['spMain','main'],['spBank','bank']].forEach(function(pair){
+    var el=$(pair[0]);if(el)el.className='chip '+(v===pair[1]?'on':'');
+  });
 }
 function supPaySave(id){
   var s=supplierById(id);if(!s)return;
   var amt=round2(parseFloat((($('spAmt')||{}).value||'0'))||0);
   var err=$('spErr');
   if(!(amt>0)){if(err){err.textContent='اكتب مبلغ أكبر من صفر.';err.classList.remove('hidden');}return;}
-  var method=ui.supPayMethod||'cash';
+  var src=ui.supPaySrc||'daily';
   var note=(($('spNote')||{}).value||'').trim();
   var at=new Date().toISOString();
-  supPays().push({id:uid(),supplierId:id,supplierName:s.name,at:at,amount:amt,method:method,note:note});
-  if(method==='cash')db.cash.push({id:uid(),at:at,dir:'out',amount:amt,kind:'purchase',ref:'دفعة لمورد — '+s.name+(note?' · '+note:'')});
+  if(src!=='bank'&&amt>boxBalance(src)+0.004){
+    if(err){err.textContent='المبلغ أكبر من رصيد '+boxLabel(src)+' ('+money(boxBalance(src))+' ج.م).';err.classList.remove('hidden');}
+    return;
+  }
+  supPays().push({id:uid(),supplierId:id,supplierName:s.name,at:at,amount:amt,method:(src==='bank'?'transfer':'cash'),src:src,note:note,by:whoNow()});
+  if(src!=='bank')db.cash.push({id:uid(),at:at,dir:'out',amount:amt,kind:'purchase',ref:'دفعة لمورد — '+s.name+(note?' · '+note:''),box:src,by:whoNow()});
   save();closeSheet();supStatement(id);render();
-  toast('اتسجلت دفعة '+money(amt)+' ج.م لـ «'+s.name+'»');
+  toast('اتسجلت دفعة '+money(amt)+' ج.م لـ «'+s.name+'» من '+boxLabel(src));
 }
 
 /* ---------- route + events ---------- */
@@ -4122,6 +4142,198 @@ document.addEventListener('click',function(e){
   if(act==='sup-pay'){supPaySheet(id);return;}
   if(act==='sup-pay-method'){supPayMethod(el.getAttribute('data-v'));return;}
   if(act==='sup-pay-save'){supPaySave(id);return;}
+});
+/* ================= two-drawer treasury (daily + main) ================= */
+function boxOf(c){return c.box||'daily';}
+function boxLabel(b){return b==='main'?'الخزنة الرئيسية':(b==='bank'?'تحويل بنكي':'الخزنة اليومية');}
+function boxBalance(b){
+  var s=0;
+  db.cash.forEach(function(c){if(boxOf(c)!==b)return;s+=(c.dir==='in'?1:-1)*(Number(c.amount)||0);});
+  return round2(s);
+}
+function dailyBalance(){return boxBalance('daily');}
+function mainBalance(){return boxBalance('main');}
+function cashBalance(){return round2(dailyBalance()+mainBalance());}
+function whoNow(){var u=currentUser();return u?u.name:'المستخدم';}
+
+/* ---------- treasury screen ---------- */
+ui.boxFilter='all';
+function viewCash(){
+  var day=dailyBalance(),main=mainBalance();
+  var s=openShift();
+  var h='<div class="stats" style="margin-top:12px">'+
+    '<div class="stat"><b style="color:var(--g)">'+money(day)+'</b><span>الخزنة اليومية (ج.م)</span></div>'+
+    '<div class="stat"><b style="color:var(--g2)">'+money(main)+'</b><span>الخزنة الرئيسية (ج.م)</span></div>'+
+    '<div class="stat wide"><b>'+money(cashBalance())+' ج.م</b><span>إجمالي النقدية في الخزنتين</span></div>'+
+  '</div>';
+  h+='<div class="two" style="margin-bottom:8px">'+
+    '<button class="btn primary" data-act="box-transfer">تحويل بين الخزنتين</button>'+
+    '<button class="btn ghost" data-act="cash-add">+ حركة خزينة</button></div>';
+  h+='<div class="two" style="margin-bottom:10px">'+
+    (s?'<button class="btn ghost" data-act="shift-close">اقفل الوردية وتوريد</button>':'<button class="btn ghost" data-act="shift-open">افتح وردية</button>')+
+    '<button class="btn ghost" data-act="shift-list">سجل الورديات</button></div>';
+  if(s){
+    var sc=shiftCash(s);
+    h+='<div class="card"><div class="row" style="margin:0 0 6px"><span class="pill ok">وردية #'+s.no+' مفتوحة</span><span class="spacer"></span>'+
+      '<span class="small muted">بداية '+money(s.openingCash)+' ج.م</span></div>'+
+      '<div class="small muted">المفروض في الدرج دلوقتي: <b>'+money(sc.expected)+'</b> ج.م</div></div>';
+  }
+  h+='<div class="chips" style="padding:10px 0 4px">'+
+    bchip('all','الكل')+bchip('daily','اليومية')+bchip('main','الرئيسية')+bchip('bank','تحويلات بنكية')+
+  '</div>';
+  var list=db.cash.slice().sort(function(a,b){return String(a.at)<String(b.at)?1:-1;});
+  if(ui.boxFilter!=='all')list=list.filter(function(c){return boxOf(c)===ui.boxFilter;});
+  if(!list.length)h+='<div class="empty"><div class="ic">'+IC.check+'</div><h3>مفيش حركات في الخزنة دي</h3><p>سجّل حركة أو حوّل بين الخزنتين.</p></div>';
+  else{
+    list.slice(0,80).forEach(function(c){
+      var inn=c.dir==='in';
+      h+='<div class="resline"><div class="nm"><b>'+esc(c.ref||c.kind)+'</b>'+
+        '<span class="small muted">'+fmtDate(String(c.at).slice(0,10))+' · '+fmtTime(c.at)+' · '+boxLabel(boxOf(c))+(c.by?' · '+esc(c.by):'')+'</span></div>'+
+        '<span style="font-weight:800;color:'+(inn?'var(--g2)':'var(--red)')+'">'+(inn?'+':'−')+money(c.amount)+'</span></div>';
+    });
+  }
+  return h;
+}
+function bchip(v,label){return '<button class="chip '+(ui.boxFilter===v?'on':'')+'" data-act="box-filter" data-v="'+v+'">'+label+'</button>';}
+
+/* ---------- manual movement ---------- */
+function cashAddSheet(){
+  ui.cashBox='daily';ui.cashDir='in';
+  openSheet('حركة خزينة',
+    '<label class="f">الخزنة</label><div class="two">'+
+      '<button class="btn primary" data-act="cash-box" data-v="daily" id="cbDaily">اليومية</button>'+
+      '<button class="btn ghost" data-act="cash-box" data-v="main" id="cbMain">الرئيسية</button></div>'+
+    '<label class="f" style="margin-top:10px">النوع</label>'+
+    '<div class="two"><button class="btn primary" id="cashInBtn" data-act="cash-dir" data-v="in">إيداع (+)</button>'+
+    '<button class="btn ghost" id="cashOutBtn" data-act="cash-dir" data-v="out">مصروف/سحب (−)</button></div>'+
+    '<label class="f" for="cashAmt">المبلغ (ج.م)</label>'+
+    '<input class="field" id="cashAmt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0">'+
+    '<label class="f" for="cashWhy">السبب</label>'+
+    '<input class="field" id="cashWhy" placeholder="مثال: مصاريف بوفيه، إيداع من البنك">'+
+    '<div class="err hidden" id="cashErr"></div>'+
+    '<button class="btn primary wide" data-act="cash-save" style="margin-top:12px">تسجيل الحركة</button>');
+}
+function cashSave(){
+  var amt=round2(Math.max(0,parseFloat(($('cashAmt')||{}).value||'0')||0));
+  var why=(($('cashWhy')||{}).value||'').trim();
+  var err=$('cashErr');
+  var box=ui.cashBox||'daily',dir=ui.cashDir||'in';
+  if(!amt){err.textContent='اكتب المبلغ.';err.classList.remove('hidden');return;}
+  if(!why){err.textContent='اكتب سبب الحركة.';err.classList.remove('hidden');return;}
+  if(dir==='out'&&amt>boxBalance(box)+0.004){err.textContent='المبلغ أكبر من رصيد '+boxLabel(box)+' ('+money(boxBalance(box))+' ج.م).';err.classList.remove('hidden');return;}
+  db.cash.push({id:uid(),at:new Date().toISOString(),dir:dir,amount:amt,kind:'manual',ref:why,box:box,by:whoNow()});
+  save();closeSheet();render();toast('اتسجلت حركة '+(dir==='in'?'إيداع':'مصروف')+' '+money(amt)+' ج.م في '+boxLabel(box));
+}
+
+/* ---------- transfer between drawers ---------- */
+function boxTransferSheet(){
+  ui.txDir='d2m';
+  openSheet('تحويل بين الخزنتين',
+    '<div class="card" style="margin-top:4px"><div class="row" style="margin:0"><span class="muted">اليومية</span><span class="spacer"></span><b>'+money(dailyBalance())+' ج.م</b></div>'+
+      '<div class="row" style="margin:0"><span class="muted">الرئيسية</span><span class="spacer"></span><b>'+money(mainBalance())+' ج.م</b></div></div>'+
+    '<label class="f">الاتجاه</label><div class="two">'+
+      '<button class="btn primary" data-act="tx-dir" data-v="d2m" id="txD2M">من اليومية للرئيسية</button>'+
+      '<button class="btn ghost" data-act="tx-dir" data-v="m2d" id="txM2D">من الرئيسية لليومية</button></div>'+
+    '<label class="f" for="txAmt">المبلغ (ج.م)</label>'+
+    '<input class="field" id="txAmt" type="number" inputmode="decimal" min="0" step="0.5" style="font-size:20px;text-align:center;font-weight:800">'+
+    '<label class="f" for="txNote">ملاحظة</label>'+
+    '<input class="field" id="txNote" placeholder="مثال: توريد آخر اليوم">'+
+    '<div class="err hidden" id="txErr"></div>'+
+    '<button class="btn primary wide" data-act="tx-save" style="margin-top:12px">تأكيد التحويل</button>');
+}
+function txSave(){
+  var amt=round2(Math.max(0,parseFloat(($('txAmt')||{}).value||'0')||0));
+  var note=(($('txNote')||{}).value||'').trim();
+  var err=$('txErr');
+  var from=ui.txDir==='m2d'?'main':'daily',to=from==='main'?'daily':'main';
+  if(!amt){err.textContent='اكتب المبلغ.';err.classList.remove('hidden');return;}
+  if(amt>boxBalance(from)+0.004){err.textContent='المبلغ أكبر من رصيد '+boxLabel(from)+' ('+money(boxBalance(from))+' ج.م).';err.classList.remove('hidden');return;}
+  var at=new Date().toISOString(),gid=uid(),by=whoNow();
+  var ref='تحويل من '+boxLabel(from)+' إلى '+boxLabel(to)+(note?' · '+note:'');
+  db.cash.push({id:uid(),at:at,dir:'out',amount:amt,kind:'transfer',ref:ref,box:from,by:by,gid:gid});
+  db.cash.push({id:uid(),at:at,dir:'in',amount:amt,kind:'transfer',ref:ref,box:to,by:by,gid:gid});
+  save();closeSheet();render();
+  toast('اتحوّل '+money(amt)+' ج.م إلى '+boxLabel(to));
+}
+
+/* ---------- shift close + handover to main ---------- */
+shiftCloseConfirm=function(){
+  var s=openShift();if(!s)return;
+  var sc=shiftCash(s);
+  var counted=round2(Math.max(0,parseFloat(($('shiftCount')||{}).value||'0')||0));
+  s.closedAt=new Date().toISOString();
+  s.countedCash=counted;
+  s.expectedCash=sc.expected;
+  s.diff=round2(counted-sc.expected);
+  s.note=(($('shiftNote')||{}).value||'').trim();
+  save();
+  if(s.diff<-0.009)db.cash.push({id:uid(),at:new Date().toISOString(),dir:'out',amount:round2(-s.diff),kind:'shift-diff',ref:'عجز وردية #'+s.no,box:'daily',by:whoNow()});
+  if(s.diff>0.009)db.cash.push({id:uid(),at:new Date().toISOString(),dir:'in',amount:s.diff,kind:'shift-diff',ref:'زيادة وردية #'+s.no,box:'daily',by:whoNow()});
+  save();
+  shiftSettleSheet(s,counted);
+};
+function shiftSettleSheet(s,counted){
+  var day=dailyBalance();
+  openSheet('توريد للخزنة الرئيسية',
+    '<div class="card" style="margin-top:4px">'+
+      '<div class="row"><span class="muted">وردية</span><span class="spacer"></span><b>#'+s.no+'</b></div>'+
+      '<div class="row"><span class="muted">المفروض في الدرج</span><span class="spacer"></span><b>'+money(s.expectedCash)+'</b></div>'+
+      '<div class="row"><span class="muted">اللي عدّيته</span><span class="spacer"></span><b>'+money(counted)+'</b></div>'+
+      '<div class="row"><span class="muted">الفرق</span><span class="spacer"></span><b style="color:'+(Math.abs(s.diff)<0.01?'var(--g2)':'var(--red)')+'">'+money(s.diff)+'</b></div>'+
+      '<div class="row"><span class="muted">رصيد اليومية دلوقتي</span><span class="spacer"></span><b>'+money(day)+'</b></div>'+
+    '</div>'+
+    '<label class="f" for="settleFloat">نسيب كام في الدرج لبكرة (ج.م)</label>'+
+    '<input class="field" id="settleFloat" type="number" inputmode="decimal" min="0" step="5" value="0">'+
+    '<label class="f" for="settleAmt">المبلغ اللي هيتورد للرئيسية (ج.م)</label>'+
+    '<input class="field" id="settleAmt" type="number" inputmode="decimal" min="0" step="5" value="'+money(Math.max(0,day))+'" style="font-size:20px;text-align:center;font-weight:800">'+
+    '<p class="small muted" style="margin:8px 0 0">التحويل بيتسجل باسم '+esc(whoNow())+' بتاريخ النهاردة، ولو فيه عجز أو زيادة اتسجل كحركة مستقلة.</p>'+
+    '<div class="err hidden" id="settleErr"></div>'+
+    '<button class="btn primary wide" data-act="settle-save" style="margin-top:12px">سجّل التوريد</button>'+
+    '<button class="btn ghost wide" data-act="settle-skip" style="margin-top:8px">من غير توريد</button>',function(){
+      var f=document.getElementById('settleFloat'),a=document.getElementById('settleAmt');
+      if(f&&a)f.addEventListener('input',function(){
+        var fl=Math.max(0,parseFloat(f.value||'0')||0);
+        a.value=money(Math.max(0,dailyBalance()-fl));
+      });
+    });
+}
+function settleSave(){
+  var amt=round2(Math.max(0,parseFloat(($('settleAmt')||{}).value||'0')||0));
+  var err=$('settleErr');
+  if(amt>dailyBalance()+0.004){err.textContent='المبلغ أكبر من رصيد اليومية ('+money(dailyBalance())+' ج.م).';err.classList.remove('hidden');return;}
+  if(amt>0){
+    var at=new Date().toISOString(),gid=uid(),by=whoNow(),ref='توريد للخزنة الرئيسية · '+by;
+    db.cash.push({id:uid(),at:at,dir:'out',amount:amt,kind:'transfer',ref:ref,box:'daily',by:by,gid:gid});
+    db.cash.push({id:uid(),at:at,dir:'in',amount:amt,kind:'transfer',ref:ref,box:'main',by:by,gid:gid});
+  }
+  save();closeSheet();render();
+  toast(amt>0?'اتورد '+money(amt)+' ج.م للخزنة الرئيسية':'اتقفلت الوردية من غير توريد');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='box-filter'){ui.boxFilter=el.getAttribute('data-v');render();return;}
+  if(act==='cash-box'){
+    ui.cashBox=el.getAttribute('data-v');
+    var d=document.getElementById('cbDaily'),m=document.getElementById('cbMain');
+    if(d&&m){d.classList.toggle('primary',ui.cashBox==='daily');m.classList.toggle('primary',ui.cashBox==='main');
+      d.classList.toggle('ghost',ui.cashBox!=='daily');m.classList.toggle('ghost',ui.cashBox!=='main');}
+    return;
+  }
+  if(act==='box-transfer'){boxTransferSheet();return;}
+  if(act==='tx-dir'){
+    ui.txDir=el.getAttribute('data-v');
+    var a=document.getElementById('txD2M'),b2=document.getElementById('txM2D');
+    if(a&&b2){a.classList.toggle('primary',ui.txDir==='d2m');b2.classList.toggle('primary',ui.txDir==='m2d');
+      a.classList.toggle('ghost',ui.txDir!=='d2m');b2.classList.toggle('ghost',ui.txDir!=='m2d');}
+    return;
+  }
+  if(act==='tx-save'){txSave();return;}
+  if(act==='settle-save'){settleSave();return;}
+  if(act==='settle-skip'){closeSheet();render();return;}
 });
 
 /* ================= seed ================= */
