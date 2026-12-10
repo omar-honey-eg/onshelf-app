@@ -7512,7 +7512,7 @@ cartLinesHtml=function(){
   return h;
 };
 /* ================= تحديث تلقائي للنسخة + تسمية فاتورة بيع (build 45) ================= */
-var __BUILD__="b1796875732";
+var __BUILD__="b1796875907";
 (function(){
   try{
     if(sessionStorage.getItem('aqr-reload')===__BUILD__)sessionStorage.removeItem('aqr-reload');
@@ -7533,6 +7533,160 @@ var __BUILD__="b1796875732";
     }catch(e){}
   },1600);
 })();
+/* ================= مرتجع: اختيار النوع + بحث في الفواتير (build 46) ================= */
+ui.retF={sale:{no:'',from:'',to:'',who:'',item:''},pur:{no:'',from:'',to:'',who:'',item:''}};
+
+function retFOf(kind){
+  if(!ui.retF)ui.retF={sale:{},pur:{}};
+  if(!ui.retF[kind])ui.retF[kind]={no:'',from:'',to:'',who:'',item:''};
+  return ui.retF[kind];
+}
+function retDateOf(rec){return String(rec.at||'').slice(0,10);}
+function retHasItem(rec,q){
+  var nq=norm(q);
+  for(var i=0;i<(rec.lines||[]).length;i++){
+    var l=rec.lines[i];
+    if(norm(l.name||'').indexOf(nq)>-1)return true;
+    var it=l.itemId?itemById(l.itemId):null;
+    if(it&&(norm(it.name||'').indexOf(nq)>-1||norm(it.en||'').indexOf(nq)>-1))return true;
+    if(it&&String(it.code||'').toLowerCase().indexOf(q.toLowerCase())>-1)return true;
+  }
+  return false;
+}
+function retFilterSales(f){
+  return db.sales.filter(function(s){
+    var d=retDateOf(s);
+    if(f.no&&String(s.no).indexOf(f.no.replace(/^#/,''))===-1)return false;
+    if(f.from&&d<f.from)return false;
+    if(f.to&&d>f.to)return false;
+    if(f.who){
+      var c=s.customerId?custById(s.customerId):null;
+      var nm=(c?c.name:'عميل نقدي');
+      if(norm(nm).indexOf(norm(f.who))===-1)return false;
+    }
+    if(f.item&&!retHasItem(s,f.item))return false;
+    return true;
+  }).sort(function(a,b){return String(a.at)<String(b.at)?1:-1;});
+}
+function retFilterPurs(f){
+  return db.purchases.filter(function(p){
+    var d=retDateOf(p);
+    if(f.no&&String(p.no).indexOf(f.no.replace(/^#/,''))===-1)return false;
+    if(f.from&&d<f.from)return false;
+    if(f.to&&d>f.to)return false;
+    if(f.who&&norm(p.supplierName||'').indexOf(norm(f.who))===-1)return false;
+    if(f.item&&!retHasItem(p,f.item))return false;
+    return true;
+  }).sort(function(a,b){return String(a.at)<String(b.at)?1:-1;});
+}
+function retSaleRow(s){
+  var c=s.customerId?custById(s.customerId):null;
+  return '<button class="resline" style="width:100%;text-align:start" data-act="ret-sale" data-id="'+s.id+'">'+
+    '<div class="nm"><b>#'+s.no+' · '+esc(c?c.name:'عميل نقدي')+'</b>'+
+    '<span class="small muted">'+fmtDate(retDateOf(s))+' · '+s.lines.length+' صنف</span></div>'+
+    '<span class="price">'+money(s.total)+'</span></button>';
+}
+function retPurRow(p){
+  return '<button class="resline" style="width:100%;text-align:start" data-act="ret-pur" data-id="'+p.id+'">'+
+    '<div class="nm"><b>#'+p.no+' · '+esc(p.supplierName||'مورد')+'</b>'+
+    '<span class="small muted">'+fmtDate(retDateOf(p))+' · '+p.lines.length+' صنف</span></div>'+
+    '<span class="price">'+money(p.total)+'</span></button>';
+}
+function retPickerHtml(kind){
+  var f=retFOf(kind),isSale=kind==='sale';
+  var rows=isSale?retFilterSales(f):retFilterPurs(f);
+  var h='<div class="card" style="margin-top:4px">'+
+    '<div class="two"><div><label class="f">رقم الفاتورة</label>'+
+      '<input class="field" id="retFNo" inputmode="numeric" placeholder="مثال 12" value="'+esc(f.no)+'"></div>'+
+    '<div><label class="f">'+(isSale?'العميل':'المورد')+'</label>'+
+      '<input class="field" id="retFWho" placeholder="'+(isSale?'اسم العميل':'اسم المورد')+'" value="'+esc(f.who)+'"></div></div>'+
+    '<label class="f">اسم الصنف أو الكود</label>'+
+    '<input class="field" id="retFItem" placeholder="اكتب اسم الصنف" value="'+esc(f.item)+'">'+
+    '<div class="two" style="margin-top:2px"><div><label class="f">من تاريخ</label>'+
+      '<input class="field" id="retFFrom" type="date" value="'+esc(f.from)+'"></div>'+
+    '<div><label class="f">إلى تاريخ</label>'+
+      '<input class="field" id="retFTo" type="date" value="'+esc(f.to)+'"></div></div>'+
+    '<button class="btn ghost wide" data-act="ret-f-clear" data-kind="'+kind+'" style="margin-top:10px">مسح الفلاتر</button>'+
+  '</div>';
+  h+='<h2 class="sec">'+(isSale?'فواتير البيع':'فواتير الشراء')+'<span class="ln"></span><span class="small muted" id="retCount">'+rows.length+'</span></h2>';
+  h+='<div id="retRes">'+(rows.length?rows.slice(0,40).map(isSale?retSaleRow:retPurRow).join(''):'<div class="empty"><div class="ic">'+IC.box+'</div><h3>مفيش فواتير مطابقة</h3><p>جرّب توسّع التاريخ أو تشيل فلتر.</p></div>')+'</div>';
+  return h;
+}
+function retRenderRes(kind){
+  var f=retFOf(kind),isSale=kind==='sale';
+  var rows=isSale?retFilterSales(f):retFilterPurs(f);
+  var box=$('retRes');if(box)box.innerHTML=rows.length?rows.slice(0,40).map(isSale?retSaleRow:retPurRow).join(''):'<div class="empty"><div class="ic">'+IC.box+'</div><h3>مفيش فواتير مطابقة</h3><p>جرّب توسّع التاريخ أو تشيل فلتر.</p></div>';
+  var c=$('retCount');if(c)c.textContent=rows.length;
+}
+function retPickSaleSheet(){
+  openSheet('مرتجع بيع — اختار الفاتورة',retPickerHtml('sale'),function(){bindRetFilters('sale');});
+}
+function retPickPurSheet(){
+  openSheet('مرتجع توريد — اختار فاتورة الشراء',retPickerHtml('pur'),function(){bindRetFilters('pur');});
+}
+function bindRetFilters(kind){
+  var map={retFNo:'no',retFWho:'who',retFItem:'item',retFFrom:'from',retFTo:'to'};
+  Object.keys(map).forEach(function(id){
+    var el=$(id);if(!el)return;
+    var ev=el.tagName==='INPUT'&&el.type==='date'?'change':'input';
+    el.addEventListener(ev,function(){
+      retFOf(kind)[map[id]]=this.value;
+      retRenderRes(kind);
+    });
+    if(ev==='change')el.addEventListener('input',function(){retFOf(kind)[map[id]]=this.value;retRenderRes(kind);});
+  });
+}
+function retChooserSheet(){
+  var h='<div class="card" style="margin-top:6px"><p class="small muted" style="margin:0 0 10px">اختار نوع المرتجع الأول، وبعدها هتوريك الفواتير بالتاريخ أو الرقم أو الصنف.</p>'+
+    '<button class="btn primary wide" data-act="ret-pick-sale" style="margin-bottom:8px">مرتجع بيع (من عميل)</button>'+
+    '<button class="btn ghost wide" data-act="ret-pick-pur">مرتجع توريد (لمورد)</button></div>';
+  openSheet('مرتجع',h);
+}
+
+/* الشاشة: نفس الأرقام بس بأزرار أوضح */
+var _viewReturns46=viewReturns;
+viewReturns=function(){
+  var h=_viewReturns46.apply(null,arguments);
+  h=h.replace('<button class="btn primary" data-act="ret-pick-sale">مرتجع عميل</button>','<button class="btn primary" data-act="ret-pick-sale">مرتجع بيع (عميل)</button>');
+  h=h.replace('<button class="btn ghost" data-act="ret-pick-pur">مرتجع مورد</button>','<button class="btn ghost" data-act="ret-pick-pur">مرتجع توريد (مورد)</button>');
+  return h;
+};
+
+/* أول ما يدخل تاب المرتجعات: يسأل النوع */
+var _render46=render,lastRoute46='';
+render=function(){
+  _render46.apply(null,arguments);
+  if(route==='returns'&&lastRoute46!=='returns'){
+    lastRoute46='returns';
+    setTimeout(function(){
+      var s=$('sheet');
+      if(s&&s.classList.contains('on'))return;
+      retChooserSheet();
+    },160);
+  }else if(route!=='returns'){
+    lastRoute46=route;
+  }
+};
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='ret-f-clear'){
+    var kind=el.getAttribute('data-kind')||'sale';
+    ui.retF[kind]={no:'',from:'',to:'',who:'',item:''};
+    var card=$('sheetCard');
+    if(card){
+      var head=card.querySelector('.sheet-head');
+      card.innerHTML='';
+      if(head)card.appendChild(head);
+      var wrap=document.createElement('div');
+      wrap.innerHTML=retPickerHtml(kind);
+      while(wrap.firstChild)card.appendChild(wrap.firstChild);
+      bindRetFilters(kind);
+    }
+    return;
+  }
+},true);
 
 /* ================= seed ================= */
 function seed(){
