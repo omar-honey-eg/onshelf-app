@@ -253,6 +253,10 @@ body.sheet-open #toast.on{transform:translateX(-50%) translateY(0)}
     <svg viewBox="0 0 24 24"><path d="M6 3h12l2 4v14H4V7z"/><path d="M4 7h16M9 12h6"/></svg>
     <span>المشتريات</span>
   </button>
+  <button class="t" data-tab="profit">
+    <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/></svg>
+    <span>الأرباح</span>
+  </button>
 </nav>
 
 <div class="sheet hidden" id="sheet"><div class="sheet-card" id="sheetCard"></div></div>
@@ -941,10 +945,11 @@ function render(){
   if(route==='pos')v.innerHTML=viewPos();
   else if(route==='stock')v.innerHTML=viewStock();
   else if(route==='customers')v.innerHTML=viewCustomers();
-  else v.innerHTML=viewPurchases();
+  else if(route==='purchases')v.innerHTML=viewPurchases();
+  else v.innerHTML=viewProfit();
   var tabs=document.querySelectorAll('nav.tabs button[data-tab]');
   for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle('on',tabs[i].getAttribute('data-tab')===route);
-  $('hdrSub').textContent=route==='pos'?'كاشير · بيع نقدي وآجل':(route==='stock'?'مخزون · صلاحية · نواقص':(route==='purchases'?'مشتريات · موردين وفواتير':'عملاء · أرصدة وتحصيل'));
+  $('hdrSub').textContent=route==='pos'?'كاشير · بيع نقدي وآجل':(route==='stock'?'مخزون · صلاحية · نواقص':(route==='purchases'?'مشتريات · موردين وفواتير':(route==='profit'?'أرباح · هوامش وتكاليف':'عملاء · أرصدة وتحصيل')));
 }
 
 /* ================= events ================= */
@@ -1475,6 +1480,118 @@ document.addEventListener('click',function(e){
   if(act==='pur-del'){purDelete(id);return;}
   if(act==='sup-list'){supSheet();return;}
   if(act==='sup-save'){supSave();return;}
+});
+
+/* ================= profit (phase 3) ================= */
+ui.profitRange='month';
+ui.profitFrom='';
+ui.profitTo='';
+
+function profitBounds(){
+  var today=todayISO();
+  if(ui.profitRange==='today')return{from:today,to:today};
+  if(ui.profitRange==='week'){var d=new Date();d.setDate(d.getDate()-6);return{from:todayISO2(d),to:today};}
+  if(ui.profitRange==='month'){return{from:nowMonth()+'-01',to:today};}
+  return{from:ui.profitFrom||today,to:ui.profitTo||today};
+}
+function todayISO2(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function salesIn(b){
+  return db.sales.filter(function(s){var d=String(s.at||'').slice(0,10);return d>=b.from&&d<=b.to;});
+}
+function profitTotals(list){
+  var rev=0,cost=0;
+  list.forEach(function(s){rev+=s.total||0;cost+=s.cost||0;});
+  var p=round2(rev-cost);
+  return{rev:round2(rev),cost:round2(cost),profit:p,margin:cost>0?round2(p/cost*100):0,count:list.length};
+}
+function itemProfits(list){
+  var map={};
+  list.forEach(function(s){
+    (s.lines||[]).forEach(function(l){
+      var k=l.itemId||l.name;
+      if(!map[k])map[k]={name:l.name,qty:0,rev:0,cost:0};
+      map[k].qty+=l.qty||0;
+      map[k].rev+=(l.qty||0)*(l.price||0);
+      map[k].cost+=l.cost||0;
+    });
+  });
+  var out=[];
+  for(var k in map){
+    var r=map[k];
+    r.rev=round2(r.rev);r.cost=round2(r.cost);r.profit=round2(r.rev-r.cost);
+    r.margin=r.cost>0?round2(r.profit/r.cost*100):0;
+    out.push(r);
+  }
+  out.sort(function(a,b){return b.profit-a.profit;});
+  return out;
+}
+function viewProfit(){
+  var b=profitBounds();
+  var list=salesIn(b);
+  var t=profitTotals(list);
+  var perItem=itemProfits(list);
+  var minM=Number(db.settings.minMargin)||0;
+  var thin=db.items.map(function(it){return{item:it,margin:marginOf(it)};})
+    .filter(function(x){return x.margin!==null&&x.margin<minM;})
+    .sort(function(a,b2){return a.margin-b2.margin;});
+
+  var h='<div class="chips">'+
+    prchip('today','النهاردة')+prchip('week','آخر 7 أيام')+prchip('month','الشهر')+prchip('custom','مدة محددة')+
+  '</div>';
+  if(ui.profitRange==='custom'){
+    h+='<div class="two" style="margin:0 0 12px">'+
+      '<div><label class="f">من</label><input class="field" type="date" id="prFrom" value="'+b.from+'"></div>'+
+      '<div><label class="f">إلى</label><input class="field" type="date" id="prTo" value="'+b.to+'"></div></div>';
+  }
+  h+='<div class="stats">'+
+    '<div class="stat"><b>'+money(t.rev)+'</b><span>مبيعات (ج.م)</span></div>'+
+    '<div class="stat"><b>'+money(t.profit)+'</b><span>ربح (ج.م)</span></div>'+
+    '<div class="stat"><b>'+pct(t.margin)+'%</b><span>ربح على التكلفة</span></div>'+
+    '<div class="stat"><b>'+t.count+'</b><span>فاتورة بيع</span></div>'+
+  '</div>';
+  h+='<p class="small muted" style="margin:0 0 12px">من '+fmtDate(b.from)+' لـ '+fmtDate(b.to)+' · التكلفة محسوبة بالدفعات (اللي دخل أول يخرج أول).</p>';
+
+  h+='<h2 class="sec">أعلى الأصناف ربحًا<span class="ln"></span></h2>';
+  if(!perItem.length)h+='<p class="small muted">مفيش مبيعات في المدة دي.</p>';
+  else{
+    perItem.slice(0,10).forEach(function(r){
+      h+='<div class="resline"><div class="nm"><b>'+esc(r.name)+'</b>'+
+        '<span class="small muted">'+r.qty+' علبة · مبيعات '+money(r.rev)+' · تكلفة '+money(r.cost)+'</span></div>'+
+        '<div style="text-align:end"><b style="color:var(--g2)">'+money(r.profit)+'</b>'+
+        '<div class="small muted">'+pct(r.margin)+'%</div></div></div>';
+    });
+  }
+
+  h+='<h2 class="sec">أصناف تحت أقل هامش<span class="ln"></span></h2>';
+  h+='<div class="card" style="padding:12px"><div class="row"><span class="small muted">أقل هامش مقبول</span><span class="spacer"></span>'+
+    '<input class="field" id="minMargin" type="number" inputmode="decimal" min="0" step="1" value="'+minM+'" style="width:90px;padding:8px 10px;text-align:center">'+
+    '<span class="small muted" style="margin-inline-start:6px">%</span></div></div>';
+  if(!thin.length)h+='<p class="small muted">كل الأصناف فوق الحد. تمام.</p>';
+  else{
+    thin.forEach(function(x){
+      h+='<article class="item"><div class="row"><div class="nm" style="flex:1"><b>'+esc(x.item.name)+'</b>'+
+        '<span class="small muted">بيع '+money(x.item.price)+' · آخر شراء '+money(latestCost(x.item.id))+'</span></div>'+
+        '<b style="color:var(--red)">'+pct(x.margin)+'%</b></div>'+
+        '<div class="meta"><span class="pill warn">تحت الحد ('+pct(minM)+'%)</span>'+
+        '<div class="acts"><button data-act="item-edit" data-id="'+x.item.id+'">عدّل السعر</button></div></div></article>';
+    });
+  }
+  return h;
+}
+function prchip(v,label){return '<button class="chip '+(ui.profitRange===v?'on':'')+'" data-act="pr-range" data-v="'+v+'">'+label+'</button>';}
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  if(el.getAttribute('data-act')==='pr-range'){ui.profitRange=el.getAttribute('data-v');render();}
+});
+document.addEventListener('change',function(e){
+  if(e.target.id==='prFrom'){ui.profitFrom=e.target.value;render();}
+  if(e.target.id==='prTo'){ui.profitTo=e.target.value;render();}
+  if(e.target.id==='minMargin'){
+    var v=Math.max(0,parseFloat(e.target.value)||0);
+    db.settings.minMargin=v;save();render();toast('أقل هامش بقى '+pct(v)+'%');
+  }
 });
 
 
