@@ -656,7 +656,8 @@ function posBodyHtml(){
     db.items.forEach(function(it){
       if(nq&&(norm(it.name).indexOf(nq)>-1||norm(it.en).indexOf(nq)>-1||(it.bc&&it.bc.indexOf(q)>-1)))res.push(it);
     });
-    if(!res.length)h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالاسم ده</h3><p>جرّب اسم تاني، أو ضيفه من تبويب المخزون.</p></div>';
+    if(!res.length)h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالكود/الاسم ده</h3><p>ضيفه كصنف جديد بالكود اللي في الخانة.</p></div>'+
+      '<button class="btn primary wide" data-act="pos-new" data-name="'+esc(q)+'" style="margin-top:8px">+ صنف جديد: '+esc(q)+'</button>';
     else{
       h+='<div class="small muted" style="margin:0 2px 8px">'+res.length+' نتيجة</div>';
       res.forEach(function(it){
@@ -2065,7 +2066,8 @@ function posBodyHtml(){
     db.items.forEach(function(it){
       if(nq&&(norm(it.name).indexOf(nq)>-1||norm(it.en).indexOf(nq)>-1||(it.bc&&it.bc.indexOf(q)>-1)))res.push(it);
     });
-    if(!res.length)h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالاسم ده</h3><p>جرّب اسم تاني، أو ضيفه من تبويب المخزون.</p></div>';
+    if(!res.length)h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالكود/الاسم ده</h3><p>ضيفه كصنف جديد بالكود اللي في الخانة.</p></div>'+
+      '<button class="btn primary wide" data-act="pos-new" data-name="'+esc(q)+'" style="margin-top:8px">+ صنف جديد: '+esc(q)+'</button>';
     else{
       h+='<div class="small muted" style="margin:0 2px 8px">'+res.length+' نتيجة</div>';
       res.forEach(function(it){
@@ -3514,7 +3516,8 @@ function posResultsOnly(){
   db.items.forEach(function(it){
     if(nq&&(norm(it.name).indexOf(nq)>-1||norm(it.en).indexOf(nq)>-1||(it.bc&&it.bc.indexOf(q)>-1)))res.push(it);
   });
-  if(!res.length)return '<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالاسم ده</h3><p>جرّب اسم تاني، أو ضيفه من تبويب المخزون.</p></div>';
+  if(!res.length)return '<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالكود/الاسم ده</h3><p>ضيفه كصنف جديد بالكود اللي في الخانة.</p></div>'+
+    '<button class="btn primary wide" data-act="pos-new" data-name="'+esc(q)+'" style="margin-top:8px">+ صنف جديد: '+esc(q)+'</button>';
   var h='<div class="small muted" style="margin:0 2px 8px">'+res.length+' نتيجة</div>';
   res.forEach(function(it){
     var st=statusOf(it);
@@ -4334,6 +4337,145 @@ document.addEventListener('click',function(e){
   if(act==='tx-save'){txSave();return;}
   if(act==='settle-save'){settleSave();return;}
   if(act==='settle-skip'){closeSheet();render();return;}
+});
+/* ================= scanner throughput + feedback ================= */
+var _ac=null;
+function scanBeep(ok){
+  try{
+    _ac=_ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(_ac.state==='suspended')_ac.resume();
+    var o=_ac.createOscillator(),g=_ac.createGain();
+    o.type=ok?'sine':'square';
+    var t=_ac.currentTime;
+    o.frequency.setValueAtTime(ok?1250:420,t);
+    if(!ok)o.frequency.setValueAtTime(240,t+0.10);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(ok?0.09:0.07,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+(ok?0.08:0.22));
+    o.connect(g);g.connect(_ac.destination);
+    o.start(t);o.stop(t+(ok?0.09:0.24));
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(ok?25:[40,50,40]);}catch(e){}
+}
+function scanField(){
+  var el=document.getElementById('posQ');
+  if(el&&el.offsetParent!==null)return el;
+  el=document.getElementById('purQ');
+  if(el&&el.offsetParent!==null)return el;
+  return null;
+}
+function scanFocus(){
+  var el=scanField();
+  if(!el)return;
+  try{el.focus({preventScroll:true});}catch(e){el.focus();}
+  var n=el.value.length;
+  try{el.setSelectionRange(n,n);}catch(e){}
+}
+/* POS: unknown code stays in the search box so a tap adds it as a new item */
+function scanForPos(code){
+  var it=findByBarcode(code);
+  if(it){
+    if(qtyOf(it.id)>0){
+      addToCart(it.id,1);
+      toast('+1 «'+it.name+'»');
+      scanBeep(true);
+    }else{
+      toast('«'+it.name+'» خلص من المخزون');
+      scanBeep(false);
+    }
+    ui.q='';
+    var q=document.getElementById('posQ');
+    if(q)q.value='';
+    patchPos();
+    scanFocus();
+    return;
+  }
+  ui.q=code;
+  var q2=document.getElementById('posQ');
+  if(q2)q2.value=code;
+  patchPos();
+  scanBeep(false);
+  toast('الكود مش موجود — دوس «صنف جديد»');
+  scanFocus();
+}
+/* purchases: same rules */
+function scanForPur(code){
+  var it=findByBarcode(code);
+  if(it){
+    purAddItem(it.id);
+    scanBeep(true);
+    toast('+1 «'+it.name+'»');
+    var q=document.getElementById('purQ');
+    if(q)q.value='';
+    scanFocus();
+    return;
+  }
+  var q2=document.getElementById('purQ');
+  if(q2){
+    q2.value=code;
+    q2.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  scanBeep(false);
+  toast('الكود مش موجود — دوس «صنف جديد»');
+  scanFocus();
+}
+/* one entry point for every code, from camera or keyboard-wedge scanner */
+function handleScanCode(code){
+  code=String(code||'').trim();
+  if(!code)return;
+  if(document.getElementById('purQ')){scanForPur(code);return;}
+  if(document.getElementById('posQ')){scanForPos(code);return;}
+}
+/* keyboard-wedge scanner buffer: reads until Enter, resets on a typing gap */
+var _scanBuf='',_scanLast=0,_scanTimer=null;
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  var tgt=e.target;
+  var tag=tgt&&tgt.tagName?tgt.tagName.toUpperCase():'';
+  var editable=(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(tgt&&tgt.isContentEditable));
+  var isScanField=tgt&&(tgt.id==='posQ'||tgt.id==='purQ');
+  if(editable&&!isScanField)return;
+  if(e.key==='Enter'){
+    if(_scanBuf.length>=3){
+      var code=_scanBuf;_scanBuf='';_scanLast=0;
+      e.preventDefault();e.stopPropagation();
+      handleScanCode(code);
+      return;
+    }
+    _scanBuf='';_scanLast=0;
+    return;
+  }
+  if(e.key&&e.key.length===1){
+    var now=Date.now();
+    if(now-_scanLast>140)_scanBuf='';
+    _scanBuf+=e.key;_scanLast=now;
+    clearTimeout(_scanTimer);
+    _scanTimer=setTimeout(function(){
+      if(_scanBuf.length>=6&&Date.now()-_scanLast>120){var c=_scanBuf;_scanBuf='';_scanLast=0;handleScanCode(c);}
+    },160);
+  }
+},true);
+/* camera callback wrapper: beep + keep the field focused */
+var _openScannerBase=openScanner;
+openScanner=function(cb){
+  _openScannerBase(function(code){
+    try{cb(code);}catch(e){}
+    scanFocus();
+  });
+};
+/* keep focus in the search box after a scan adds a line */
+var _addToCartBase=addToCart;
+addToCart=function(id,n){
+  _addToCartBase(id,n);
+  if(document.getElementById('posQ'))scanFocus();
+};
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  if(el.getAttribute('data-act')==='pos-new'){
+    itemForm(null,el.getAttribute('data-name')||'');
+    return;
+  }
 });
 
 /* ================= seed ================= */
