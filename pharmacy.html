@@ -3139,7 +3139,8 @@ function settingsSheet(){
     '<div style="margin-top:10px"><label class="f" for="setPhone">التليفون</label>'+
     '<input class="field" id="setPhone" type="tel" inputmode="tel" value="'+esc(st.phone||'')+'" placeholder="اختياري"></div>'+
     '</div>'+
-    '<button class="btn primary wide" data-act="set-save" style="margin-bottom:14px">حفظ</button>'+printSettingsHtml();
+    '<button class="btn primary wide" data-act="set-save" style="margin-bottom:14px">حفظ</button>'+
+    '<button class="btn ghost wide" data-act="users-open" style="margin-bottom:14px">المستخدمين والصلاحيات</button>'+printSettingsHtml();
   openSheet('الإعدادات',h);
 }
 function settingsSave(){
@@ -3629,6 +3630,182 @@ movesSheet=function(id){
   _moves0.apply(null,arguments);
   var card=$('sheetCard');
   if(card)card.insertAdjacentHTML('beforeend',codesSectionHtml(id));
+};
+/* ================= users, roles, permissions ================= */
+var ROLES=[
+  {key:'owner',t:'مالك',perms:{sale:1,purchase:1,returns:1,stocktake:1,settings:1,users:1,price:1}},
+  {key:'manager',t:'مدير',perms:{sale:1,purchase:1,returns:1,stocktake:1,settings:1,users:0,price:1}},
+  {key:'cashier',t:'كاشير',perms:{sale:1,purchase:0,returns:1,stocktake:0,settings:0,users:0,price:0}},
+  {key:'stock',t:'مخزن',perms:{sale:0,purchase:1,returns:0,stocktake:1,settings:0,users:0,price:0}}
+];
+var PERM_LABELS=[['sale','البيع'],['purchase','المشتريات'],['returns','المرتجعات'],['stocktake','الجرد'],['settings','الإعدادات'],['users','المستخدمين'],['price','تعديل الأسعار']];
+
+function userList(){if(!Array.isArray(db.users))db.users=[];return db.users;}
+function currentUser(){
+  if(!db.currentUserId)return null;
+  var l=userList();for(var i=0;i<l.length;i++)if(l[i].id===db.currentUserId)return l[i];
+  return null;
+}
+function roleOf(u){var r=u&&u.role;for(var i=0;i<ROLES.length;i++)if(ROLES[i].key===r)return ROLES[i];return ROLES[2];}
+function can(perm){
+  var u=currentUser();
+  if(!u)return true;              /* no users yet = full access */
+  if(u.perms&&u.perms[perm]!=null)return !!u.perms[perm];
+  return !!roleOf(u).perms[perm];
+}
+/* ---- tiny sync SHA-256 (offline, no deps) ---- */
+function sha256(str){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  var K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+  var H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+  var bytes=[];for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);if(c<128)bytes.push(c);else if(c<2048){bytes.push(192|(c>>6),128|(c&63));}else{bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));}}
+  var l=bytes.length*8;bytes.push(128);while(bytes.length%64!==56)bytes.push(0);
+  for(var i2=7;i2>=0;i2--)bytes.push((l/Math.pow(2,8*i2))&255);
+  for(var off=0;off<bytes.length;off+=64){
+    var w=[];for(var j=0;j<16;j++)w[j]=(bytes[off+j*4]<<24)|(bytes[off+j*4+1]<<16)|(bytes[off+j*4+2]<<8)|bytes[off+j*4+3];
+    for(var j2=16;j2<64;j2++){var s0=rr(w[j2-15],7)^rr(w[j2-15],18)^(w[j2-15]>>>3),s1=rr(w[j2-2],17)^rr(w[j2-2],19)^(w[j2-2]>>>10);w[j2]=(w[j2-16]+s0+w[j2-7]+s1)|0;}
+    var a=H[0],b2=H[1],c2=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h2=H[7];
+    for(var j3=0;j3<64;j3++){
+      var S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h2+S1+ch+K[j3]+w[j3])|0;
+      var S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&b2)^(a&c2)^(b2&c2),t2=(S0+mj)|0;
+      h2=g;g=f;f=e;e=(d+t1)|0;d=c2;c2=b2;b2=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b2)|0;H[2]=(H[2]+c2)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h2)|0;
+  }
+  return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8);}).join('');
+}
+function hashPass(pass,salt){return sha256('aqrb:'+(salt||'')+':'+String(pass||''));}
+
+function usersSheet(){
+  var l=userList();
+  var h='';
+  if(!l.length)h+='<p class="small muted">مفيش مستخدمين لسه. أضف أول مستخدم (المالك) عشان الصلاحيات تشتغل.</p>';
+  l.forEach(function(u){
+    var cur=db.currentUserId===u.id;
+    h+='<div class="item"><div class="row"><div class="nm" style="flex:1"><b>'+esc(u.name)+'</b>'+
+      '<span class="small muted">'+esc(u.username||'')+' · '+roleOf(u).t+' · حد الخصم '+(u.maxDisc==null?100:u.maxDisc)+'%</span></div>'+
+      (cur?'<span class="pill ok">الحالي</span>':'')+'</div>'+
+      '<div class="meta"><div class="acts">'+
+      '<button data-act="user-edit" data-id="'+u.id+'">تعديل</button>'+
+      '<button data-act="user-pass" data-id="'+u.id+'">باسورد جديد</button>'+
+      '<button data-act="user-use" data-id="'+u.id+'">دخول</button>'+
+      '<button class="del" data-act="user-del" data-id="'+u.id+'">حذف</button>'+
+      '</div></div></div>';
+  });
+  h+='<button class="btn primary wide" data-act="user-new" style="margin:10px 0 0">+ مستخدم جديد</button>';
+  if(db.currentUserId)h+='<button class="btn ghost wide" data-act="user-out" style="margin-top:8px">خروج من المستخدم الحالي</button>';
+  openSheet('المستخدمين والصلاحيات',h);
+}
+function userForm(id){
+  var u=null,l=userList();
+  if(id)l.forEach(function(x){if(x.id===id)u=x;});
+  var role=u?u.role:'cashier';
+  var h='<div class="card">'+
+    '<label class="f" for="uName">الاسم</label><input class="field" id="uName" value="'+(u?esc(u.name):'')+'">'+
+    '<div style="margin-top:8px"><label class="f" for="uUser">اسم الدخول</label><input class="field" id="uUser" value="'+(u?esc(u.username||''):'')+'" autocomplete="off"></div>'+
+    '<div style="margin-top:8px"><label class="f" for="uRole">الدور</label><select class="field" id="uRole">'+
+      ROLES.map(function(r){return '<option value="'+r.key+'"'+(role===r.key?' selected':'')+'>'+r.t+'</option>';}).join('')+'</select></div>'+
+    '<div style="margin-top:8px"><label class="f" for="uDisc">أقصى خصم مسموح (%)</label><input class="field" id="uDisc" type="number" min="0" max="100" step="1" value="'+(u&&u.maxDisc!=null?u.maxDisc:100)+'"></div>'+
+  '</div>';
+  h+='<div class="card"><h2 class="sec">الصلاحيات<span class="ln"></span></h2>';
+  PERM_LABELS.forEach(function(p){
+    var on=u&&u.perms&&u.perms[p[0]]!=null?!!u.perms[p[0]]:!!roleOf({role:role}).perms[p[0]];
+    h+='<div class="row" style="padding:6px 0"><span class="small">'+p[1]+'</span><span class="spacer"></span>'+
+      '<input type="checkbox" data-perm="'+p[0]+'" '+(on?'checked':'')+' style="width:22px;height:22px"></div>';
+  });
+  h+='</div>';
+  if(!u){
+    h+='<div class="card"><h2 class="sec">كلمة السر و PIN<span class="ln"></span></h2>'+
+      '<label class="f" for="uPass">كلمة السر</label><input class="field" id="uPass" type="password" autocomplete="new-password">'+
+      '<div style="margin-top:8px"><label class="f" for="uPin">PIN (٤ أرقام)</label><input class="field" id="uPin" type="password" inputmode="numeric" maxlength="4"></div>'+
+      '<p class="small muted" style="margin:8px 0 0">الباسورد والـPIN بيتخزنوا مشفّرين (SHA-256) — مفيش حد يقدر يقراهم.</p></div>';
+  }
+  h+='<button class="btn primary wide" data-act="user-save" data-id="'+(u?u.id:'')+'" style="margin-bottom:22px">حفظ</button>';
+  openSheet(u?'تعديل مستخدم':'مستخدم جديد',h);
+}
+function userSave(id){
+  var name=(($('uName')||{}).value||'').trim();
+  var username=(($('uUser')||{}).value||'').trim();
+  var role=($('uRole')||{}).value||'cashier';
+  var maxDisc=Math.min(100,Math.max(0,parseInt((($('uDisc')||{}).value||'100'),10)||0));
+  if(!name){toast('اكتب الاسم');return;}
+  var perms={};
+  document.querySelectorAll('[data-perm]').forEach(function(cb){perms[cb.getAttribute('data-perm')]=cb.checked?1:0;});
+  var l=userList();
+  if(id){
+    var u=null;l.forEach(function(x){if(x.id===id)u=x;});
+    if(!u)return;
+    u.name=name;u.username=username;u.role=role;u.perms=perms;u.maxDisc=maxDisc;
+    save();closeSheet();usersSheet();toast('اتحدث المستخدم');
+    return;
+  }
+  var pass=(($('uPass')||{}).value||'');
+  var pin=(($('uPin')||{}).value||'').trim();
+  if(!pass||pass.length<4){toast('كلمة السر ٤ حروف على الأقل');return;}
+  if(!/^\d{4}$/.test(pin)){toast('PIN لازم ٤ أرقام');return;}
+  var salt=uid();
+  l.push({id:uid(),name:name,username:username,role:role,perms:perms,maxDisc:maxDisc,
+    salt:salt,passHash:hashPass(pass,salt),pinHash:hashPass(pin,salt),at:todayISO()});
+  save();closeSheet();usersSheet();toast('اتضاف المستخدم');
+}
+function userPassSheet(id){
+  openSheet('باسورد جديد',
+    '<div class="card"><label class="f" for="npPass">كلمة السر الجديدة</label><input class="field" id="npPass" type="password" autocomplete="new-password">'+
+    '<div style="margin-top:8px"><label class="f" for="npPin">PIN جديد (٤ أرقام)</label><input class="field" id="npPin" type="password" inputmode="numeric" maxlength="4"></div>'+
+    '<p class="small muted" style="margin:8px 0 0">بتتخزن مشفّرة، ومفيش حد يقدر يشوفها بعد الحفظ.</p></div>'+
+    '<button class="btn primary wide" data-act="user-pass-save" data-id="'+id+'" style="margin-bottom:22px">حفظ</button>');
+}
+function userPassSave(id){
+  var l=userList(),u=null;l.forEach(function(x){if(x.id===id)u=x;});
+  if(!u)return;
+  var pass=(($('npPass')||{}).value||''),pin=(($('npPin')||{}).value||'').trim();
+  if(pass&&pass.length<4){toast('كلمة السر ٤ حروف على الأقل');return;}
+  if(pin&&!/^\d{4}$/.test(pin)){toast('PIN لازم ٤ أرقام');return;}
+  if(!pass&&!pin){toast('اكتب باسورد أو PIN');return;}
+  u.salt=uid();
+  if(pass)u.passHash=hashPass(pass,u.salt);
+  if(pin)u.pinHash=hashPass(pin,u.salt);
+  save();closeSheet();usersSheet();toast('اتغيرت كلمة السر');
+}
+function userUseSheet(id){
+  openSheet('دخول المستخدم',
+    '<div class="card"><label class="f" for="usePin">PIN المستخدم (٤ أرقام)</label>'+
+    '<input class="field" id="usePin" type="password" inputmode="numeric" maxlength="4"></div>'+
+    '<button class="btn primary wide" data-act="user-use-ok" data-id="'+id+'" style="margin-bottom:22px">دخول</button>');
+}
+function userUseOk(id){
+  var l=userList(),u=null;l.forEach(function(x){if(x.id===id)u=x;});
+  if(!u)return;
+  var pin=(($('usePin')||{}).value||'').trim();
+  if(hashPass(pin,u.salt)!==u.pinHash){toast('PIN غلط');return;}
+  db.currentUserId=u.id;save();closeSheet();render();toast('أهلاً '+u.name);
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var a=el.getAttribute('data-act'),id=el.getAttribute('data-id');
+  if(a==='users-open'){usersSheet();return;}
+  if(a==='user-new'){userForm('');return;}
+  if(a==='user-edit'){userForm(id);return;}
+  if(a==='user-save'){userSave(id);return;}
+  if(a==='user-pass'){userPassSheet(id);return;}
+  if(a==='user-pass-save'){userPassSave(id);return;}
+  if(a==='user-use'){userUseSheet(id);return;}
+  if(a==='user-use-ok'){userUseOk(id);return;}
+  if(a==='user-out'){db.currentUserId=null;save();render();toast('خرجت من المستخدم');return;}
+  if(a==='user-del'){
+    var l=userList();var u=null;l.forEach(function(x){if(x.id===id)u=x;});
+    if(u&&!confirm('تحذف المستخدم «'+u.name+'»؟'))return;
+    db.users=l.filter(function(x){return x.id!==id;});
+    if(db.currentUserId===id)db.currentUserId=null;
+    save();usersSheet();toast('اتحذف المستخدم');
+    return;
+  }
+});
+/* discount limit follows the signed-in user */
+discLimit=function(){
+  var u=currentUser();
+  if(u&&u.maxDisc!=null)return Number(u.maxDisc);
+  return Number((db.settings&&db.settings.maxDiscPct)||100);
 };
 
 /* ================= seed ================= */
