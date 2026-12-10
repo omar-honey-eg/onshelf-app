@@ -6820,8 +6820,13 @@ posBodyHtml=function(){
       h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش في المخزون</h3><p>كتالوج دواپيديا مش متاح دلوقتي (محتاج نت أول مرة). تقدر تضيف الصنف بالاسم ده.</p></div>'+
         '<button class="btn primary wide" data-act="pos-new" data-name="'+esc(q)+'" style="margin-top:8px">+ صنف جديد: '+esc(q)+'</button>';
     }else{
-      h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالكود/الاسم ده</h3><p>ولا في المخزون ولا في الكتالوج — ضيفه كصنف جديد.</p></div>'+
-        '<button class="btn primary wide" data-act="pos-new" data-name="'+esc(q)+'" style="margin-top:8px">+ صنف جديد: '+esc(q)+'</button>';
+      var catHas=(st==='ready')&&catMatches(q,1).length>0;
+      if(catHas){
+        h+='<div class="small muted" style="margin:2px 2px 8px">مفيش في المخزون — النتايج من الكتالوج تحت.</div>';
+      }else{
+        h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالكود/الاسم ده</h3><p>ولا في المخزون ولا في الكتالوج — ضيفه كصنف جديد.</p></div>'+
+          '<button class="btn primary wide" data-act="pos-new" data-name="'+esc(q)+'" style="margin-top:8px">+ صنف جديد: '+esc(q)+'</button>';
+      }
     }
   }else{
     if(!ui.cart.length)h+='<div class="empty"><div class="ic">'+IC.cart+'</div><h3>السلة فاضية</h3><p>امسح باركود أو ابحث عن صنف عشان تبدأ البيع.</p></div>';
