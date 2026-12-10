@@ -2240,7 +2240,7 @@ function retSaleSheet(saleId){
     any=true;
     h+='<div class="card" style="margin-bottom:8px;padding:10px 12px"><div class="row" style="margin:0"><div style="flex:1">'+
       '<b style="font-size:14px">'+esc(l.name)+'</b>'+
-      '<span class="small muted" style="display:block">'+qtyLabel(it,l.unit||'box',Number(l.qty)||0)+' × '+money(l.price)+' · متاح '+maxQ+' '+(l.unitLabel||'')+'</span></div>'+
+      '<span class="small muted" style="display:block">'+qtyLabel(it,l.unit||'box',Number(l.qty)||0)+' × '+money(l.price)+' · متاح '+maxQ+' '+unitWordFor(it,l.unit||'box',maxQ)+'</span></div>'+
       '<input class="field" id="retQ_'+idx+'" data-act="ret-q" type="number" inputmode="numeric" min="0" max="'+maxQ+'" step="1" value="0" style="width:86px;text-align:center">'+
     '</div></div>';
   });
@@ -2660,4 +2660,4 @@ function seed(){
 
 </script>
 </body>
-</html>
+     </html>
