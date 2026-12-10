@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e40af">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>أقرباذين — فاتورة بيع ومخزون ومشتريات</title>
 <meta name="description" content="نموذج تجريبي لإدارة صيدلية: فاتورة بيع أوفلاين، مخزون ودفعات وصلاحية، مشتريات موردين، وأرباح.">
 <link rel="icon" href="icon.svg">
@@ -588,7 +590,7 @@ $('sheet').addEventListener('click',function(e){if(e.target===this)closeSheet();
 
 /* ================= drug index ================= */
 function loadDrugs(){
-  fetch('drugs.json',{cache:'force-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  fetch('drugs.json?d='+todayISO().replace(/-/g,''),{cache:'force-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
   .then(function(d){
     var c=d&&d.c;if(!c||!c[0]||!c[1])throw new Error('shape');
     var en=c[0],ar=c[1];drugs=[];
@@ -7323,7 +7325,7 @@ function injectDraftBtn43(kind,anchorSel){
   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(b,anchor);else card.appendChild(b);
 }
 
-/* زرار الحفظ جنب الإجمالي في الكاشير */
+/* زرار الحفظ جنب الإجمالي في فاتورة البيع */
 var _cb43=checkbarInner;
 checkbarInner=function(){
   var h=_cb43.apply(null,arguments);
@@ -7510,7 +7512,7 @@ cartLinesHtml=function(){
   return h;
 };
 /* ================= تحديث تلقائي للنسخة + تسمية فاتورة بيع (build 45) ================= */
-var __BUILD__="b1796875629";
+var __BUILD__="b1796875732";
 (function(){
   try{
     if(sessionStorage.getItem('aqr-reload')===__BUILD__)sessionStorage.removeItem('aqr-reload');
