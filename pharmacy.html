@@ -6146,6 +6146,156 @@ catPosAppend=function(){
   ui.catPos=res;
   v.appendChild(d);
 };
+/* ================= كود الصنف (build 33) ================= */
+function codeOf(it){return it&&it.code?String(it.code):'';}
+function codeGen(){
+  var max=0;
+  db.items.forEach(function(it){
+    var m=/(\d+)\s*$/.exec(String(it.code||''));
+    if(m){var n=parseInt(m[1],10);if(n>max&&n<1000000)max=n;}
+  });
+  return 'P-'+('000'+(max+1)).slice(-4);
+}
+function codeTaken(code,exceptId){
+  var c=String(code||'').trim().toLowerCase();
+  if(!c)return null;
+  for(var i=0;i<db.items.length;i++){
+    var it=db.items[i];
+    if(exceptId&&it.id===exceptId)continue;
+    if(String(it.code||'').trim().toLowerCase()===c)return it;
+  }
+  return null;
+}
+
+/* ---- form field ---- */
+var _itemForm33=itemForm;
+itemForm=function(item){
+  _itemForm33.apply(null,arguments);
+  var bc=$('bcInput');if(!bc)return;
+  var row=bc.closest('.bcrow')||bc.parentNode;
+  var wrap=document.createElement('div');
+  wrap.style.marginTop='8px';
+  wrap.innerHTML='<label class="f" for="codeIn">كود الصنف (داخلي — غير الباركود)</label>'+
+    '<input class="field" id="codeIn" autocomplete="off" style="direction:ltr;text-align:start" placeholder="مثال: P-0001" value="'+esc(item?codeOf(item):codeGen())+'">'+
+    '<p class="small muted" style="margin:6px 0 0">بيتولد تلقائي لو سيبته فاضي، وتقدر تعدله — لازم يكون فريد.</p>';
+  if(row&&row.parentNode)row.parentNode.insertBefore(wrap,row.nextSibling);
+};
+
+/* ---- save ---- */
+var _saveItem33=saveItem;
+saveItem=function(editId){
+  var inp=$('codeIn'),err=$('formErr');
+  var code=inp?String(inp.value||'').trim():'';
+  if(!code){code=codeGen();if(inp)inp.value=code;}
+  var dup=codeTaken(code,editId);
+  if(dup){
+    if(err){err.textContent='كود الصنف «'+code+'» مستخدم بالفعل لصنف «'+dup.name+'».';err.classList.remove('hidden');}
+    toast('كود الصنف مستخدم قبل كده');
+    return;
+  }
+  var before=db.items.length;
+  _saveItem33.apply(null,arguments);
+  var it=editId?itemById(editId):(db.items.length>before?db.items[db.items.length-1]:null);
+  if(it&&codeOf(it)!==code){it.code=code;save();render();}
+};
+
+/* ---- POS search + rows ---- */
+posBodyHtml=function(){
+  var q=ui.q,h='';
+  if(q){
+    var nq=norm(q),res=[];
+    db.items.forEach(function(it){
+      if(nq&&(norm(it.name).indexOf(nq)>-1||norm(it.en).indexOf(nq)>-1||(it.bc&&it.bc.indexOf(q)>-1)||(it.code&&String(it.code).toLowerCase().indexOf(String(q).toLowerCase())>-1)))res.push(it);
+    });
+    if(!res.length)h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالكود/الاسم ده</h3><p>ضيفه كصنف جديد بالكود اللي في الخانة.</p></div>'+
+      '<button class="btn primary wide" data-act="pos-new" data-name="'+esc(q)+'" style="margin-top:8px">+ صنف جديد: '+esc(q)+'</button>';
+    else{
+      h+='<div class="small muted" style="margin:0 2px 8px">'+res.length+' نتيجة</div>';
+      res.forEach(function(it){
+        var st=statusOf(it);
+        h+='<button class="resline" data-act="pos-add" data-id="'+it.id+'" style="width:100%;text-align:start">'+
+          '<div class="nm"><b>'+esc(it.name)+'</b><span class="small muted">'+(codeOf(it)?'<span style="direction:ltr">'+esc(codeOf(it))+'</span> · ':'')+(st.out?'خلص':'المتاح '+st.qty)+' · '+money(it.price)+' ج.م</span></div>'+
+          '<span class="price">+</span></button>';
+      });
+    }
+  }else{
+    if(!ui.cart.length)h+='<div class="empty"><div class="ic">'+IC.cart+'</div><h3>السلة فاضية</h3><p>امسح باركود أو ابحث عن صنف عشان تبدأ البيع.</p></div>';
+    else{
+      h+='<h2 class="sec">السلة<span class="ln"></span><span class="small muted">'+cartTotals().count+' قطعة</span></h2>';
+      h+=cartLinesHtml();
+    }
+  }
+  return h;
+};
+
+/* ---- purchase search + rows ---- */
+var _purSearch33=purSearch;
+purSearch=function(q){
+  var box=$('purRes');if(!box)return;
+  q=(q||'').trim();
+  if(q.length<1){box.innerHTML='';return;}
+  var nq=norm(q),hits=[];
+  db.items.forEach(function(it){
+    if(!nq)return;
+    if(norm(it.name).indexOf(nq)>-1||norm(it.en||'').indexOf(nq)>-1||(it.bc||'').indexOf(q)>-1||(it.code&&String(it.code).toLowerCase().indexOf(q.toLowerCase())>-1))hits.push(it);
+  });
+  hits=hits.slice(0,8);
+  var h='<div class="results" style="margin-top:8px">';
+  hits.forEach(function(it){
+    h+='<button type="button" class="r" data-act="pur-add-item" data-id="'+it.id+'">'+esc(it.name)+
+      '<span class="en">'+(codeOf(it)?esc(codeOf(it))+' · ':'')+'متاح '+unitsText(qtyOf(it.id),it)+' · آخر شراء علبة '+money(round2(latestCost(it.id)*unitsPerBox(it)))+'</span></button>';
+  });
+  var exact=hits.some(function(it){return norm(it.name)===nq;});
+  if(!exact)h+='<button type="button" class="r" data-act="pur-add-new" data-name="'+esc(q)+'">+ صنف جديد: '+esc(q)+'<span class="en">يتضاف للمخزون بالاسم ده</span></button>';
+  box.innerHTML=h+'</div>';
+};
+
+/* ---- stock cards: show code ---- */
+var _render33=render;
+render=function(){
+  _render33.apply(null,arguments);
+  if(route!=='stock')return;
+  var v=$('view');if(!v)return;
+  var f=ui.stockFilter;
+  var list=db.items.slice();
+  if(f==='low')list=list.filter(function(it){return statusOf(it).low;});
+  else if(f==='out')list=list.filter(function(it){return statusOf(it).out;});
+  else if(f==='soon')list=list.filter(function(it){return statusOf(it).soon;});
+  else if(f==='expired')list=list.filter(function(it){return statusOf(it).expired;});
+  list.sort(function(a,b){
+    var ra=rank(a),rb=rank(b);
+    if(ra!==rb)return ra-rb;
+    return String(a.name).localeCompare(String(b.name),'ar');
+  });
+  var arts=v.querySelectorAll('article.item');
+  if(arts.length!==list.length)return;
+  for(var i=0;i<arts.length;i++){
+    var it=list[i],code=codeOf(it);
+    if(!code)continue;
+    var meta=arts[i].querySelector('.meta');
+    if(!meta||meta.querySelector('.code-pill'))continue;
+    var pill=document.createElement('span');
+    pill.className='pill none code-pill';
+    pill.style.direction='ltr';
+    pill.textContent=code;
+    var acts=meta.querySelector('.acts');
+    if(acts)meta.insertBefore(pill,acts);else meta.appendChild(pill);
+  }
+};
+
+/* ---- backfill codes for existing items ---- */
+(function(){
+  var max=0;
+  db.items.forEach(function(it){
+    var m=/(\d+)\s*$/.exec(String(it.code||''));
+    if(m){var n=parseInt(m[1],10);if(n>max&&n<1000000)max=n;}
+  });
+  var changed=false;
+  db.items.forEach(function(it){
+    if(!it.code||!String(it.code).trim()){max++;it.code='P-'+('000'+max).slice(-4);changed=true;}
+  });
+  if(changed)save();
+})();
 
 /* ================= seed ================= */
 function seed(){
