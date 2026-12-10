@@ -6296,6 +6296,105 @@ render=function(){
   });
   if(changed)save();
 })();
+/* ================= حذف/إضافة سطر في فاتورة البيع والمشتريات (build 34) ================= */
+ui.delAsk=null;
+
+cartLinesHtml=function(){
+  var h='';
+  ui.cart.forEach(function(l){
+    var it=itemById(l.itemId);if(!it)return;
+    var key=cartKey(l);
+    var asking=ui.delAsk===key;
+    h+='<div class="cartline"><div class="nm"><b>'+esc(it.name)+'</b>'+
+      '<span class="small muted">'+(codeOf(it)?'<span style="direction:ltr">'+esc(codeOf(it))+'</span> · ':'')+money(it.price)+' ج.م × '+l.qty+'</span></div>'+
+      '<div class="qty"><button data-act="cart-dec" data-id="'+it.id+'">−</button>'+
+      '<span class="n">'+l.qty+'</span><button data-act="cart-inc" data-id="'+it.id+'">+</button></div>'+
+      '<span class="tot">'+money(it.price*l.qty)+'</span>'+
+      '<button data-act="cart-del" data-id="'+it.id+'" data-key="'+esc(key)+'" style="margin-inline-start:6px;width:34px;height:34px;border-radius:11px;border:1px solid #f3c7c7;background:#fdeaea;color:#b91c1c;font-size:18px;font-weight:800;line-height:1">'+(asking?'✓':'×')+'</button>'+
+      '</div>';
+    if(asking)h+='<div class="small" style="color:#b91c1c;margin:-4px 0 8px">هتحذف السطر ده ('+l.qty+' قطعة) — دوس ✓ تاني للتأكيد.</div>';
+  });
+  h+='<button class="btn ghost wide" data-act="cart-add-line" style="margin-top:8px">+ إضافة سطر</button>';
+  return h;
+};
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='cart-add-line'){
+    ui.q='';var q=$('posQ');
+    if(q){q.value='';q.focus();}
+    patchPos();
+    toast('اكتب اسم الصنف أو امسح الباركود');
+    return;
+  }
+  if(act==='cart-del'){
+    var key=el.getAttribute('data-key');
+    var line=null;
+    ui.cart.forEach(function(l){if(cartKey(l)===key)line=l;});
+    if(!line)return;
+    if(Number(line.qty)>=5&&ui.delAsk!==key){
+      ui.delAsk=key;render();
+      return;
+    }
+    ui.delAsk=null;
+    ui.cart=ui.cart.filter(function(l){return cartKey(l)!==key;});
+    db.draft=ui.cart;save();render();
+    toast('اتشال السطر');
+    return;
+  }
+},true);
+
+/* ---- purchase: bigger delete + add-line ---- */
+var _drawPurSheet34=drawPurSheet;
+drawPurSheet=function(){
+  _drawPurSheet34.apply(null,arguments);
+  var sc=$('sheetCard');if(!sc)return;
+  var dels=sc.querySelectorAll('[data-act="pur-line-del"]');
+  for(var i=0;i<dels.length;i++){
+    dels[i].style.width='34px';dels[i].style.height='34px';dels[i].style.fontSize='19px';
+    dels[i].style.border='1px solid #f3c7c7';dels[i].style.background='#fdeaea';dels[i].style.color='#b91c1c';dels[i].style.borderRadius='11px';
+  }
+  var lines=$('purLines');
+  if(lines&&!sc.querySelector('[data-act="pur-add-line"]')){
+    var btn=document.createElement('button');
+    btn.className='btn ghost wide';
+    btn.setAttribute('data-act','pur-add-line');
+    btn.style.cssText='margin:6px 0 10px';
+    btn.textContent='+ إضافة سطر';
+    if(lines.parentNode)lines.parentNode.insertBefore(btn,lines.nextSibling);
+  }
+  var err=$('purErr');
+  if(err&&err.textContent&&!err.classList.contains('hidden')){
+    err.style.fontWeight='800';
+  }
+};
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='pur-add-line'){
+    var q=$('purQ');
+    if(q){q.value='';q.focus();q.scrollIntoView({block:'center'});}
+    toast('اكتب اسم الصنف أو امسح الباركود — أو اكتب اسم جديد يضاف للمخزون');
+    return;
+  }
+  if(act==='pur-line-del'){
+    var i=parseInt(el.getAttribute('data-i'),10);
+    var l=(ui.pur&&ui.pur.lines)?ui.pur.lines[i]:null;
+    if(!l)return;
+    if(Number(l.boxes)>=10&&ui.delAsk!=='pur'+i){
+      e.preventDefault();e.stopPropagation();
+      ui.delAsk='pur'+i;
+      toast('السطر فيه '+l.boxes+' علبة — دوس × تاني للتأكيد');
+      el.style.background='#f8caca';
+      var once=function(){ui.delAsk=null;};
+      setTimeout(once,4000);
+      return;
+    }
+    ui.delAsk=null;
+  }
+},true);
 
 /* ================= seed ================= */
 function seed(){
