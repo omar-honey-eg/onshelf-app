@@ -1268,6 +1268,7 @@ function saveItem(editId){
     var it=itemById(editId);
     if(it){it.name=name;it.en=en;it.bc=bc;it.price=price;it.min=min;it.unit=unit;it.perStrip=perStrip;it.perBox=perBox;it.pBox=pBox;it.pStrip=pStrip;it.pUnit=pUnit;}
     save();closeSheet();render();toast('تم تعديل «'+name+'»');
+    if(ui.movesId){var _mid=ui.movesId;ui.movesId=null;movesSheet(_mid);}
     return;
   }
   var item={id:uid(),name:name,en:en,bc:bc,price:price,min:min,at:todayISO(),unit:unit,perStrip:perStrip,perBox:perBox,pBox:pBox,pStrip:pStrip,pUnit:pUnit};
@@ -3201,11 +3202,13 @@ function movesSheet(id){
   var it=itemById(id);if(!it)return;
   var mv=itemMoves(id);
   var stock=qtyOf(id);
+  ui.movesId=id;
   var h='<div class="card">'+
     '<div class="row"><b style="font-size:16px">'+esc(it.name)+'</b><span class="spacer"></span><b style="font-size:18px">'+unitsText(stock,it)+'</b></div>'+
     '<div class="row"><span class="small muted">سعر البيع</span><span class="spacer"></span><span class="small">'+money(it.price)+' ج.م</span></div>'+
     '<div class="row"><span class="small muted">آخر سعر شراء</span><span class="spacer"></span><span class="small">'+money(latestCost(id))+' ج.م / وحدة</span></div>'+
     '<div class="row"><span class="small muted">عدد الحركات</span><span class="spacer"></span><span class="small">'+mv.length+'</span></div>'+
+    '<button class="btn ghost wide" data-act="item-edit" data-id="'+id+'" style="margin-top:10px">تعديل الصنف</button>'+
   '</div>';
   if(!mv.length){h+='<div class="empty"><div class="ic">'+IC.box+'</div><h3>مفيش حركات لسه</h3><p>أول ما تشتري أو تبيع الصنف الحركة هتظهر هنا.</p></div>';}
   else{
@@ -3303,7 +3306,7 @@ function drawCount(){
     var v=c.vals[it.id];
     h+='<div style="border-bottom:1px solid var(--line);padding:8px 2px">'+
       '<div class="row"><div class="nm" style="flex:1"><b style="font-size:14px">'+esc(it.name)+'</b>'+
-      '<span class="small muted">المفروض '+unitsText(before,it)+'</span></div>'+
+      '<span class="small muted" style="display:block">المفروض '+unitsText(before,it)+'</span></div>'+
       '<input class="field" data-cnt="'+it.id+'" type="number" inputmode="numeric" min="0" step="1" value="'+(v===undefined?'':v)+'" placeholder="العدد" style="width:88px;text-align:center;padding:8px 6px"></div>'+
     '</div>';
   });
