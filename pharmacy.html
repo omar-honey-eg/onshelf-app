@@ -6467,6 +6467,245 @@ render=function(){
   ].join('\n');
   document.head.appendChild(st);
 })();
+/* ================= البصمة: WebAuthn + رقم البصمة + استيراد CSV (build 38) ================= */
+function b64(buf){
+  var b=new Uint8Array(buf),s='';
+  for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+  return btoa(s);
+}
+function unb64(str){
+  var s=atob(str),u=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  return u;
+}
+function webauthnOK(){return !!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);}
+
+/* ---- employee form: رقم البصمة ---- */
+var _empForm38=empForm;
+empForm=function(){
+  var empId=arguments[0]||null;
+  _empForm38.apply(null,arguments);
+  var sel=$('efUser');if(!sel)return;
+  var id=empId;
+  var e=id?empById(id):null;
+  var wrap=document.createElement('div');
+  wrap.style.marginTop='10px';
+  wrap.innerHTML='<label class="f" for="efBio">رقم البصمة في جهاز البصمة (اختياري)</label>'+
+    '<input class="field" id="efBio" inputmode="numeric" autocomplete="off" style="direction:ltr;text-align:start" placeholder="مثال: 12" value="'+esc(e?(e.bioId||''):'')+'">'+
+    '<p class="small muted" style="margin:6px 0 0">بيستخدم لمطابقة سجل جهاز البصمة (ZKTeco وغيره) لما تستورد ملف CSV.</p>';
+  var row=sel.closest('div')||sel.parentNode;
+  if(row&&row.parentNode)row.parentNode.insertBefore(wrap,row.nextSibling);
+};
+var _empSave38=empSave;
+empSave=function(id){
+  var bio=($('efBio')||{}).value?String($('efBio').value).trim():'';
+  if(bio){
+    var dup=null;
+    empList().forEach(function(x){if(x.id!==id&&String(x.bioId||'')===bio)dup=x;});
+    if(dup){var err=$('efErr');if(err){err.textContent='رقم البصمة ده متسجل للموظف «'+dup.name+'».';err.classList.remove('hidden');}toast('رقم البصمة مستخدم');return;}
+  }
+  _empSave38.apply(null,arguments);
+  var e=id?empById(id):empList()[empList().length-1];
+  if(e){e.bioId=bio;save();}
+};
+
+/* ---- employee sheet: fingerprint buttons ---- */
+var _empSheet38=empSheet;
+empSheet=function(id){
+  _empSheet38.apply(null,arguments);
+  var e=empById(id);if(!e)return;
+  var sc=$('sheetCard');if(!sc)return;
+  var d=document.createElement('div');
+  d.className='card';
+  var has=e.webauthn&&e.webauthn.id;
+  d.innerHTML='<h3 style="margin:0 0 6px;font-size:15px">بصمة الجهاز</h3>'+
+    '<p class="small muted" style="margin:0 0 8px">'+(has?'البصمة متسجلة على الجهاز ده ('+esc(String(e.webauthn.at||'').slice(0,10))+').':'مفيش بصمة متسجلة. سجّلها مرة من الجهاز اللي الموظف هيبصم عليه.')+'</p>'+
+    '<div class="small" style="margin-bottom:8px">رقم البصمة في الجهاز: <b style="direction:ltr">'+esc(e.bioId||'—')+'</b></div>'+
+    '<button class="btn '+(has?'ghost':'primary')+' wide" data-act="wa-reg" data-id="'+e.id+'">'+(has?'إعادة تسجيل البصمة':'تسجيل بصمة الجهاز')+'</button>'+
+    (has?'<button class="btn ghost wide" data-act="wa-del" data-id="'+e.id+'" style="margin-top:8px;color:#b91c1c">حذف البصمة</button>':'');
+  var anchor=sc.querySelector('[data-act="emp-edit"]');
+  var card=anchor?anchor.closest('.card'):null;
+  if(card&&card.parentNode)card.parentNode.insertBefore(d,card.nextSibling);else sc.appendChild(d);
+};
+
+/* ---- WebAuthn register / verify ---- */
+async function waRegister(empId){
+  var e=empById(empId);if(!e)return;
+  if(!webauthnOK()){toast('المتصفح ده مش بيدعم البصمة');return;}
+  if(!window.isSecureContext){toast('البصمة محتاجة HTTPS');return;}
+  try{
+    var chal=new Uint8Array(32);crypto.getRandomValues(chal);
+    var rp={name:'أقرباذين'};
+    if(!/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname))rp.id=location.hostname;
+    var cred=await navigator.credentials.create({publicKey:{
+      challenge:chal,
+      rp:rp,
+      user:{id:unb64(btoa(e.id)).slice(0,64),name:e.name||e.id,displayName:e.name||'موظف'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'preferred',residentKey:'preferred',requireResidentKey:false},
+      timeout:60000,attestation:'none'
+    }});
+    if(!cred){toast('ماحصلش تسجيل');return;}
+    e.webauthn={id:b64(cred.rawId),at:new Date().toISOString()};
+    save();empSheet(e.id);
+    toast('اتسجلت البصمة');
+  }catch(err){
+    toast('التسجيل ما تمش: '+(err&&err.name==='NotAllowedError'?'اتلغى أو مفيش بصمة على الجهاز':'خطأ في المتصفح'));
+  }
+}
+async function waVerify(empId){
+  var e=empById(empId);if(!e)return;
+  if(!e.webauthn||!e.webauthn.id){toast('الموظف مالوش بصمة مسجلة');return;}
+  try{
+    var chal=new Uint8Array(32);crypto.getRandomValues(chal);
+    var res=await navigator.credentials.get({publicKey:{
+      challenge:chal,timeout:60000,userVerification:'preferred',
+      allowCredentials:[{type:'public-key',id:unb64(e.webauthn.id),transports:['internal']}]
+    }});
+    if(!res){toast('ماحصلش تحقق');return;}
+    if(b64(res.rawId)!==e.webauthn.id){toast('البصمة مش مطابقة للموظف');return;}
+    attPunch(e.id);
+  }catch(err){
+    toast('البصمة ما اتحققتش: '+(err&&err.name==='NotAllowedError'?'اتلغت':'خطأ في المتصفح'));
+  }
+}
+function attRec(empId,date){
+  var f=null;
+  attList().forEach(function(a){if(a.empId===empId&&a.date===date)f=a;});
+  return f;
+}
+function attPunch(empId){
+  var e=empById(empId);if(!e)return;
+  var date=todayISO(),now=new Date();
+  var hh=(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  var rec=attRec(empId,date);
+  if(!rec){
+    attList().push({id:uid(),empId:empId,date:date,status:'present',inAt:hh,at:new Date().toISOString(),via:'webauthn'});
+    save();closeSheet();render();
+    toast('حضور «'+e.name+'» اتسجل '+hh);
+    return;
+  }
+  if(!rec.inAt)rec.inAt=hh;
+  else rec.outAt=hh;
+  rec.status='present';rec.via='webauthn';
+  save();closeSheet();render();
+  toast('انصراف «'+e.name+'» اتسجل '+hh);
+}
+function waPunchSheet(){
+  var list=empList();
+  if(!list.length){openSheet('بصمة الحضور','<p class="small muted">ضيف موظفين الأول.</p>');return;}
+  var h='<p class="small muted" style="margin:4px 0 10px">اختار اسمك واضغط «بصمة» — أول بصمة في اليوم = حضور، والتانية = انصراف.</p>';
+  list.forEach(function(e){
+    var date=todayISO(),rec=attRec(e.id,date);
+    var st=rec?('حضور '+(rec.inAt||'')+(rec.outAt?' · انصراف '+rec.outAt:'')):'لسه ماسجلش';
+    h+='<div class="card" style="margin-bottom:8px;padding:10px 12px">'+
+      '<div class="row"><div class="nm" style="flex:1"><b style="font-size:14px">'+esc(e.name)+'</b>'+
+      '<span class="small muted">'+esc(st)+'</span></div>'+
+      '<button class="btn '+(e.webauthn?'primary':'ghost')+'" data-act="wa-punch" data-id="'+e.id+'" style="width:auto;padding:8px 14px">'+(e.webauthn?'بصمة':'بدون بصمة')+'</button></div>'+
+      (e.webauthn?'':'<div class="small muted" style="margin-top:6px">سجّل بصمته من شاشة الموظف الأول.</div>')+
+    '</div>';
+  });
+  openSheet('بصمة الحضور والانصراف',h);
+}
+
+/* ---- CSV import from fingerprint device ---- */
+function csvParse(text){
+  var rows=[],lines=String(text||'').split(/\r?\n/);
+  lines.forEach(function(ln){
+    if(!ln.trim())return;
+    var cells=ln.split(/[,;\t]/).map(function(c){return c.trim().replace(/^"|"$/g,'');});
+    var bio=null,date=null,time=null;
+    cells.forEach(function(c){
+      if(!date&&/^\d{4}-\d{2}-\d{2}$/.test(c))date=c;
+      else if(!date&&/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(c)){
+        var p=c.split('/');date=p[2]+'-'+('0'+p[1]).slice(-2)+'-'+('0'+p[0]).slice(-2);
+      }
+      if(!time&&/^\d{1,2}:\d{2}(:\d{2})?$/.test(c))time=c.slice(0,5);
+      if(bio===null&&/^\d{1,6}$/.test(c)&&!date)bio=c;
+    });
+    if(!bio&&cells.length&&/^\d{1,6}$/.test(cells[0]))bio=cells[0];
+    if(date&&time)rows.push({bio:String(bio||''),date:date,time:time});
+  });
+  return rows;
+}
+function csvApply(text){
+  var rows=csvParse(text);
+  if(!rows.length){toast('الملف مفيهوش صفوف مفهومة (رقم بصمة/تاريخ/وقت)');return;}
+  var byBio={};
+  empList().forEach(function(e){if(e.bioId)byBio[String(e.bioId).trim()]=e;});
+  var ok=0,unmatched=0,unknownBios={};
+  rows.forEach(function(r){
+    var e=byBio[String(r.bio).trim()];
+    if(!e){unmatched++;unknownBios[r.bio]=1;return;}
+    var rec=attRec(e.id,r.date);
+    if(!rec){attList().push({id:uid(),empId:e.id,date:r.date,status:'present',inAt:r.time,outAt:'',at:new Date().toISOString(),via:'csv'});ok++;}
+    else{
+      if(!rec.inAt||r.time<rec.inAt)rec.inAt=r.time;
+      if(!rec.outAt||r.time>rec.outAt)rec.outAt=r.time;
+      rec.status='present';rec.via='csv';ok++;
+    }
+  });
+  save();render();
+  var msg='اتسجل '+ok+' بصمة';
+  if(unmatched)msg+=' · '+unmatched+' صف مش متطابق (أرقام بصمة مش مربوطة)';
+  toast(msg);
+  openSheet('استيراد سجل البصمة',
+    '<div class="card"><p class="small">'+esc(msg)+'</p>'+
+    (unmatched?'<p class="small muted" style="margin-top:6px">أرقام مش مربوطة: '+esc(Object.keys(unknownBios).slice(0,20).join(', '))+'</p>':'')+
+    '<p class="small muted" style="margin-top:8px">اربط الأرقام دي من شاشة الموظف — خانة «رقم البصمة».</p></div>');
+}
+function csvImportSheet(){
+  var h='<div class="card"><p class="small muted" style="margin:0 0 8px">صدّر سجل الحضور من جهاز البصمة (ZKTeco أو مشابه) كملف CSV، وارفع الملف هنا. لازم يكون فيه رقم البصمة والتاريخ والوقت.</p>'+
+    '<input class="field" id="csvFile" type="file" accept=".csv,text/csv,text/plain">'+
+    '<button class="btn ghost wide" data-act="csv-skip" style="margin-top:8px">إلغاء</button></div>';
+  openSheet('استيراد من جهاز البصمة',h,function(){
+    var f=$('csvFile');
+    if(f)f.addEventListener('change',function(){
+      var file=this.files&&this.files[0];if(!file)return;
+      var fr=new FileReader();
+      fr.onload=function(){csvApply(fr.result);};
+      fr.readAsText(file);
+    });
+  });
+}
+
+/* ---- staff screen buttons ---- */
+var _viewStaff38=viewStaff;
+viewStaff=function(){
+  var h=_viewStaff38.apply(null,arguments);
+  return h;
+};
+var _render38=render;
+render=function(){
+  _render38.apply(null,arguments);
+  if(route!=='staff')return;
+  var v=$('view');if(!v)return;
+  if(v.querySelector('[data-act="wa-open"]'))return;
+  var anchor=v.querySelector('[data-act="att-today"]');
+  var row=anchor?anchor.parentNode:null;
+  var box=document.createElement('div');
+  box.className='two';
+  box.style.marginBottom='8px';
+  box.innerHTML='<button class="btn primary" data-act="wa-open">بصمة حضور/انصراف</button>'+
+    '<button class="btn ghost" data-act="csv-open">استيراد من جهاز البصمة</button>';
+  if(row&&row.parentNode)row.parentNode.insertBefore(box,row.nextSibling);else v.appendChild(box);
+};
+
+/* ---- events ---- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act'),id=el.getAttribute('data-id');
+  if(act==='wa-open'){waPunchSheet();return;}
+  if(act==='wa-punch'){waVerify(id);return;}
+  if(act==='wa-reg'){waRegister(id);return;}
+  if(act==='wa-del'){
+    var e2=empById(id);
+    if(e2){delete e2.webauthn;save();empSheet(id);toast('اتشالت البصمة');}
+    return;
+  }
+  if(act==='csv-open'){csvImportSheet();return;}
+  if(act==='csv-skip'){closeSheet();return;}
+});
 
 /* ================= seed ================= */
 function seed(){
