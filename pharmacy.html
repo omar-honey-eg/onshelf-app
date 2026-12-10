@@ -5894,6 +5894,176 @@ render=function(){
   if(firstCard&&firstCard.parentNode)v.insertBefore(b,firstCard);else v.appendChild(b);
 };
 catBoot();
+/* ================= رقم فاتورة المورد + الاستحقاق حسب نوع الدفع (build 30) ================= */
+var _drawPurSheet30=drawPurSheet;
+drawPurSheet=function(){
+  _drawPurSheet30.apply(null,arguments);
+  var p=ui.pur;if(!p)return;
+  var sc=$('sheetCard');if(!sc)return;
+  var due=$('purDue');
+  var mode=p.payMode||'cash';
+  if(due){
+    var wrap=due.parentNode;
+    if(mode==='cash'){
+      p.due='';
+      due.value='';
+      if(wrap)wrap.style.display='none';
+    }else if(wrap){
+      wrap.style.display='';
+    }
+  }
+  if($('purInvNo'))return;
+  var row=document.createElement('div');
+  row.style.marginTop='8px';
+  row.innerHTML='<label class="f" for="purInvNo">رقم فاتورة المورد <span style="color:var(--red)">*</span></label>'+
+    '<input class="field" id="purInvNo" inputmode="text" autocomplete="off" placeholder="رقم الفاتورة على ورق المورد" value="'+esc(p.invNo||'')+'">';
+  var sup=$('purSup');
+  var card=sup?sup.closest('.card'):null;
+  if(card)card.appendChild(row);
+  else{
+    var head=sc.querySelector('.card');
+    if(head)head.appendChild(row);else sc.appendChild(row);
+  }
+  var inp=$('purInvNo');
+  if(inp)inp.addEventListener('input',function(){ui.pur.invNo=this.value;var e=$('purErr');if(e)e.classList.add('hidden');});
+};
+
+var _purSave30=purSave;
+purSave=function(){
+  var p=ui.pur||{};
+  var inv=String((($('purInvNo')||{}).value||p.invNo||'')).trim();
+  var err=$('purErr');
+  if(!inv){
+    if(err){err.textContent='رقم فاتورة المورد مطلوب — اكتبه زي ما هو على فاتورة المورد.';err.classList.remove('hidden');}
+    toast('اكتب رقم فاتورة المورد');
+    var f=$('purInvNo');if(f)f.focus();
+    return;
+  }
+  var dup=null;
+  db.purchases.forEach(function(x){
+    if(x.supplierId===p.supplierId&&String(x.invNo||'').trim()===inv)dup=x;
+  });
+  if(dup){
+    if(err){err.textContent='رقم الفاتورة «'+inv+'» متسجل قبل كده لنفس المورد (فاتورة #'+dup.no+').';err.classList.remove('hidden');}
+    toast('رقم فاتورة مكرر لنفس المورد');
+    return;
+  }
+  p.invNo=inv;
+  var before=db.purchases.length;
+  _purSave30.apply(null,arguments);
+  if(db.purchases.length>before){
+    var rec=db.purchases[db.purchases.length-1];
+    rec.invNo=inv;
+    save();
+  }
+};
+
+var _purViewSheet30=purViewSheet;
+purViewSheet=function(){
+  _purViewSheet30.apply(null,arguments);
+  var sc=$('sheetCard');if(!sc)return;
+  var head=sc.querySelector('.card');if(!head)return;
+  var m=/فاتورة مشتريات #(\d+)/.exec((sc.querySelector('h2')||{}).textContent||'');
+  var no=m?Number(m[1]):null;
+  var rec=null;
+  db.purchases.forEach(function(x){if(x.no===no)rec=x;});
+  if(!rec||!rec.invNo)return;
+  var row=document.createElement('div');
+  row.className='row';
+  row.innerHTML='<span class="muted">رقم فاتورة المورد</span><span class="spacer"></span><b>'+esc(rec.invNo)+'</b>';
+  head.insertBefore(row,head.firstChild);
+};
+/* ================= اختيار فاتورة المرتجع بالمورد/العميل والتاريخ (build 31) ================= */
+function retpPurs(){return db.purchases.slice().sort(function(a,b){return String(a.at)<String(b.at)?1:-1;});}
+function retpSales(){return db.sales.slice().sort(function(a,b){return String(a.at)<String(b.at)?1:-1;});}
+function retpDay(x){return String(x.at||'').slice(0,10);}
+
+function retpPurRows(st){
+  var out='',n=0;
+  retpPurs().forEach(function(p){
+    if(st.sup&&p.supplierId!==st.sup)return;
+    if(st.date&&retpDay(p)!==st.date)return;
+    n++;
+    out+='<button class="resline" style="width:100%;text-align:start" data-act="ret-pur" data-id="'+p.id+'">'+
+      '<div class="nm"><b>فاتورة #'+p.no+(p.invNo?' · '+esc(p.invNo):'')+' · '+esc(p.supplierName)+'</b>'+
+      '<span class="small muted">'+fmtDate(retpDay(p))+' · '+p.lines.length+' صنف</span></div>'+
+      '<span class="price">'+money(p.total)+'</span></button>';
+  });
+  if(!n)out='<p class="small muted">مفيش فواتير شراء '+(st.sup?'للمورد ده ':'')+(st.date?'في اليوم ده':'')+'.</p>';
+  return out;
+}
+function retpSaleRows(st){
+  var out='',n=0;
+  retpSales().forEach(function(s){
+    if(st.cust&&String(s.customerId||'')!==st.cust)return;
+    if(st.date&&retpDay(s)!==st.date)return;
+    n++;
+    var c=s.customerId?custById(s.customerId):null;
+    out+='<button class="resline" style="width:100%;text-align:start" data-act="ret-sale" data-id="'+s.id+'">'+
+      '<div class="nm"><b>فاتورة #'+s.no+' · '+esc(c?c.name:'عميل نقدي')+'</b>'+
+      '<span class="small muted">'+fmtDate(retpDay(s))+' '+fmtTime(s.at)+' · '+s.lines.length+' صنف</span></div>'+
+      '<span class="price">'+money(s.total)+'</span></button>';
+  });
+  if(!n)out='<p class="small muted">مفيش فواتير بيع '+(st.cust?'للعميل ده ':'')+(st.date?'في اليوم ده':'')+'.</p>';
+  return out;
+}
+function retPickPurSheet(){
+  var sups=[];
+  db.purchases.forEach(function(x){
+    var has=false;
+    for(var i=0;i<sups.length;i++)if(sups[i].id===x.supplierId)has=true;
+    if(!has)sups.push({id:x.supplierId,name:x.supplierName});
+  });
+  var st=ui.retP||(ui.retP={sup:'',date:todayISO()});
+  var opts='<option value="">كل الموردين</option>'+sups.map(function(s){
+    return '<option value="'+s.id+'"'+(st.sup===s.id?' selected':'')+'>'+esc(s.name)+'</option>';
+  }).join('');
+  var h='<div class="card">'+
+    '<label class="f" for="retpSup">المورد</label><select class="field" id="retpSup">'+opts+'</select>'+
+    '<label class="f" for="retpDate" style="margin-top:8px">تاريخ الفاتورة</label>'+
+    '<input class="field" type="date" id="retpDate" value="'+(st.date||'')+'">'+
+    '<button class="btn ghost wide" data-act="retp-today" style="margin-top:8px">النهارده</button></div>'+
+    '<div id="retpList">'+retpPurRows(st)+'</div>';
+  openSheet('مرتجع مورد',h,function(){
+    var s=$('retpSup'),d=$('retpDate');
+    if(s)s.addEventListener('change',function(){ui.retP.sup=this.value;var l=$('retpList');if(l)l.innerHTML=retpPurRows(ui.retP);});
+    if(d)d.addEventListener('change',function(){ui.retP.date=this.value;var l=$('retpList');if(l)l.innerHTML=retpPurRows(ui.retP);});
+  });
+}
+function retPickSaleSheet(){
+  var custs=[];
+  db.sales.forEach(function(s){
+    var id=String(s.customerId||'');
+    var has=false;
+    for(var i=0;i<custs.length;i++)if(custs[i].id===id)has=true;
+    if(!has){
+      var c=s.customerId?custById(s.customerId):null;
+      custs.push({id:id,name:c?c.name:'عميل نقدي'});
+    }
+  });
+  var st=ui.retC||(ui.retC={cust:'',date:todayISO()});
+  var opts='<option value="">كل العملاء</option>'+custs.map(function(c){
+    return '<option value="'+c.id+'"'+(st.cust===c.id?' selected':'')+'>'+esc(c.name)+'</option>';
+  }).join('');
+  var h='<div class="card">'+
+    '<label class="f" for="retpCust">العميل</label><select class="field" id="retpCust">'+opts+'</select>'+
+    '<label class="f" for="retpCDate" style="margin-top:8px">تاريخ الفاتورة</label>'+
+    '<input class="field" type="date" id="retpCDate" value="'+(st.date||'')+'">'+
+    '<button class="btn ghost wide" data-act="retp-today" style="margin-top:8px">النهارده</button></div>'+
+    '<div id="retpCList">'+retpSaleRows(st)+'</div>';
+  openSheet('مرتجع عميل',h,function(){
+    var s=$('retpCust'),d=$('retpCDate');
+    if(s)s.addEventListener('change',function(){ui.retC.cust=this.value;var l=$('retpCList');if(l)l.innerHTML=retpSaleRows(ui.retC);});
+    if(d)d.addEventListener('change',function(){ui.retC.date=this.value;var l=$('retpCList');if(l)l.innerHTML=retpSaleRows(ui.retC);});
+  });
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.getAttribute('data-act')!=='retp-today')return;
+  var t=todayISO();
+  if(ui.retP){ui.retP.date=t;var d=$('retpDate');if(d)d.value=t;var l=$('retpList');if(l)l.innerHTML=retpPurRows(ui.retP);}
+  if(ui.retC){ui.retC.date=t;var d2=$('retpCDate');if(d2)d2.value=t;var l2=$('retpCList');if(l2)l2.innerHTML=retpSaleRows(ui.retC);}
+});
 
 /* ================= seed ================= */
 function seed(){
