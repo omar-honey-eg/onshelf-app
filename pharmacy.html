@@ -6706,6 +6706,187 @@ document.addEventListener('click',function(e){
   if(act==='csv-open'){csvImportSheet();return;}
   if(act==='csv-skip'){closeSheet();return;}
 });
+/* ================= مفيش إلغاء فاتورة — المرتجع بس (build 39) ================= */
+function retsForSale39(saleId){
+  var out=[];
+  retList().forEach(function(r){if(r.kind==='sale'&&r.saleId===saleId)out.push(r);});
+  return out;
+}
+function retsForPur39(purId){
+  var out=[];
+  retList().forEach(function(r){if(r.kind==='purchase'&&r.purId===purId)out.push(r);});
+  return out;
+}
+function retSum39(list){return round2(list.reduce(function(s,r){return s+(Number(r.total)||0);},0));}
+
+/* ---- receipt: show returned amount ---- */
+var _receiptSheet39=receiptSheet;
+receiptSheet=function(s){
+  _receiptSheet39.apply(null,arguments);
+  var sc=$('sheetCard');if(!sc||!s)return;
+  var list=retsForSale39(s.id);
+  if(!list.length)return;
+  var d=document.createElement('div');
+  d.className='card';
+  d.style.cssText='margin-top:8px;background:var(--amberbg,#fff6e5);border-color:#f0d9a8';
+  d.innerHTML='<div class="row" style="margin:0"><span class="muted">عليها مرتجع</span><span class="spacer"></span>'+
+    '<b style="color:#a16207">'+money(retSum39(list))+' ج.م</b></div>'+
+    '<div class="small muted" style="margin-top:4px">'+list.length+' مرتجع · آخرهم '+fmtDate(String(list[list.length-1].at).slice(0,10))+'</div>';
+  var btn=sc.querySelector('[data-act="ret-from-sale"]');
+  if(btn&&btn.parentNode)btn.parentNode.insertBefore(d,btn.nextSibling);else sc.appendChild(d);
+};
+
+/* ---- purchase invoice: no delete, only return ---- */
+var _purViewSheet39=purViewSheet;
+purViewSheet=function(id){
+  _purViewSheet39.apply(null,arguments);
+  var sc=$('sheetCard');if(!sc)return;
+  var del=sc.querySelector('[data-act="pur-del"]');
+  if(del){
+    var nb=document.createElement('button');
+    nb.className='btn ghost wide';
+    nb.style.cssText='margin-top:8px';
+    nb.setAttribute('data-act','pur-return-only');
+    nb.textContent='الفاتورة مش بتتلغي — ارجع بضاعة من «مرتجع للمورد»';
+    del.parentNode.replaceChild(nb,del);
+  }
+  var list=retsForPur39(id);
+  if(!list.length)return;
+  var d=document.createElement('div');
+  d.className='card';
+  d.style.cssText='margin-top:8px;background:var(--amberbg,#fff6e5);border-color:#f0d9a8';
+  d.innerHTML='<div class="row" style="margin:0"><span class="muted">عليها مرتجع للمورد</span><span class="spacer"></span>'+
+    '<b style="color:#a16207">'+money(retSum39(list))+' ج.م</b></div>';
+  var anchor=sc.querySelector('[data-act="ret-from-pur"]');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(d,anchor.nextSibling);else sc.appendChild(d);
+};
+
+/* ---- block any leftover delete / cancel paths ---- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='pur-del'||act==='pur-return-only'||act==='sale-del'||act==='sale-cancel'){
+    e.preventDefault();e.stopPropagation();
+    toast('مفيش إلغاء فاتورة — الفاتورة بتفضل زي ما هي، والمرتجع هو اللي بيتسجل');
+    return;
+  }
+},true);
+/* ================= إصلاح بحث الكتالوج: حالة التحميل + بحث فوري (build 40) ================= */
+function catState(){
+  try{
+    if(typeof drugsState!=='undefined'&&drugsState==='failed')return 'failed';
+    if(catReady())return 'ready';
+    return 'loading';
+  }catch(e){return 'loading';}
+}
+var _catPollTimer=null;
+function catPoll(){
+  if(_catPollTimer)return;
+  var last=catState();
+  _catPollTimer=setInterval(function(){
+    var now=catState();
+    if(now!==last){
+      last=now;
+      if(route==='pos'){
+        try{patchPos();}catch(e){}
+        catPosAppend();
+      }
+      if(now==='ready'){clearInterval(_catPollTimer);_catPollTimer=null;}
+    }
+    if(!_catPollTimer)return;
+  },500);
+}
+
+/* ---- POS: stock search with catalogue states ---- */
+posBodyHtml=function(){
+  var q=ui.q,h='';
+  if(q){
+    var nq=norm(q),res=[];
+    db.items.forEach(function(it){
+      if(nq&&(norm(it.name).indexOf(nq)>-1||norm(it.en).indexOf(nq)>-1||(it.bc&&it.bc.indexOf(q)>-1)||(it.code&&String(it.code).toLowerCase().indexOf(String(q).toLowerCase())>-1)))res.push(it);
+    });
+    var st=catState();
+    if(res.length){
+      h+='<div class="small muted" style="margin:0 2px 8px">'+res.length+' نتيجة في المخزون</div>';
+      res.forEach(function(it){
+        var s=statusOf(it);
+        h+='<button class="resline" data-act="pos-add" data-id="'+it.id+'" style="width:100%;text-align:start">'+
+          '<div class="nm"><b>'+esc(it.name)+'</b><span class="small muted">'+(codeOf(it)?'<span style="direction:ltr">'+esc(codeOf(it))+'</span> · ':'')+(s.out?'خلص':'المتاح '+s.qty)+' · '+money(it.price)+' ج.م</span></div>'+
+          '<span class="price">+</span></button>';
+      });
+    }else if(st==='loading'){
+      h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>بندوّر في كتالوج دواپيديا…</h3><p>مفيش صنف بالاسم ده في المخزون — بنشوف الكتالوج (٧٥ ألف اسم) حالًا.</p></div>';
+    }else if(st==='failed'){
+      h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش في المخزون</h3><p>كتالوج دواپيديا مش متاح دلوقتي (محتاج نت أول مرة). تقدر تضيف الصنف بالاسم ده.</p></div>'+
+        '<button class="btn primary wide" data-act="pos-new" data-name="'+esc(q)+'" style="margin-top:8px">+ صنف جديد: '+esc(q)+'</button>';
+    }else{
+      h+='<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالكود/الاسم ده</h3><p>ولا في المخزون ولا في الكتالوج — ضيفه كصنف جديد.</p></div>'+
+        '<button class="btn primary wide" data-act="pos-new" data-name="'+esc(q)+'" style="margin-top:8px">+ صنف جديد: '+esc(q)+'</button>';
+    }
+  }else{
+    if(!ui.cart.length)h+='<div class="empty"><div class="ic">'+IC.cart+'</div><h3>السلة فاضية</h3><p>امسح باركود أو ابحث عن صنف عشان تبدأ البيع.</p></div>';
+    else{
+      h+='<h2 class="sec">السلة<span class="ln"></span><span class="small muted">'+cartTotals().count+' قطعة</span></h2>';
+      h+=cartLinesHtml();
+    }
+  }
+  return h;
+};
+
+/* ---- POS: catalogue card with loading/retry ---- */
+catPosAppend=function(){
+  if(route!=='pos')return;
+  var q=ui.q||'';
+  var v=$('view');if(!v)return;
+  var old=v.querySelector('.cat-pos-card');if(old)old.parentNode.removeChild(old);
+  if(q.length<2)return;
+  var st=catState();
+  var d=document.createElement('div');
+  d.className='card cat-pos-card';
+  d.style.cssText='margin:10px 0';
+  if(st==='loading'){
+    d.innerHTML='<div class="small muted">من الكتالوج — بيتحمّل…</div>';
+    v.appendChild(d);
+    catPoll();
+    return;
+  }
+  if(st==='failed'){
+    d.innerHTML='<div class="small muted">من الكتالوج — مش متاح دلوقتي.</div>'+
+      '<button class="btn ghost wide" data-act="cat-retry" style="margin-top:8px">جرّب تحميل الكتالوج تاني</button>';
+    v.appendChild(d);
+    return;
+  }
+  var res=catMatches(q,5);
+  if(!res.length)return;
+  var rows='';
+  for(var i=0;i<res.length;i++)rows+=catRowHtml(res[i],i,'cat-pos');
+  d.innerHTML='<div class="small muted" style="margin-bottom:6px">من الكتالوج</div>'+rows;
+  ui.catPos=res;
+  v.appendChild(d);
+};
+
+/* ---- retry + IDB-first ---- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.getAttribute('data-act')!=='cat-retry')return;
+  try{drugsState='loading';}catch(err){}
+  try{loadDrugs();}catch(err){}
+  toast('بنحمّل الكتالوج تاني…');
+  catPoll();
+},true);
+
+(function(){
+  if(typeof drugsState==='undefined')return;
+  if(catReady())return;
+  idbGet('v1').then(function(v){
+    if(!v||!v.en||!v.en.length||catReady())return;
+    var arr=[];
+    for(var i=0;i<v.en.length;i++)arr.push({ar:v.ar[i]||v.en[i],en:v.en[i],nar:norm(v.ar[i]||''),nen:norm(v.en[i]||'')});
+    drugs=arr;
+    try{drugsState='ready';}catch(e){}
+    if(route==='pos'){try{patchPos();}catch(e){} catPosAppend();}
+  }).catch(function(){});
+})();
 
 /* ================= seed ================= */
 function seed(){
