@@ -7518,7 +7518,7 @@ cartLinesHtml=function(){
   return h;
 };
 /* ================= تحديث تلقائي للنسخة + تسمية فاتورة بيع (build 45) ================= */
-var __BUILD__="b1796876372";
+var __BUILD__="b1796876482";
 (function(){
   try{
     if(sessionStorage.getItem('aqr-reload')===__BUILD__)sessionStorage.removeItem('aqr-reload');
@@ -7831,6 +7831,77 @@ pwaInstallHelp=function(){
   }
   openSheet('تثبيت على الجهاز',body+'<p class="small muted">لو مش لاقي خيار التثبيت، اتأكد إنك فاتح اللينك في كروم أو إيدج على https.</p>');
 };
+/* ================= تنقل ٦ تابات مع أقسام جوّه (build 50) ================= */
+ui.purSeg='inv';   /* inv | sup */
+ui.accSeg='cash';  /* cash | staff | profit */
+
+var NAV50=[
+  ['pos','فاتورة بيع','<path d="M3 6h18l-1.6 9H5.2z"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>'],
+  ['stock','المخزون','<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'],
+  ['items','الأصناف','<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>'],
+  ['purchases','المشتريات','<path d="M6 3h12l2 4v14H4V7z"/><path d="M4 7h16M9 12h6"/>'],
+  ['customers','العملاء','<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>'],
+  ['accounts','الحسابات','<path d="M4 19h16"/><path d="M6 15l4-5 3 3 5-7"/><circle cx="12" cy="12" r="9" stroke-opacity=".0"/>']
+];
+buildNav41=function(){
+  var n=$('tabs');if(!n)return;
+  n.innerHTML=NAV50.map(function(t){
+    return '<button class="t'+(t[0]===route?' on':'')+'" data-tab="'+t[0]+'">'+
+      '<svg viewBox="0 0 24 24">'+t[2]+'</svg><span>'+t[1]+'</span></button>';
+  }).join('');
+};
+buildNav41();
+
+function seg50(items,cur,act){
+  return '<div class="chips" style="padding-top:6px">'+items.map(function(it){
+    return '<button class="chip '+(cur===it[0]?'on':'')+'" data-act="'+act+'" data-v="'+it[0]+'">'+it[1]+'</button>';
+  }).join('')+'</div>';
+}
+
+var _render50=render;
+render=function(){
+  _render50.apply(null,arguments);
+  var v=$('view');if(!v)return;
+  if(route==='purchases'){
+    var body=ui.purSeg==='sup'?viewSuppliers():viewPurchases();
+    v.innerHTML=seg50([['inv','فواتير الشراء'],['sup','الموردين وكشوفهم']],ui.purSeg,'pur-seg')+
+      '<div class="chips" style="padding-top:0"><button class="chip" data-act="ret-pur-open">مرتجع توريد</button><button class="chip" data-act="po-open">أمر شراء من النواقص</button></div>'+body;
+    if($('hdrSub'))$('hdrSub').textContent=ui.purSeg==='sup'?'مشتريات · موردين وكشوف':'مشتريات · فواتير وأوامر شراء';
+  }else if(route==='accounts'){
+    var b2=ui.accSeg==='staff'?viewStaff():(ui.accSeg==='profit'?viewProfit():viewCash());
+    var lbl=ui.accSeg==='staff'?'موظفين وحضور':(ui.accSeg==='profit'?'أرباح وتقارير':'خزينة وورديات');
+    v.innerHTML='<div class="screen-title" style="margin:14px 2px 6px"><h1 style="margin:0;font-weight:900;letter-spacing:-.5px;line-height:1.15;color:var(--t)">الحسابات</h1>'+
+      '<span class="small muted" style="font-size:12px">'+lbl+'</span></div>'+
+      seg50([['cash','الخزينة'],['staff','الموظفين'],['profit','الأرباح']],ui.accSeg,'acc-seg')+b2;
+    if($('hdrSub'))$('hdrSub').textContent='حسابات · '+lbl;
+  }
+  var tabs=document.querySelectorAll('nav.tabs button[data-tab]');
+  for(var i=0;i<tabs.length;i++){
+    var k=tabs[i].getAttribute('data-tab');
+    var on=k===route||(k==='purchases'&&route==='suppliers')||(k==='accounts'&&(route==='cash'||route==='staff'||route==='profit'));
+    tabs[i].classList.toggle('on',on);
+  }
+};
+
+/* زرار المرتجعات جوّه فاتورة البيع */
+var _viewPos50=viewPos;
+viewPos=function(){
+  var h=_viewPos50.apply(null,arguments);
+  var chip='<div class="chips" style="padding-top:0"><button class="chip" data-act="ret-any">مرتجع بيع / توريد</button></div>';
+  var i=h.indexOf('<div class="searchbar">');
+  if(i<0)return h;
+  return h.slice(0,i)+chip+h.slice(i);
+};
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='pur-seg'){ui.purSeg=el.getAttribute('data-v');render();return;}
+  if(act==='acc-seg'){ui.accSeg=el.getAttribute('data-v');render();return;}
+  if(act==='ret-any'){retChooserSheet();return;}
+  if(act==='ret-pur-open'){retPickPurSheet();return;}
+  if(act==='ret-home'){route='pos';render();return;}
+},true);
 
 /* ================= seed ================= */
 function seed(){
