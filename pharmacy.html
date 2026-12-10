@@ -155,8 +155,9 @@ background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0
 /* nav */
 nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);
 padding-bottom:env(safe-area-inset-bottom);display:flex;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
-nav.tabs .t{flex:1;height:var(--navh);display:flex;flex-direction:column;align-items:center;justify-content:center;
-gap:3px;color:var(--muted);font-size:11px;font-weight:700;position:relative}
+nav.tabs .t{flex:1;min-width:0;height:var(--navh);display:flex;flex-direction:column;align-items:center;justify-content:center;
+gap:3px;color:var(--muted);font-size:10.5px;font-weight:700;position:relative;padding:0 1px;overflow:hidden}
+nav.tabs .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 nav.tabs .t svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs .t.on{color:var(--g)}
 nav.tabs .t .badge{position:absolute;top:7px;inset-inline-end:calc(50% - 24px);min-width:17px;height:17px;border-radius:9px;
@@ -260,6 +261,10 @@ body.sheet-open #toast.on{transform:translateX(-50%) translateY(0)}
     <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/></svg>
     <span>الأرباح</span>
   </button>
+  <button class="t" data-tab="cash">
+    <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M7 15h3"/></svg>
+    <span>الخزينة</span>
+  </button>
 </nav>
 
 <div class="sheet hidden" id="sheet"><div class="sheet-card" id="sheetCard"></div></div>
@@ -326,7 +331,7 @@ var IC={
 var KEY='pharmacy.db.v2', V1KEY='pharmacy.inventory.v1';
 var db=null, mem=null, storageOk=true;
 
-function blank(){return {items:[],batches:[],sales:[],purchases:[],suppliers:[],customers:[],payments:[],cash:[],
+function blank(){return {items:[],batches:[],sales:[],purchases:[],suppliers:[],customers:[],payments:[],cash:[],shifts:[],
   seq:{sale:1,pur:1},settings:{minMargin:15,pharmacy:'صيدلية النور'},draft:[]};}
 function readRaw(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){storageOk=false;return mem;}}
 function save(){mem=db;try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true;}catch(e){storageOk=false;}}
@@ -340,7 +345,7 @@ function load(){
     save();
   }else{
     db=d;
-    ['items','batches','sales','purchases','suppliers','customers','payments','cash'].forEach(function(k){if(!Array.isArray(db[k]))db[k]=[];});
+    ['items','batches','sales','purchases','suppliers','customers','payments','cash','shifts'].forEach(function(k){if(!Array.isArray(db[k]))db[k]=[];});
     if(!db.settings)db.settings={minMargin:15,pharmacy:'صيدلية النور'};
     if(!db.draft)db.draft=[];
     if(!db.seq)db.seq={sale:1,pur:1};
@@ -972,10 +977,11 @@ function render(){
   else if(route==='stock')v.innerHTML=viewStock();
   else if(route==='customers')v.innerHTML=viewCustomers();
   else if(route==='purchases')v.innerHTML=viewPurchases();
-  else v.innerHTML=viewProfit();
+  else if(route==='profit')v.innerHTML=viewProfit();
+  else v.innerHTML=viewCash();
   var tabs=document.querySelectorAll('nav.tabs button[data-tab]');
   for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle('on',tabs[i].getAttribute('data-tab')===route);
-  $('hdrSub').textContent=route==='pos'?'كاشير · بيع نقدي وآجل':(route==='stock'?'مخزون · صلاحية · نواقص':(route==='purchases'?'مشتريات · موردين وفواتير':(route==='profit'?'أرباح · هوامش وتكاليف':'عملاء · أرصدة وتحصيل')));
+  $('hdrSub').textContent=route==='pos'?'كاشير · بيع نقدي وآجل':(route==='stock'?'مخزون · صلاحية · نواقص':(route==='purchases'?'مشتريات · موردين وفواتير':(route==='profit'?'أرباح · هوامش وتكاليف':(route==='cash'?'خزينة · ورديات':'عملاء · أرصدة وتحصيل'))));
 }
 
 /* ================= events ================= */
@@ -1869,6 +1875,190 @@ document.addEventListener('click',function(e){
   }
 });
 
+/* ================= cash drawer + shifts (phase 4) ================= */
+ui.cashFilter='today';
+
+function cashBalance(){
+  var b=0;
+  db.cash.forEach(function(c){b+=(c.dir==='in'?1:-1)*(Number(c.amount)||0);});
+  return round2(b);
+}
+function openShift(){for(var i=0;i<db.shifts.length;i++)if(!db.shifts[i].closedAt)return db.shifts[i];return null;}
+function shiftById(id){for(var i=0;i<db.shifts.length;i++)if(db.shifts[i].id===id)return db.shifts[i];return null;}
+function shiftCash(s){
+  var from=s.openedAt,to=s.closedAt||new Date().toISOString(),inSum=0,outSum=0;
+  db.cash.forEach(function(c){
+    if(c.kind==='opening')return;
+    if(String(c.at)<from||String(c.at)>to)return;
+    if(c.dir==='in')inSum+=Number(c.amount)||0;else outSum+=Number(c.amount)||0;
+  });
+  var expected=round2((Number(s.openingCash)||0)+inSum-outSum);
+  return{inSum:round2(inSum),outSum:round2(outSum),expected:expected};
+}
+function cashInRange(from,to){
+  var ins=0,outs=0;
+  db.cash.forEach(function(c){
+    if(String(c.at)<from||String(c.at)>to)return;
+    if(c.dir==='in')ins+=Number(c.amount)||0;else outs+=Number(c.amount)||0;
+  });
+  return{inSum:round2(ins),outSum:round2(outs)};
+}
+function viewCash(){
+  var s=openShift();
+  var today=todayISO();
+  var dayFrom=today+'T00:00:00.000Z',dayTo=today+'T23:59:59.999Z';
+  var h='<div class="card" style="margin-top:12px"><div class="row"><span class="muted">الرصيد في الدرج</span><span class="spacer"></span>'+
+    '<b style="font-size:22px">'+money(cashBalance())+' ج.م</b></div>'+
+    (s?'<div class="row" style="margin-top:6px"><span class="pill ok">وردية مفتوحة</span><span class="small muted">من '+fmtTime(s.openedAt)+' · بداية '+money(s.openingCash)+' ج.م</span></div>'
+      :'<div class="row" style="margin-top:6px"><span class="pill warn">مفيش وردية مفتوحة</span></div>')+
+  '</div>';
+  h+='<div class="two" style="margin-bottom:10px">'+
+    (s?'<button class="btn primary" data-act="shift-close">اقفل الوردية</button>':'<button class="btn primary" data-act="shift-open">افتح وردية</button>')+
+    '<button class="btn ghost" data-act="cash-add">+ حركة خزينة</button></div>';
+  if(s){
+    var sc=shiftCash(s);
+    h+='<div class="stats">'+
+      '<div class="stat"><b>'+money(sc.inSum)+'</b><span>داخل الوردية</span></div>'+
+      '<div class="stat"><b>'+money(sc.outSum)+'</b><span>خارج الوردية</span></div>'+
+      '<div class="stat wide"><b>'+money(sc.expected)+'</b><span>المفروض يكون في الدرج دلوقتي</span></div>'+
+    '</div>';
+  }
+  h+='<div class="chips">'+cchip('today','النهاردة')+cchip('shift','الوردية')+cchip('all','الكل')+'</div>';
+  h+='<button class="btn ghost wide" data-act="shift-list" style="margin:0 0 12px">سجل الورديات</button>';
+
+  var list=db.cash.slice().sort(function(a,b){return String(a.at)<String(b.at)?1:-1;});
+  if(ui.cashFilter==='today')list=list.filter(function(c){return String(c.at).slice(0,10)===today;});
+  else if(ui.cashFilter==='shift'&&s)list=list.filter(function(c){return String(c.at)>=s.openedAt;});
+  if(!list.length)h+='<p class="small muted">مفيش حركات في المدة دي.</p>';
+  else{
+    list.slice(0,60).forEach(function(c){
+      var inn=c.dir==='in';
+      h+='<div class="resline"><div class="nm"><b>'+esc(c.ref||c.kind)+'</b>'+
+        '<span class="small muted">'+fmtDate(String(c.at).slice(0,10))+' · '+fmtTime(c.at)+'</span></div>'+
+        '<span style="font-weight:800;color:'+(inn?'var(--g2)':'var(--red)')+'">'+(inn?'+':'−')+money(c.amount)+'</span></div>';
+    });
+  }
+  return h;
+}
+function cchip(v,label){return '<button class="chip '+(ui.cashFilter===v?'on':'')+'" data-act="cash-filter" data-v="'+v+'">'+label+'</button>';}
+
+function cashAddSheet(){
+  openSheet('حركة خزينة',
+    '<label class="f">النوع</label>'+
+    '<div class="two"><button class="btn ghost" id="cashInBtn" data-act="cash-dir" data-v="in">داخل (+)</button>'+
+    '<button class="btn ghost" id="cashOutBtn" data-act="cash-dir" data-v="out">خارج (−)</button></div>'+
+    '<label class="f" for="cashAmt">المبلغ (ج.م)</label>'+
+    '<input class="field" id="cashAmt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0">'+
+    '<label class="f" for="cashWhy">السبب</label>'+
+    '<input class="field" id="cashWhy" placeholder="مثال: مصاريف، سلفة، إيداع">'+
+    '<div class="err hidden" id="cashErr"></div>'+
+    '<button class="btn primary wide" data-act="cash-save" style="margin-top:12px">تسجيل الحركة</button>',function(){
+      ui.cashDir='in';
+      document.getElementById('cashInBtn').classList.add('primary');
+    });
+}
+function cashSave(){
+  var amt=Math.max(0,parseFloat(($('cashAmt')||{}).value||'0')||0);
+  var why=(($('cashWhy')||{}).value||'').trim();
+  var err=$('cashErr');
+  if(!amt){err.textContent='اكتب المبلغ.';err.classList.remove('hidden');return;}
+  if(!why){err.textContent='اكتب سبب الحركة.';err.classList.remove('hidden');return;}
+  db.cash.push({id:uid(),at:new Date().toISOString(),dir:ui.cashDir||'in',amount:round2(amt),kind:'manual',ref:why});
+  save();closeSheet();render();toast('اتسجلت حركة '+(ui.cashDir==='in'?'داخل':'خارج')+' '+money(amt)+' ج.م');
+}
+function shiftOpenSheet(){
+  openSheet('فتح وردية',
+    '<label class="f" for="shiftOpen">النقدية في الدرج بداية الوردية (ج.م)</label>'+
+    '<input class="field" id="shiftOpen" type="number" inputmode="decimal" min="0" step="0.5" value="'+money(Math.max(0,cashBalance()))+'">'+
+    '<div class="err hidden" id="shiftErr"></div>'+
+    '<button class="btn primary wide" data-act="shift-open-confirm" style="margin-top:12px">افتح الوردية</button>');
+}
+function shiftOpenConfirm(){
+  var amt=Math.max(0,parseFloat(($('shiftOpen')||{}).value||'0')||0);
+  var s={id:uid(),no:(db.shifts.length?Math.max.apply(null,db.shifts.map(function(x){return x.no||0;}))+1:1),
+    openedAt:new Date().toISOString(),openingCash:round2(amt),closedAt:null,countedCash:null,diff:null,note:''};
+  db.shifts.push(s);
+  save();closeSheet();render();toast('الوردية #'+s.no+' اتفتحت بـ '+money(amt)+' ج.م');
+}
+function shiftCloseSheet(){
+  var s=openShift();if(!s)return;
+  var sc=shiftCash(s);
+  openSheet('قفل الوردية #'+s.no,
+    '<div class="card" style="margin-top:6px">'+
+      '<div class="row"><span class="muted">بداية الوردية</span><span class="spacer"></span><b>'+money(s.openingCash)+'</b></div>'+
+      '<div class="row"><span class="muted">داخل (+)</span><span class="spacer"></span><b>'+money(sc.inSum)+'</b></div>'+
+      '<div class="row"><span class="muted">خارج (−)</span><span class="spacer"></span><b>'+money(sc.outSum)+'</b></div>'+
+      '<div class="row"><span class="muted">المفروض في الدرج</span><span class="spacer"></span><b style="font-size:18px">'+money(sc.expected)+'</b></div>'+
+    '</div>'+
+    '<label class="f" for="shiftCount">النقدية اللي عدّيتها فعلًا (ج.م)</label>'+
+    '<input class="field" id="shiftCount" type="number" inputmode="decimal" min="0" step="0.5" value="'+money(sc.expected)+'">'+
+    '<div id="shiftDiff" class="small muted" style="margin-top:8px"></div>'+
+    '<label class="f" for="shiftNote">ملاحظة (اختياري)</label>'+
+    '<input class="field" id="shiftNote" placeholder="سبب الفرق لو فيه">'+
+    '<button class="btn primary wide" data-act="shift-close-confirm" style="margin-top:12px">اقفل الوردية</button>',function(){
+      var el=document.getElementById('shiftCount');
+      function upd(){
+        var c=Math.max(0,parseFloat(el.value||'0')||0);
+        var d=round2(c-sc.expected);
+        var box=document.getElementById('shiftDiff');
+        box.innerHTML='الفرق: <b style="color:'+(Math.abs(d)<0.01?'var(--g2)':'var(--red)')+'">'+money(d)+' ج.م</b>'+(Math.abs(d)<0.01?' (مطابق)':'');
+      }
+      el.addEventListener('input',upd);upd();
+    });
+}
+function shiftCloseConfirm(){
+  var s=openShift();if(!s)return;
+  var sc=shiftCash(s);
+  var counted=Math.max(0,parseFloat(($('shiftCount')||{}).value||'0')||0);
+  s.closedAt=new Date().toISOString();
+  s.countedCash=round2(counted);
+  s.expectedCash=sc.expected;
+  s.diff=round2(counted-sc.expected);
+  s.note=(($('shiftNote')||{}).value||'').trim();
+  save();closeSheet();render();
+  toast('الوردية #'+s.no+' اتقفلت — الفرق '+money(s.diff)+' ج.م');
+}
+function shiftListSheet(){
+  var h='';
+  if(!db.shifts.length)h+='<p class="small muted">مفيش ورديات مسجلة.</p>';
+  db.shifts.slice().sort(function(a,b){return String(a.openedAt)<String(b.openedAt)?1:-1;}).forEach(function(s){
+    var sc=shiftCash(s);
+    var closed=!!s.closedAt;
+    h+='<div class="item"><div class="row"><div class="nm" style="flex:1"><b>وردية #'+s.no+'</b>'+
+      '<span class="small muted">فتح '+fmtDate(String(s.openedAt).slice(0,10))+' '+fmtTime(s.openedAt)+
+      (closed?' · قفل '+fmtTime(s.closedAt):' · مفتوحة')+'</span></div>'+
+      '<b style="color:'+(closed?(Math.abs(s.diff)<0.01?'var(--g2)':'var(--red)'):'var(--muted)')+'">'+
+      (closed?money(s.diff):money(sc.expected))+'</b></div>'+
+      '<div class="meta"><span class="pill none">بداية '+money(s.openingCash)+'</span>'+
+      '<span class="pill ok">داخل '+money(sc.inSum)+'</span>'+
+      '<span class="pill warn">خارج '+money(sc.outSum)+'</span>'+
+      (closed?'<span class="pill '+(Math.abs(s.diff)<0.01?'ok':'gone')+'">'+(Math.abs(s.diff)<0.01?'مطابقة':'فرق '+money(s.diff))+'</span>':'')+
+      (s.note?'<span class="pill none">'+esc(s.note)+'</span>':'')+
+      '</div></div>';
+  });
+  openSheet('سجل الورديات',h);
+}
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='cash-filter'){ui.cashFilter=el.getAttribute('data-v');render();return;}
+  if(act==='cash-add'){cashAddSheet();return;}
+  if(act==='cash-dir'){
+    ui.cashDir=el.getAttribute('data-v');
+    var i=document.getElementById('cashInBtn'),o=document.getElementById('cashOutBtn');
+    if(i&&o){i.classList.toggle('primary',ui.cashDir==='in');o.classList.toggle('primary',ui.cashDir==='out');}
+    return;
+  }
+  if(act==='cash-save'){cashSave();return;}
+  if(act==='shift-open'){shiftOpenSheet();return;}
+  if(act==='shift-open-confirm'){shiftOpenConfirm();return;}
+  if(act==='shift-close'){shiftCloseSheet();return;}
+  if(act==='shift-close-confirm'){shiftCloseConfirm();return;}
+  if(act==='shift-list'){shiftListSheet();return;}
+});
+
 
 /* ================= seed ================= */
 function seed(){
@@ -1935,8 +2125,24 @@ function seed(){
   sale([[i1,2],[i7,1]],'cash',null,0);
   sale([[i6,1]],'credit',c1.id,0);
   sale([[i4,2],[i1,1]],'credit',c2.id,1);
-  var p=new Date();p.setDate(p.getDate()-0);p.setHours(12,5,0,0);
+  var p=new Date();p.setHours(p.getHours()-1);
   d.payments.push({id:uid(),customerId:c1.id,at:p.toISOString(),amount:50});
+  d.cash.push({id:uid(),at:p.toISOString(),dir:'in',amount:50,kind:'collect',ref:'تحصيل من '+c1.name});
+
+  var open0=new Date();open0.setDate(open0.getDate()-14);open0.setHours(9,0,0,0);
+  d.cash.push({id:uid(),at:open0.toISOString(),dir:'in',amount:3000,kind:'opening',ref:'رصيد افتتاحي'});
+
+  var y=new Date();y.setDate(y.getDate()-1);y.setHours(9,0,0,0);
+  var yc=new Date();yc.setDate(yc.getDate()-1);yc.setHours(21,0,0,0);
+  d.shifts.push({id:uid(),no:1,openedAt:y.toISOString(),openingCash:1500,closedAt:yc.toISOString(),
+    countedCash:1500,expectedCash:1500,diff:0,note:'وردية أمس'});
+  var st=new Date();st.setHours(st.getHours()-3);
+  d.shifts.push({id:uid(),no:2,openedAt:st.toISOString(),openingCash:1763,closedAt:null,countedCash:null,diff:null,note:''});
+  var m1=new Date();m1.setHours(m1.getHours()-2);
+  d.cash.push({id:uid(),at:m1.toISOString(),dir:'out',amount:35,kind:'manual',ref:'مصاريف بوفيه'});
+  var balAt=0;
+  d.cash.forEach(function(c){if(String(c.at)<=st.toISOString())balAt+=(c.dir==='in'?1:-1)*(Number(c.amount)||0);});
+  d.shifts[1].openingCash=Math.round(balAt*100)/100;
   return d;
 }
 
@@ -1944,4 +2150,4 @@ function seed(){
 
 </script>
 </body>
-                                                                              </html>
+            </html>
