@@ -339,6 +339,20 @@ background:radial-gradient(closest-side,rgba(255,255,255,.30),rgba(255,255,255,0
 #splash .bar{width:120px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}
 #splash .bar i{display:block;height:100%;width:40%;background:#fff;border-radius:99px;animation:sp 1.2s ease-in-out infinite}
 @keyframes sp{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+@media(min-width:1000px){
+ .wrap{max-width:1180px}
+ body{padding-inline-start:100px}
+ nav.tabs{position:fixed;top:0;inset-inline-start:0;bottom:0;width:100px;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:4px;border-radius:0;padding:10px 6px;box-shadow:2px 0 20px rgba(30,64,175,.07);border-top:0}
+ nav.tabs .t{flex-direction:column;gap:3px;font-size:10.5px;padding:9px 2px}
+ .checkbar{inset-inline-start:100px;bottom:0}
+ .checkbar .in{max-width:1180px}
+ .posgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+ .poscol{min-width:0}
+ .stats{grid-template-columns:repeat(4,1fr)}
+ .sheet{align-items:center}
+ .sheet-card{max-width:780px;border-radius:24px;max-height:88vh}
+ .homeacts{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -3125,7 +3139,7 @@ function settingsSheet(){
     '<div style="margin-top:10px"><label class="f" for="setPhone">التليفون</label>'+
     '<input class="field" id="setPhone" type="tel" inputmode="tel" value="'+esc(st.phone||'')+'" placeholder="اختياري"></div>'+
     '</div>'+
-    '<button class="btn primary wide" data-act="set-save" style="margin-bottom:22px">حفظ</button>';
+    '<button class="btn primary wide" data-act="set-save" style="margin-bottom:14px">حفظ</button>'+printSettingsHtml();
   openSheet('الإعدادات',h);
 }
 function settingsSave(){
@@ -3343,6 +3357,125 @@ document.addEventListener('click',function(e){
   if(el.getAttribute('data-act')==='count-open'){countSheet();return;}
   if(el.getAttribute('data-act')==='count-save'){countSave();return;}
 });
+/* ================= print settings: paper, copies, name/logo, font ================= */
+function printCfg(){
+  if(!db.settings)db.settings={};
+  var p=db.settings.printCfg;
+  if(!p||typeof p!=='object')p={paper:'80',copies:1,showName:true,showLogo:true,font:11};
+  if(!p.paper)p.paper='80';
+  if(!(p.copies>0))p.copies=1;
+  if(p.showName==null)p.showName=true;
+  if(p.showLogo==null)p.showLogo=true;
+  if(!(p.font>0))p.font=11;
+  db.settings.printCfg=p;
+  return p;
+}
+function applyPrintCfg(){
+  var p=printCfg();
+  var st=document.getElementById('printCfg');
+  if(!st){st=document.createElement('style');st.id='printCfg';document.head.appendChild(st);}
+  var css;
+  if(p.paper==='a4'){
+    css='@media print{@page{size:A4;margin:10mm}'+
+      '.rcpt{width:100%!important;max-width:185mm;margin:0 auto}'+
+      '.rcpt table{font-size:'+(p.font+1)+'px!important}'+
+      '.rcpt h3{font-size:'+(p.font+9)+'px!important}'+
+      '.printExtra{display:block!important;page-break-before:always}}';
+  }else{
+    css='@media print{@page{size:80mm auto;margin:4mm}'+
+      '.rcpt{width:72mm!important}'+
+      '.rcpt table{font-size:'+p.font+'px!important}'+
+      '.rcpt h3{font-size:'+(p.font+5)+'px!important}'+
+      '.printExtra{display:block!important;page-break-before:always}}';
+  }
+  if(!p.showName)css+='@media print{.rcpt h3,.rcpt .rh b{display:none!important}}';
+  if(!p.showLogo)css+='@media print{.rcpthead img{display:none!important}}';
+  st.textContent=css;
+}
+var _print0=window.print;
+window.print=function(){
+  try{applyPrintCfg();}catch(e){}
+  var p=printCfg();
+  var rc=document.querySelector('.rcpt');
+  var holder=null;
+  if(rc&&p.copies>1){
+    holder=document.createElement('div');
+    holder.className='printExtra';
+    for(var i=1;i<p.copies;i++)holder.appendChild(rc.cloneNode(true));
+    rc.parentNode.appendChild(holder);
+  }
+  var done=function(){if(holder&&holder.parentNode)holder.parentNode.removeChild(holder);};
+  window.addEventListener('afterprint',done,{once:true});
+  setTimeout(done,8000);
+  return _print0.apply(window,arguments);
+};
+function printSettingsHtml(){
+  var p=printCfg();
+  return '<div class="card"><h2 class="sec">إعدادات الطباعة<span class="ln"></span></h2>'+
+    '<label class="f" for="prPaper">مقاس الورق</label>'+
+    '<select class="field" id="prPaper">'+
+      '<option value="80"'+(p.paper!=='a4'?' selected':'')+'>٨٠ مم (رول كاشير)</option>'+
+      '<option value="a4"'+(p.paper==='a4'?' selected':'')+'>A4</option>'+
+    '</select>'+
+    '<div class="two" style="margin-top:8px">'+
+      '<div><label class="f" for="prCopies">عدد النسخ</label><input class="field" id="prCopies" type="number" min="1" max="5" step="1" value="'+p.copies+'"></div>'+
+      '<div><label class="f" for="prFont">مقاس الخط (px)</label><input class="field" id="prFont" type="number" min="8" max="18" step="1" value="'+p.font+'"></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:10px"><span class="small">اطبع اسم الصيدلية</span><span class="spacer"></span>'+
+      '<input type="checkbox" id="prName" '+(p.showName?'checked':'')+' style="width:22px;height:22px"></div>'+
+    '<div class="row" style="margin-top:6px"><span class="small">اطبع الشعار</span><span class="spacer"></span>'+
+      '<input type="checkbox" id="prLogo" '+(p.showLogo?'checked':'')+' style="width:22px;height:22px"></div>'+
+    '<p class="small muted" style="margin:10px 0 0">الطباعة بتخرج من نافذة الطباعة بتاعة المتصفح — اختار منها الطابعة. الطباعة الصامتة من غير نافذة محتاجة تشغيل كروم بخيار <span dir="ltr">--kiosk-printing</span>؛ البرنامج بيطبع على طول بعد الدفع لو خيار «اطبع دايماً» شغال.</p>'+
+    '<button class="btn ghost wide" data-act="pr-save" style="margin-top:10px">حفظ إعدادات الطباعة</button></div>';
+}
+function printSave(){
+  var p=printCfg();
+  p.paper=($('prPaper')||{}).value==='a4'?'a4':'80';
+  p.copies=Math.min(5,Math.max(1,parseInt(($('prCopies')||{}).value||'1',10)||1));
+  p.font=Math.min(18,Math.max(8,parseInt(($('prFont')||{}).value||'11',10)||11));
+  p.showName=!!($('prName')||{}).checked;
+  p.showLogo=!!($('prLogo')||{}).checked;
+  db.settings.printCfg=p;
+  save();applyPrintCfg();toast('اتحفظت إعدادات الطباعة');
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.getAttribute('data-act')==='pr-save'){printSave();}
+});
+var _renderPrint=render;
+render=function(){_renderPrint.apply(null,arguments);try{applyPrintCfg();}catch(e){}};
+/* ================= desktop layout: two-column POS ================= */
+function isDesk(){try{return window.matchMedia('(min-width:1000px)').matches;}catch(e){return false;}}
+function posResultsOnly(){
+  var q=ui.q;if(!q)return '';
+  var nq=norm(q),res=[];
+  db.items.forEach(function(it){
+    if(nq&&(norm(it.name).indexOf(nq)>-1||norm(it.en).indexOf(nq)>-1||(it.bc&&it.bc.indexOf(q)>-1)))res.push(it);
+  });
+  if(!res.length)return '<div class="empty"><div class="ic">'+IC.search+'</div><h3>مفيش صنف بالاسم ده</h3><p>جرّب اسم تاني، أو ضيفه من تبويب المخزون.</p></div>';
+  var h='<div class="small muted" style="margin:0 2px 8px">'+res.length+' نتيجة</div>';
+  res.forEach(function(it){
+    var st=statusOf(it);
+    h+='<button class="resline" data-act="pos-add" data-id="'+it.id+'" style="width:100%;text-align:start">'+
+      '<div class="nm"><b>'+esc(it.name)+'</b><span class="small muted">'+(st.out?'خلص':'المتاح '+st.qty)+' · '+money(it.price)+' ج.م</span></div>'+
+      '<span class="price">+</span></button>';
+  });
+  return h;
+}
+function posCartOnly(){
+  if(!ui.cart.length)return '<div class="empty"><div class="ic">'+IC.cart+'</div><h3>السلة فاضية</h3><p>امسح باركود أو ابحث عن صنف عشان تبدأ البيع.</p></div>';
+  return '<h2 class="sec">الفاتورة<span class="ln"></span><span class="small muted">'+cartTotals().count+' قطعة</span></h2>'+cartLinesHtml();
+}
+var _posBody0=posBodyHtml;
+posBodyHtml=function(){
+  if(!isDesk())return _posBody0();
+  var res=posResultsOnly();
+  return '<div class="posgrid">'+
+    '<div class="poscol"><h2 class="sec">الأصناف<span class="ln"></span></h2>'+
+      (res||'<p class="small muted" style="margin:4px 2px">اكتب اسم الصنف أو امسح الباركود عشان تظهر النتايج هنا.</p>')+'</div>'+
+    '<div class="poscol">'+posCartOnly()+'</div>'+
+  '</div>';
+};
 
 /* ================= seed ================= */
 function seed(){
