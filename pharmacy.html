@@ -3220,8 +3220,8 @@ function movesSheet(id){
   ui.movesId=id;
   var h='<div class="card">'+
     '<div class="row"><b style="font-size:16px">'+esc(it.name)+'</b><span class="spacer"></span><b style="font-size:18px">'+unitsText(stock,it)+'</b></div>'+
-    '<div class="row"><span class="small muted">سعر البيع</span><span class="spacer"></span><span class="small">'+money(it.price)+' ج.م</span></div>'+
-    '<div class="row"><span class="small muted">آخر سعر شراء</span><span class="spacer"></span><span class="small">'+money(latestCost(id))+' ج.م / وحدة</span></div>'+
+    '<div class="row"><span class="small muted">سعر بيع العلبة</span><span class="spacer"></span><span class="small">'+money(it.price)+' ج.م</span></div>'+
+    '<div class="row"><span class="small muted">آخر سعر شراء للعلبة</span><span class="spacer"></span><span class="small">'+money(round2(latestCost(id)*unitsPerBox(it)))+' ج.م</span></div>'+
     '<div class="row"><span class="small muted">عدد الحركات</span><span class="spacer"></span><span class="small">'+mv.length+'</span></div>'+
     '<button class="btn ghost wide" data-act="item-edit" data-id="'+id+'" style="margin-top:10px">تعديل الصنف</button>'+
   '</div>';
@@ -3235,7 +3235,7 @@ function movesSheet(id){
         '<span class="spacer"></span><b style="font-size:14px;color:'+(isIn?'var(--g2)':'var(--red)')+'">'+(isIn?'+':'−')+m.qty+'</b></div>'+
         '<div class="row" style="margin-top:4px"><span class="small muted">'+fmtDate(String(m.at).slice(0,10))+(m.ref?' · '+esc(m.ref):'')+'</span>'+
         '<span class="spacer"></span><span class="small muted">الرصيد بعدها: '+m.bal+'</span></div>'+
-        (m.cost||m.price?'<div class="small muted" style="margin-top:2px">'+(isIn?'تكلفة الوحدة ':'سعر البيع ')+money(isIn?m.cost:m.price)+' ج.م'+(m.note?' · '+esc(m.note):'')+'</div>':'')+
+        (m.cost||m.price?'<div class="small muted" style="margin-top:2px">'+(isIn?'تكلفة العلبة ':'سعر البيع ')+money(isIn?round2(m.cost*unitsPerBox(it)):m.price)+' ج.م'+(m.note?' · '+esc(m.note):'')+'</div>':'')+
       '</div>';
     });
   }
