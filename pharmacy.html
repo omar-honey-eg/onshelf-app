@@ -6395,6 +6395,42 @@ document.addEventListener('click',function(e){
     ui.delAsk=null;
   }
 },true);
+/* ================= البيانات التجريبية / بداية جديدة (build 35) ================= */
+var _settingsSheet35=settingsSheet;
+settingsSheet=function(){
+  _settingsSheet35.apply(null,arguments);
+  var sc=$('sheetCard');if(!sc)return;
+  var d=document.createElement('div');
+  d.className='card';
+  d.innerHTML='<h3 style="margin:0 0 6px;font-size:15px">البيانات</h3>'+
+    '<p class="small muted" style="margin:0 0 8px">البرنامج بيبدأ ببيانات تجريبية (أصناف وفواتير وهمية). لو الصيدلية شغالة عليه بجد، امسحها وابدأ فاضي. النسخة الاحتياطية بتتنزّل تلقائي قبل المسح.</p>'+
+    '<button class="btn ghost wide" data-act="wipe-open" style="color:#b91c1c;border-color:#f3c7c7">مسح البيانات والبدء من جديد</button>';
+  sc.appendChild(d);
+};
+function wipeSheet(){
+  var h='<div class="card"><p class="small">هيتم مسح كل الأصناف والدفعات والفواتير والعملاء والموردين والخزنة والورديات والحضور، وهيتنزّل ملف نسخة احتياطية قبل المسح.</p>'+
+    '<p class="small" style="color:#b91c1c;margin-top:8px">الإعدادات (اسم الصيدلية والشعار والصلاحيات) بتفضل زي ما هي.</p>'+
+    '<button class="btn primary wide" data-act="wipe-confirm" style="margin-top:10px">مسح وتنزيل نسخة</button>'+
+    '<button class="btn ghost wide" data-act="sheet-close" style="margin-top:8px">إلغاء</button></div>';
+  openSheet('تأكيد المسح',h);
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='wipe-open'){wipeSheet();return;}
+  if(act==='wipe-confirm'){
+    try{downloadFile('aqrabadhin-before-wipe-'+todayISO()+'.json',JSON.stringify(db));}catch(err){}
+    db.items=[];db.batches=[];db.sales=[];db.purchases=[];db.customers=[];db.suppliers=[];db.payments=[];
+    db.cash=[];db.shifts=[];db.draft=[];db.returns=[];db.supCredits=[];db.audit=[];db.stocktakes=[];
+    db.subs={};db.inter=[];db.seq={sale:1,pur:1};
+    if(db.attendance)db.attendance=[];
+    if(db.advances)db.advances=[];
+    if(db.salaries)db.salaries=[];
+    save();closeSheet();render();
+    toast('اتمسحت البيانات — ابدأ ضيف أصنافك');
+    return;
+  }
+});
 
 /* ================= seed ================= */
 function seed(){
