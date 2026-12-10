@@ -5706,6 +5706,194 @@ document.addEventListener('click',function(e){
   if(act==='bk-import-confirm'){bkImportConfirm();return;}
 });
 window.addEventListener('offline',function(){toast('أوفلاين — البرنامج شغال عادي');});
+/* ================= كتالوج دواپيديا (build 29) ================= */
+function catReady(){try{return drugsState==='ready'&&Array.isArray(drugs)&&drugs.length>0;}catch(e){return false;}}
+function catNamesSet(){
+  var s={};db.items.forEach(function(x){s[(x.name||'').trim().toLowerCase()]=1;});
+  return s;
+}
+function catMatches(q,limit){
+  if(!catReady())return [];
+  var nq=norm(q);if(!nq||nq.length<2)return [];
+  var have=catNamesSet(),out=[],i,d;
+  for(i=0;i<drugs.length;i++){
+    d=drugs[i];
+    if(d.nar.indexOf(nq)===0||d.nen.indexOf(nq)===0){
+      if(!have[(d.ar||'').trim().toLowerCase()])out.push(d);
+      if(out.length>=(limit||6))return out;
+    }
+  }
+  for(i=0;i<drugs.length;i++){
+    d=drugs[i];
+    if(d.nar.indexOf(nq)>0||d.nen.indexOf(nq)>0){
+      if(!have[(d.ar||'').trim().toLowerCase()])out.push(d);
+      if(out.length>=(limit||6))return out;
+    }
+  }
+  return out;
+}
+
+/* ---- offline cache of the catalogue (IndexedDB) ---- */
+var CAT_DB='aqrabadhin-cat', CAT_STORE='cat';
+function idbOpen(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB)return rej(new Error('no-idb'));
+    var r=indexedDB.open(CAT_DB,1);
+    r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains(CAT_STORE))d.createObjectStore(CAT_STORE);};
+    r.onsuccess=function(){res(r.result);};
+    r.onerror=function(){rej(r.error||new Error('idb'));};
+  });
+}
+function idbPut(key,val){
+  return idbOpen().then(function(d){
+    return new Promise(function(res,rej){
+      var tx=d.transaction(CAT_STORE,'readwrite');
+      tx.objectStore(CAT_STORE).put(val,key);
+      tx.oncomplete=function(){res(true);};
+      tx.onerror=function(){rej(tx.error);};
+    });
+  });
+}
+function idbGet(key){
+  return idbOpen().then(function(d){
+    return new Promise(function(res,rej){
+      var tx=d.transaction(CAT_STORE,'readonly'),rq=tx.objectStore(CAT_STORE).get(key);
+      rq.onsuccess=function(){res(rq.result||null);};
+      rq.onerror=function(){rej(rq.error);};
+    });
+  });
+}
+var catCacheState='idle';
+function catBoot(){
+  var tries=0;
+  var t=setInterval(function(){
+    tries++;
+    if(catReady()){
+      clearInterval(t);
+      if(catCacheState!=='saved'){
+        catCacheState='saved';
+        var en=[],ar=[];
+        for(var i=0;i<drugs.length;i++){en.push(drugs[i].en);ar.push(drugs[i].ar);}
+        idbPut('v1',{en:en,ar:ar}).catch(function(){});
+      }
+      return;
+    }
+    if(tries===4){
+      idbGet('v1').then(function(v){
+        if(v&&v.en&&v.en.length&&!catReady()){
+          drugs=[];
+          for(var i=0;i<v.en.length;i++)drugs.push({ar:v.ar[i]||v.en[i],en:v.en[i],nar:norm(v.ar[i]||''),nen:norm(v.en[i]||'')});
+          try{drugsState='ready';}catch(e){}
+          toast('الكتالوج اتقرأ من النسخة المحفوظة');
+        }
+      }).catch(function(){});
+    }
+    if(tries>40)clearInterval(t);
+  },500);
+}
+
+/* ---- add from catalogue (stock screen) ---- */
+function catSheet(){
+  var h='<div class="card"><p class="small muted" style="margin:0 0 8px">دوّر بالاسم أو المادة الفعالة — دوس على الصنف يتضاف للمخزون، وبعدها تحدد السعر والوحدات.</p>'+
+    '<input class="field" id="catQ" placeholder="اسم الدواء..." autocomplete="off" autofocus>'+
+    '<div id="catRes" style="margin-top:8px">'+(catReady()?'<p class="small muted">اكتب حرفين على الأقل.</p>':'<p class="small muted">بنجهّز الكتالوج… جرّب تاني بعد ثانية.</p>')+'</div></div>';
+  openSheet('ضيف من الكتالوج',h,function(){
+    var q=$('catQ');if(!q)return;
+    q.addEventListener('input',function(){
+      var box=$('catRes');if(!box)return;
+      var v=this.value;
+      if(!catReady()){box.innerHTML='<p class="small muted">الكتالوج لسه بيتحمّل…</p>';return;}
+      var res=catMatches(v,20);
+      if(!res.length){box.innerHTML='<p class="small muted">'+(v.length<2?'اكتب حرفين على الأقل.':'مفيش نتايج في الكتالوج.')+'</p>';return;}
+      box.innerHTML=res.map(function(d,i){
+        return '<button class="resline" style="width:100%;text-align:start" data-act="cat-pick" data-i="'+i+'">'+
+          '<div class="nm"><b>'+esc(d.ar)+'</b><span class="small muted">'+esc(d.en)+'</span></div><span class="small b">+</span></button>';
+      }).join('');
+      ui.catRes=res;
+    });
+  });
+}
+function catPickNew(name,en){
+  itemForm(null);
+  var q=$('drugQ');if(q)q.value='';
+  var pa=$('pickedAr'),pe=$('pickedEn'),pk=$('picked');
+  if(pa)pa.textContent=name||'';
+  if(pe)pe.textContent=en||'';
+  if(pk)pk.classList.remove('hidden');
+  toast('حدد السعر والوحدات واضغط حفظ');
+}
+
+/* ---- POS: catalogue results under the search ---- */
+function catPosAppend(){
+  if(route!=='pos')return;
+  var q=ui.q||'';
+  var v=$('view');if(!v)return;
+  var old=v.querySelector('.cat-pos-card');if(old)old.parentNode.removeChild(old);
+  if(q.length<2||!catReady())return;
+  var res=catMatches(q,5);
+  if(!res.length)return;
+  var d=document.createElement('div');
+  d.className='card cat-pos-card';
+  d.style.cssText='margin:10px 0';
+  d.innerHTML='<div class="small muted" style="margin-bottom:6px">من الكتالوج</div>'+
+    res.map(function(x,i){return '<button class="resline" style="width:100%;text-align:start" data-act="cat-pos" data-i="'+i+'">'+
+      '<div class="nm"><b>'+esc(x.ar)+'</b><span class="small muted">'+esc(x.en)+'</span></div><span class="small b">+</span></button>';}).join('');
+  ui.catPos=res;
+  v.appendChild(d);
+}
+var _render29=render;
+render=function(){
+  _render29.apply(null,arguments);
+  catPosAppend();
+};
+var _patchPos29=patchPos;
+patchPos=function(){
+  _patchPos29.apply(null,arguments);
+  catPosAppend();
+};
+
+/* ---- stock screen chip ---- */
+var _viewStock29=viewStock;
+viewStock=function(){
+  var h=_viewStock29.apply(null,arguments);
+  return h;
+};
+
+/* ---- events ---- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.getAttribute('data-act');
+  if(act==='cat-open'){catSheet();return;}
+  if(act==='cat-pick'){
+    var i=parseInt(el.getAttribute('data-i'),10);
+    var d=(ui.catRes||[])[i];
+    if(d)catPickNew(d.ar,d.en);
+    return;
+  }
+  if(act==='cat-pos'){
+    var j=parseInt(el.getAttribute('data-i'),10);
+    var c=(ui.catPos||[])[j];
+    if(c)catPickNew(c.ar,c.en);
+    return;
+  }
+});
+
+/* ---- put the catalogue chip on the stock screen ---- */
+var _render29b=render;
+render=function(){
+  _render29b.apply(null,arguments);
+  if(route!=='stock')return;
+  var v=$('view');if(!v)return;
+  if(v.querySelector('[data-act="cat-open"]'))return;
+  var b=document.createElement('button');
+  b.className='btn ghost wide';
+  b.setAttribute('data-act','cat-open');
+  b.style.cssText='margin:10px 0';
+  b.textContent='+ ضيف من كتالوج دواپيديا';
+  var firstCard=v.querySelector('.card')||v.firstChild;
+  if(firstCard&&firstCard.parentNode)v.insertBefore(b,firstCard);else v.appendChild(b);
+};
+catBoot();
 
 /* ================= seed ================= */
 function seed(){
