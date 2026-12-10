@@ -330,9 +330,27 @@ background:radial-gradient(closest-side,rgba(255,255,255,.30),rgba(255,255,255,0
 .tabs{box-shadow:0 -4px 18px rgba(30,64,175,.06)}
 .rcpt{border-radius:20px}
 .field{border-radius:15px}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:linear-gradient(160deg,#1e40af,#17307f);color:#fff;transition:opacity .45s ease,visibility .45s}
+#splash.gone{opacity:0;visibility:hidden;pointer-events:none}
+#splash .wm{display:flex;align-items:center;gap:12px}
+#splash .wm svg{width:62px;height:62px}
+#splash .wm b{font-family:Cairo,sans-serif;font-weight:900;font-size:34px}
+#splash .tag{font-size:13px;opacity:.85}
+#splash .bar{width:120px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}
+#splash .bar i{display:block;height:100%;width:40%;background:#fff;border-radius:99px;animation:sp 1.2s ease-in-out infinite}
+@keyframes sp{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
 </style>
 </head>
 <body>
+<div id="splash">
+  <div class="wm">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="20" fill="#fff" opacity=".16"/><path d="M32 18v28M18 32h28" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg>
+    <b>أقرباذين</b>
+  </div>
+  <div class="tag">كاشير · مخزون · مشتريات</div>
+  <div class="bar"><i></i></div>
+</div>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s);},650);},1500);</script>
 
 <header>
   <div class="wrap">
@@ -2818,7 +2836,7 @@ render=function(){
     $('view').innerHTML=viewHome();
     var tabs=document.querySelectorAll('nav.tabs button[data-tab]');
     for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('on');
-    $('hdrSub').textContent='لوحة الصيدلية';
+    $('hdrSub').textContent='لوحة التحكم';
     var v=$('view');
     v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');
     return;
