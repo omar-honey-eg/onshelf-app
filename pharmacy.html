@@ -230,6 +230,32 @@ body.sheet-open #toast.on{transform:translateX(-50%) translateY(0)}
 .footnote{font-size:12px;color:var(--muted);text-align:center;padding:16px 8px 4px;line-height:1.8}
 .footnote button{color:var(--g);font-weight:700;font-size:12px;text-decoration:underline}
 @media(min-width:700px){.wrap{max-width:660px}.checkbar .in{max-width:660px}}
+
+/* ---- modern polish ---- */
+html{scroll-behavior:smooth}
+#view.vin{animation:vin .28s cubic-bezier(.22,.75,.3,1)}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn{transition:transform .12s ease,box-shadow .2s ease,opacity .15s ease}
+.btn:active{transform:scale(.965)}
+.chip{transition:transform .12s ease,background .2s,color .2s,border-color .2s}
+.chip:active{transform:scale(.94)}
+.resline{transition:transform .12s ease,box-shadow .2s ease,border-color .2s}
+.resline:active{transform:scale(.985);box-shadow:0 4px 14px rgba(30,64,175,.12)}
+nav.tabs .t{transition:color .18s ease}
+nav.tabs .t svg{transition:transform .22s cubic-bezier(.22,.75,.3,1)}
+nav.tabs .t.on svg{transform:translateY(-2px) scale(1.08)}
+nav.tabs .t:active svg{transform:scale(.9)}
+.chips{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.checkbar .tot b{font-size:27px;font-weight:900;letter-spacing:-.6px;line-height:1.05;display:block}
+.checkbar .tot span{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.2px}
+.cartline .qty .n{font-size:18px;font-weight:900;min-width:26px;text-align:center}
+.cartline .tot{font-size:16.5px;font-weight:900}
+.stat b{font-size:23px;font-weight:900;letter-spacing:-.4px}
+.sheet-card{animation:up .26s cubic-bezier(.22,.75,.3,1)}
+.empty .ic{background:var(--greenbg)}
+.sheet-head .x{background:#eef1f8}
+.rcpt{border-color:#d6def0}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 </style>
 </head>
 <body>
@@ -1610,7 +1636,7 @@ function viewProfit(){
   h+='<p class="small muted" style="margin:0 0 12px">من '+fmtDate(b.from)+' لـ '+fmtDate(b.to)+' · التكلفة محسوبة بالدفعات (اللي دخل أول يخرج أول).</p>';
 
   h+='<h2 class="sec">أعلى الأصناف ربحًا<span class="ln"></span></h2>';
-  if(!perItem.length)h+='<p class="small muted">مفيش مبيعات في المدة دي.</p>';
+  if(!perItem.length)h+='<div class="empty"><div class="ic">'+IC.cart+'</div><h3>مفيش مبيعات في المدة دي</h3><p>جرّب شهر تاني أو سجّل فاتورة.</p></div>';
   else{
     perItem.slice(0,10).forEach(function(r){
       h+='<div class="resline"><div class="nm"><b>'+esc(r.name)+'</b>'+
@@ -1943,7 +1969,7 @@ function viewCash(){
   var list=db.cash.slice().sort(function(a,b){return String(a.at)<String(b.at)?1:-1;});
   if(ui.cashFilter==='today')list=list.filter(function(c){return String(c.at).slice(0,10)===today;});
   else if(ui.cashFilter==='shift'&&s)list=list.filter(function(c){return String(c.at)>=s.openedAt;});
-  if(!list.length)h+='<p class="small muted">مفيش حركات في المدة دي.</p>';
+  if(!list.length)h+='<div class="empty"><div class="ic">'+IC.check+'</div><h3>مفيش حركات في المدة دي</h3><p>سجّل حركة خزينة أو بدّل الفلتر.</p></div>';
   else{
     list.slice(0,60).forEach(function(c){
       var inn=c.dir==='in';
@@ -2034,7 +2060,7 @@ function shiftCloseConfirm(){
 }
 function shiftListSheet(){
   var h='';
-  if(!db.shifts.length)h+='<p class="small muted">مفيش ورديات مسجلة.</p>';
+  if(!db.shifts.length)h+='<div class="empty"><div class="ic">'+IC.check+'</div><h3>مفيش ورديات مسجلة</h3><p>افتح وردية عشان تتابع الدرج.</p></div>';
   db.shifts.slice().sort(function(a,b){return String(a.openedAt)<String(b.openedAt)?1:-1;}).forEach(function(s){
     var sc=shiftCash(s);
     var closed=!!s.closedAt;
@@ -2178,7 +2204,7 @@ function viewReturns(){
     });
   }
   h+='<h2 class="sec">آخر المرتجعات<span class="ln"></span></h2>';
-  if(!list.length)h+='<p class="small muted">مفيش مرتجعات لسه. ابدأ من فوق.</p>';
+  if(!list.length)h+='<div class="empty"><div class="ic">'+IC.box+'</div><h3>مفيش مرتجعات لسه</h3><p>ابدأ بمرتجع عميل أو مرتجع مورد من فوق.</p></div>';
   list.slice(0,40).forEach(function(r){
     var who=r.kind==='sale'?(r.customerName||'عميل نقدي'):(r.supplierName||'مورد');
     var tag=r.kind==='sale'?'مرتجع عميل':'مرتجع مورد';
@@ -2579,6 +2605,14 @@ document.addEventListener('click',function(e){
   if(act==='ret-open'){retOpenSheet(id);return;}
 });
 
+/* ================= polish: view transitions ================= */
+var _renderPol=render;
+render=function(){
+  _renderPol();
+  var v=$('view');
+  if(v){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');}
+};
+
 
 /* ================= seed ================= */
 function seed(){
@@ -2671,4 +2705,4 @@ function seed(){
 
 </script>
 </body>
-</html>
+  </html>
