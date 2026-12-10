@@ -1892,7 +1892,7 @@ function receiptText(s){
   var t=db.settings.pharmacy+'\n';
   t+='فاتورة رقم '+s.no+' — '+fmtDate(s.at.slice(0,10))+' '+fmtTime(s.at)+'\n';
   t+='----------------\n';
-  s.lines.forEach(function(l){t+=l.qty+' '+l.unitLabel+' × '+l.name+' = '+money(l.price*l.qty)+'\n';});
+  s.lines.forEach(function(l){t+=l.qty+' '+l.unitLabel+' × '+l.name+' = '+money(lineNet(l))+(l.disc?' (خصم '+money(l.disc)+')':'')+'\n';});
   t+='----------------\n';
   t+='الإجمالي: '+money(s.subtotal)+'\n';
   if(s.discount>0)t+='خصم: '+money(s.discount)+'\n';
@@ -1904,7 +1904,7 @@ function receiptText(s){
 function receiptSheet(s){
   var rows='';
   s.lines.forEach(function(l){
-    rows+='<tr><td>'+l.qty+' '+esc(l.unitLabel||'')+' × '+esc(l.name)+'</td><td class="n">'+money(l.price*l.qty)+'</td></tr>';
+    rows+='<tr><td>'+l.qty+' '+esc(l.unitLabel||'')+' × '+esc(l.name)+(l.disc?' <span class="small muted">(خصم '+money(l.disc)+')</span>':'')+'</td><td class="n">'+money(lineNet(l))+'</td></tr>';
   });
   var cust=s.customerId?custById(s.customerId):null;
   var h='<div class="rcpt"><div class="rh"><b>'+esc(db.settings.pharmacy)+'</b>'+
@@ -2705,6 +2705,211 @@ route='home';
 var _an=$('appNameHdr');if(_an)_an.textContent=APP_NAME;
 render();
 
+/* ================= discounts: invoice (% or amount) + per line ================= */
+ui.lineDisc={};
+
+function lineDiscOf(key){return round2(ui.lineDisc[key]||0);}
+function discBase(){ /* subtotal after line discounts */
+  var s=0;
+  ui.cart.forEach(function(l){
+    var it=itemById(l.itemId);if(!it)return;
+    var amt=priceFor(it,l.unit||'box')*l.qty;
+    s+=Math.max(0,amt-lineDiscOf(cartKey(l)));
+  });
+  return round2(s);
+}
+function discLimit(){return Number((db.settings&&db.settings.maxDiscPct)||100);}
+
+/* ---- cart totals with line discounts ---- */
+cartTotals=function(){
+  var count=0;
+  ui.cart.forEach(function(l){count+=l.qty;});
+  return {sub:discBase(),count:count};
+};
+
+/* ---- cart lines: show and set per-line discount ---- */
+cartLinesHtml=function(){
+  var h='';
+  ui.cart.forEach(function(l){
+    var it=itemById(l.itemId);if(!it)return;
+    var u=l.unit||'box',price=priceFor(it,u),key=cartKey(l);
+    var gross=price*l.qty,ld=Math.min(lineDiscOf(key),gross),net=gross-ld;
+    h+='<div class="cartline" style="flex-wrap:wrap"><div class="nm"><b>'+esc(it.name)+'</b>'+
+      '<span class="small muted">'+money(price)+' ج.م × '+qtyLabel(it,u,l.qty)+'</span></div>'+
+      '<div class="qty"><button data-act="cart-dec" data-id="'+key+'">−</button>'+
+      '<span class="n">'+l.qty+'</span><button data-act="cart-inc" data-id="'+key+'">+</button></div>'+
+      '<span class="tot">'+money(net)+'</span>'+
+      (ld>0?'<div class="small" style="width:100%;color:var(--red);font-weight:800">خصم سطر: −'+money(ld)+' ج.م</div>':'')+
+      '<div class="uchips" style="width:100%;margin-top:2px">'+unitChips(it,u)+
+        '<button class="uchip '+(ld>0?'on':'')+'" data-act="line-disc" data-id="'+key+'">'+(ld>0?'خصم '+money(ld):'خصم')+'</button>'+
+      '</div></div>';
+  });
+  return h;
+};
+
+function lineDiscSheet(key){
+  var l=cartLine(key);if(!l)return;
+  var it=itemById(l.itemId);if(!it)return;
+  var price=priceFor(it,l.unit||'box'),gross=round2(price*l.qty),cur=lineDiscOf(key);
+  openSheet('خصم على «'+esc(it.name)+'»',
+    '<div class="card" style="margin-top:6px"><div class="row"><span class="muted">قيمة السطر</span><span class="spacer"></span><b>'+money(gross)+' ج.م</b></div></div>'+
+    '<div class="two"><div><label class="f" for="ldAmt">خصم (ج.م)</label>'+
+      '<input class="field" id="ldAmt" type="number" inputmode="decimal" min="0" step="0.5" value="'+(cur?money(cur):'')+'"></div>'+
+    '<div><label class="f" for="ldPct">خصم (%)</label>'+
+      '<input class="field" id="ldPct" type="number" inputmode="decimal" min="0" max="100" step="1" value="'+(cur?String(Math.round(cur/gross*1000)/10):'')+'"></div></div>'+
+    '<div class="small muted" id="ldHint" style="margin-top:6px">اكتب في واحد والثاني بيتحسب لوحده.</div>'+
+    '<div class="err hidden" id="ldErr"></div>'+
+    '<button class="btn primary wide" data-act="line-disc-save" data-id="'+key+'" style="margin-top:12px">تطبيق الخصم</button>'+
+    (cur>0?'<button class="btn ghost wide" data-act="line-disc-clear" data-id="'+key+'" style="margin-top:8px">إلغاء الخصم</button>':''),
+    function(){
+      var a=$('ldAmt'),pc=$('ldPct');
+      function syncFromAmt(){var v=Math.max(0,parseFloat(a.value||'0')||0);pc.value=v?String(Math.round(v/gross*1000)/10):'';}
+      function syncFromPct(){var v=Math.max(0,Math.min(100,parseFloat(pc.value||'0')||0));a.value=v?String(Math.round(gross*v/100*100)/100):'';}
+      if(a)a.addEventListener('input',syncFromAmt);
+      if(pc)pc.addEventListener('input',syncFromPct);
+    });
+}
+
+/* ---- invoice discount: amount and percent shown together ---- */
+payBody=function(){
+  var t=cartTotals(),base=t.sub;
+  var h='<div class="card" style="margin-top:6px"><div class="row"><span class="muted">الإجمالي</span>'+
+    '<span class="spacer"></span><b style="font-size:20px">'+money(base)+' ج.م</b></div></div>';
+  h+='<div class="two" style="margin-top:10px">'+
+     '<button class="btn '+(ui.payType==='cash'?'primary':'ghost')+'" data-act="pay-type" data-v="cash">نقدي</button>'+
+     '<button class="btn '+(ui.payType==='credit'?'primary':'ghost')+'" data-act="pay-type" data-v="credit">آجل</button></div>';
+  if(ui.payType==='credit'){
+    var cust=ui.payCustomer?custById(ui.payCustomer):null;
+    h+='<label class="f">العميل</label>';
+    h+='<button class="field" style="text-align:start;display:flex;align-items:center;gap:8px" data-act="pay-pick-cust">'+
+       (cust?'<span style="flex:1">'+esc(cust.name)+(cust.phone?' · '+esc(cust.phone):'')+'</span>':'<span style="flex:1;color:#94a3a0">اختار عميل</span>')+
+       '<span class="small" style="color:var(--g);font-weight:800">تغيير</span></button>';
+    h+='<button class="btn ghost wide" data-act="cust-new-inline" style="margin-top:8px">+ عميل جديد</button>';
+  }
+  h+='<label class="f">خصم على الفاتورة</label>';
+  h+='<div class="two"><div><input class="field" id="payDisc" type="number" inputmode="decimal" min="0" step="0.5" value="0" placeholder="مبلغ"><span class="small muted" style="display:block;margin-top:4px">مبلغ (ج.م)</span></div>'+
+     '<div><input class="field" id="payDiscPct" type="number" inputmode="decimal" min="0" max="100" step="1" value="" placeholder="%"><span class="small muted" style="display:block;margin-top:4px">نسبة (%)</span></div></div>';
+  h+='<div class="small" id="payDiscHint" style="margin-top:6px;color:var(--muted)"></div>';
+  h+='<label class="f" for="payPaid">'+(ui.payType==='credit'?'مدفوع مقدمًا (ج.م)':'المدفوع (ج.م)')+'</label>'+
+     '<input class="field" id="payPaid" type="number" inputmode="decimal" min="0" step="1" value="'+(ui.payType==='credit'?'0':money(base))+'">';
+  h+='<div class="card" style="margin-top:12px"><div class="row"><span class="muted" id="payLbl">'+(ui.payType==='credit'?'المتبقي على العميل':'الباقي')+'</span>'+
+     '<span class="spacer"></span><b id="payChange" style="font-size:22px">0.00 ج.م</b></div></div>';
+  h+='<div class="err hidden" id="payErr"></div>';
+  h+='<button class="btn primary wide" data-act="pay-confirm" style="margin-top:12px">تم الدفع</button>';
+  return h;
+};
+
+bindPay=function(){
+  var disc=$('payDisc'),pctIn=$('payDiscPct'),paid=$('payPaid'),hint=$('payDiscHint');
+  if(!disc||!paid)return;
+  var base=cartTotals().sub,lim=discLimit();
+  function pctOf(amount){return base?Math.round(amount/base*1000)/10:0;}
+  function upd(){
+    var d=Math.max(0,Math.min(base,parseFloat(disc.value||'0')||0));
+    var p=parseFloat(paid.value||'0')||0;
+    var total=round2(base-d);
+    var val=ui.payType==='credit'?Math.max(0,total-p):Math.max(0,p-total);
+    var el=$('payChange');if(el)el.textContent=money(val)+' ج.م';
+    var pct=pctOf(d);
+    if(hint){
+      hint.innerHTML='الخصم '+money(d)+' ج.م = '+pct+'%'+(lim<100?(' · الحد المسموح '+lim+'%'):'');
+      hint.style.color=(pct>lim+0.001)?'var(--red)':'var(--muted)';
+      hint.style.fontWeight=(pct>lim+0.001)?'800':'400';
+    }
+    if(pct>lim+0.001)hint.innerHTML+=' — الخصم أكتر من الحد المسموح ('+lim+'%)';
+  }
+  disc.addEventListener('input',function(){
+    var d=Math.max(0,parseFloat(disc.value||'0')||0);
+    if(pctIn)pctIn.value=d?String(pctOf(d)):'';
+    upd();
+  });
+  if(pctIn)pctIn.addEventListener('input',function(){
+    var v=Math.max(0,Math.min(100,parseFloat(pctIn.value||'0')||0));
+    disc.value=v?String(Math.round(base*v/100*100)/100):'0';
+    upd();
+  });
+  paid.addEventListener('input',upd);
+  upd();
+};
+
+/* ---- sale with line + invoice discounts ---- */
+createSale=function(discount,paid,payType,customerId){
+  var lines=[],subtotal=0,cost=0;
+  ui.cart.forEach(function(l){
+    var it=itemById(l.itemId);if(!it)return;
+    var u=l.unit||'box',f=unitFactor(it,u),price=priceFor(it,u);
+    var need=Math.round(l.qty*f),take=need,used=[];
+    var bs=openBatches(it.id).sort(byArrival);
+    for(var i=0;i<bs.length&&take>0;i++){
+      var b=bs[i],use=Math.min(b.remaining,take);
+      if(use<=0)continue;
+      b.remaining-=use;take-=use;
+      used.push({batchId:b.id,qty:use,cost:b.cost||0});
+    }
+    var lineCost=used.reduce(function(s,x){return s+x.qty*x.cost;},0);
+    var ld=Math.min(lineDiscOf(cartKey(l)),price*l.qty);
+    lines.push({itemId:it.id,name:it.name,unit:u,unitLabel:unitWordFor(it,u,l.qty),qty:l.qty,units:need,
+      price:price,disc:round2(ld),cost:lineCost,used:used});
+    subtotal+=price*l.qty-ld;cost+=lineCost;
+  });
+  subtotal=round2(subtotal);
+  var total=round2(subtotal-discount);
+  var due=payType==='credit'?Math.max(0,round2(total-paid)):0;
+  var sale={id:uid(),no:db.seq.sale++,at:new Date().toISOString(),lines:lines,
+    subtotal:subtotal,discount:round2(discount),total:total,paid:paid,change:payType==='cash'?Math.max(0,paid-total):0,
+    payType:payType,customerId:payType==='credit'?customerId:null,due:due,
+    cost:cost,profit:round2(total-cost)};
+  db.sales.push(sale);
+  var cashIn=payType==='cash'?Math.min(paid,total):paid;
+  if(cashIn>0)db.cash.push({id:uid(),at:sale.at,dir:'in',amount:round2(cashIn),kind:'sale',ref:'فاتورة '+sale.no});
+  ui.cart=[];db.draft=[];ui.payType='cash';ui.payCustomer=null;ui.posCustomer=null;ui.lineDisc={};
+  save();
+  return sale;
+};
+
+/* ---- confirm with limit guard ---- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  var act=el.getAttribute('data-act'),id=el.getAttribute('data-id');
+  if(act==='pay-confirm'){
+    var dsc=Math.max(0,parseFloat((($('payDisc')||{}).value)||'0')||0);
+    var base2=cartTotals().sub,lim2=discLimit();
+    var pct2=base2?dsc/base2*100:0;
+    if(pct2>lim2+0.001){
+      e.preventDefault();e.stopPropagation();
+      var er2=$('payErr');
+      if(er2){er2.textContent='الخصم '+Math.round(pct2*10)/10+'% أكبر من الحد المسموح ('+lim2+'%). قلّل الخصم أو اطلب من صاحب الصيدلية.';er2.classList.remove('hidden');}
+      return;
+    }
+    return;
+  }
+  if(act==='line-disc'){lineDiscSheet(id);return;}
+  if(act==='line-disc-clear'){
+    delete ui.lineDisc[id];closeSheet();
+    if(route==='pos')render();
+    toast('اتلغى خصم السطر');
+    return;
+  }
+  if(act==='line-disc-save'){
+    var amt=Math.max(0,parseFloat((($('ldAmt')||{}).value)||'0')||0);
+    var l=cartLine(id),it=l?itemById(l.itemId):null;
+    var gross=(l&&it)?priceFor(it,l.unit||'box')*l.qty:0;
+    if(amt>gross+0.009){var er=$('ldErr');if(er){er.textContent='الخصم أكبر من قيمة السطر.';er.classList.remove('hidden');}return;}
+    if(amt>0)ui.lineDisc[id]=round2(amt);else delete ui.lineDisc[id];
+    closeSheet();
+    if(route==='pos')render();
+    toast(amt>0?'اتحط خصم '+money(amt)+' ج.م على السطر':'اتشال خصم السطر');
+    return;
+  }
+},true);
+
+function lineNet(l){
+  var gross=(Number(l.price)||0)*(Number(l.qty)||0);
+  var d=Number(l.disc)||0;
+  return round2(gross-d);
+}
+
 
 /* ================= seed ================= */
 function seed(){
@@ -2797,4 +3002,4 @@ function seed(){
 
 </script>
 </body>
-  </html>
+                                                                                </html>
