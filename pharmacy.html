@@ -1702,7 +1702,10 @@ function addToCart(id,n){
   }
   if(wantUnits<f){toast('«'+it.name+'» خلص من المخزون');return;}
   var wantQty=Math.floor(wantUnits/f);
-  if(wantQty<1)return;
+  if(wantQty<1){
+    toast('مفيش علبة كاملة من «'+it.name+'» — المتاح '+unitsText(avail,it)+'. بيعها بالشريط أو بال'+unitPlural(it.unit));
+    return;
+  }
   if(line)line.qty=wantQty;else ui.cart.push({itemId:id,unit:u,qty:wantQty});
   db.draft=ui.cart;save();render();
 }
@@ -1941,4 +1944,4 @@ function seed(){
 
 </script>
 </body>
-</html>
+                                                                              </html>
