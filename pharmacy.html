@@ -2253,7 +2253,8 @@ function retSaleSheet(saleId){
   h+='<div class="card" style="margin-top:12px"><div class="row" style="margin:0"><span class="muted">قيمة المرتجع</span><span class="spacer"></span>'+
     '<b id="retTotal" style="font-size:20px">0.00 ج.م</b></div></div>';
   h+='<div class="err hidden" id="retErr"></div>';
-  h+='<button class="btn primary wide" data-act="ret-sale-save" data-id="'+s.id+'" style="margin-top:12px">تأكيد المرتجع</button>';
+  h+='<button class="btn ghost wide" data-act="ret-all" style="margin-top:12px">ارجع الفاتورة كلها</button>';
+  h+='<button class="btn primary wide" data-act="ret-sale-save" data-id="'+s.id+'" style="margin-top:8px">تأكيد المرتجع</button>';
   openSheet('مرتجع فاتورة #'+s.no,h,function(){
     var ins=document.querySelectorAll('[data-act="ret-q"]');
     for(var i=0;i<ins.length;i++)ins[i].addEventListener('input',retPreview);
@@ -2380,7 +2381,7 @@ function retPurSheet(purId){
     h+='<div class="card" style="margin-bottom:8px;padding:10px 12px"><div class="row" style="margin:0 0 6px"><div style="flex:1">'+
       '<b style="font-size:14px">'+esc(l.name)+'</b>'+
       '<span class="small muted" style="display:block">متاح للإرجاع: '+unitsText(st.maxUnits,it)+' · '+esc(unitPlural(it.unit))+' بـ '+money(st.unitCost)+' ج.م'+'</span></div>'+
-      '<input class="field" id="retQ_'+idx+'" data-act="ret-q" type="number" inputmode="numeric" min="0" step="1" value="0" style="width:82px;text-align:center">'+
+      '<input class="field" id="retQ_'+idx+'" data-act="ret-q" type="number" inputmode="numeric" min="0" max="'+Math.floor(st.maxUnits/unitFactor(it,u))+'" step="1" value="0" style="width:82px;text-align:center">'+
     '</div><div class="chips" style="padding:0">'+chips+'</div></div>';
   });
   if(!any){openSheet('مرتجع فاتورة #'+p.no,'<p class="small muted">مفيش كميات متاحة للإرجاع من الفاتورة دي (اتباعت أو اترجعت).</p>');return;}
@@ -2391,7 +2392,8 @@ function retPurSheet(purId){
   h+='<div class="card" style="margin-top:12px"><div class="row" style="margin:0"><span class="muted">قيمة المرتجع</span><span class="spacer"></span>'+
     '<b id="retTotal" style="font-size:20px">0.00 ج.م</b></div></div>';
   h+='<div class="err hidden" id="retErr"></div>';
-  h+='<button class="btn primary wide" data-act="ret-pur-save" data-id="'+p.id+'" style="margin-top:12px">تأكيد مرتجع المورد</button>';
+  h+='<button class="btn ghost wide" data-act="ret-all" style="margin-top:12px">ارجع الفاتورة كلها</button>';
+  h+='<button class="btn primary wide" data-act="ret-pur-save" data-id="'+p.id+'" style="margin-top:8px">تأكيد مرتجع المورد</button>';
   openSheet('مرتجع للمورد · #'+p.no,h,function(){
     var ins=document.querySelectorAll('[data-act="ret-q"]');
     for(var i=0;i<ins.length;i++)ins[i].addEventListener('input',retPreviewPur);
@@ -2561,6 +2563,15 @@ document.addEventListener('click',function(e){
     var sib=el.parentNode.querySelectorAll('[data-act="ret-unit"]');
     for(var i2=0;i2<sib.length;i2++)sib[i2].classList.toggle('on',sib[i2]===el);
     retPreviewPur();return;
+  }
+  if(act==='ret-all'){
+    var ins=document.querySelectorAll('[data-act="ret-q"]');
+    for(var i3=0;i3<ins.length;i3++){
+      var mx=parseInt(ins[i3].getAttribute('max'),10);
+      ins[i3].value=isNaN(mx)?'0':String(mx);
+      ins[i3].dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    return;
   }
   if(act==='ret-sale-save'){retSaleSave(id);return;}
   if(act==='ret-pur-save'){retPurSave(id);return;}
