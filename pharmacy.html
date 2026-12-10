@@ -907,6 +907,7 @@ function viewStock(){
         (it.bc?'<span class="pill none" style="direction:ltr">'+esc(it.bc)+'</span>':'')+
         '<div class="acts"><button data-act="item-edit" data-id="'+it.id+'">تعديل</button>'+
         '<button data-act="item-batches" data-id="'+it.id+'">دفعات</button>'+
+        '<button data-act="item-moves" data-id="'+it.id+'">كارت</button>'+
         '<button class="del" data-act="item-del" data-id="'+it.id+'">حذف</button></div>'+
       '</div></article>';
   });
@@ -3158,6 +3159,72 @@ document.addEventListener('click',function(e){
   if(a==='settings'){settingsSheet();return;}
   if(a==='set-save'){settingsSave();return;}
   if(a==='set-logo-del'){db.settings.logo='';save();settingsSheet();toast('اتشال الشعار');return;}
+});
+/* ================= item movement card (كارت الصنف) ================= */
+function itemMoves(itemId){
+  var mv=[];
+  (db.batches||[]).forEach(function(b){
+    if(b.itemId!==itemId)return;
+    mv.push({at:b.at||'',dir:'in',qty:Number(b.qty)||0,cost:Number(b.cost)||0,kind:'شراء',
+      ref:(b.supplier?'من '+b.supplier:''),note:(b.exp?'صلاحية '+fmtMonth(b.exp):'')});
+  });
+  (db.sales||[]).forEach(function(s){
+    (s.lines||[]).forEach(function(l){
+      if(l.itemId!==itemId)return;
+      var q=Number(l.units)||Number(l.qty)||0;
+      mv.push({at:s.at||'',dir:'out',qty:q,price:Number(l.price)||0,kind:'بيع',
+        ref:'فاتورة #'+s.no,note:(l.unitLabel||'')});
+    });
+  });
+  (typeof retList==='function'?retList():[]).forEach(function(r){
+    (r.lines||[]).forEach(function(l){
+      if(l.itemId!==itemId)return;
+      var q=Number(l.units)||Number(l.qty)||0;
+      if(!q)return;
+      mv.push({at:r.at||'',dir:(r.kind==='sale'?'in':'out'),qty:q,
+        cost:Number(l.unitCost)||0,kind:(r.kind==='sale'?'مرتجع عميل':'مرتجع مورد'),
+        ref:'مرتجع #'+(r.no||'')});
+    });
+  });
+  (db.adjusts||[]).forEach(function(a){
+    if(a.itemId!==itemId)return;
+    var d=Number(a.diff)||0;
+    mv.push({at:a.at||'',dir:(d>=0?'in':'out'),qty:Math.abs(d),kind:'تسوية جرد',ref:(a.note||'جرد')});
+  });
+  mv.sort(function(a,b){return String(a.at)<String(b.at)?-1:1;});
+  var run=0;
+  mv.forEach(function(m){run+=(m.dir==='in'?m.qty:-m.qty);m.bal=run;});
+  return mv.reverse();
+}
+function movesSheet(id){
+  var it=itemById(id);if(!it)return;
+  var mv=itemMoves(id);
+  var stock=qtyOf(id);
+  var h='<div class="card">'+
+    '<div class="row"><b style="font-size:16px">'+esc(it.name)+'</b><span class="spacer"></span><b style="font-size:18px">'+unitsText(stock,it)+'</b></div>'+
+    '<div class="row"><span class="small muted">سعر البيع</span><span class="spacer"></span><span class="small">'+money(it.price)+' ج.م</span></div>'+
+    '<div class="row"><span class="small muted">آخر سعر شراء</span><span class="spacer"></span><span class="small">'+money(latestCost(id))+' ج.م / وحدة</span></div>'+
+    '<div class="row"><span class="small muted">عدد الحركات</span><span class="spacer"></span><span class="small">'+mv.length+'</span></div>'+
+  '</div>';
+  if(!mv.length){h+='<div class="empty"><div class="ic">'+IC.box+'</div><h3>مفيش حركات لسه</h3><p>أول ما تشتري أو تبيع الصنف الحركة هتظهر هنا.</p></div>';}
+  else{
+    h+='<h2 class="sec">سجل الحركات<span class="ln"></span></h2>';
+    mv.forEach(function(m){
+      var isIn=m.dir==='in';
+      h+='<div class="item" style="padding:10px 12px">'+
+        '<div class="row"><span class="pill '+(isIn?'ok':'gone')+'">'+m.kind+'</span>'+
+        '<span class="spacer"></span><b style="font-size:14px;color:'+(isIn?'var(--g2)':'var(--red)')+'">'+(isIn?'+':'−')+m.qty+'</b></div>'+
+        '<div class="row" style="margin-top:4px"><span class="small muted">'+fmtDate(String(m.at).slice(0,10))+(m.ref?' · '+esc(m.ref):'')+'</span>'+
+        '<span class="spacer"></span><span class="small muted">الرصيد بعدها: '+m.bal+'</span></div>'+
+        (m.cost||m.price?'<div class="small muted" style="margin-top:2px">'+(isIn?'تكلفة الوحدة ':'سعر البيع ')+money(isIn?m.cost:m.price)+' ج.م'+(m.note?' · '+esc(m.note):'')+'</div>':'')+
+      '</div>';
+    });
+  }
+  openSheet('كارت الصنف',h);
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.getAttribute('data-act')==='item-moves'){movesSheet(el.getAttribute('data-id'));}
 });
 
 /* ================= seed ================= */
