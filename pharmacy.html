@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#1e40af">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
+<link rel="manifest" href="pharmacy.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أقرباذين">
+<link rel="apple-touch-icon" id="appleIcon" href="icon.svg">
 <title>أقرباذين — فاتورة بيع ومخزون ومشتريات</title>
 <meta name="description" content="نموذج تجريبي لإدارة صيدلية: فاتورة بيع أوفلاين، مخزون ودفعات وصلاحية، مشتريات موردين، وأرباح.">
 <link rel="icon" href="icon.svg">
@@ -7512,7 +7518,7 @@ cartLinesHtml=function(){
   return h;
 };
 /* ================= تحديث تلقائي للنسخة + تسمية فاتورة بيع (build 45) ================= */
-var __BUILD__="b1796876008";
+var __BUILD__="b1796876113";
 (function(){
   try{
     if(sessionStorage.getItem('aqr-reload')===__BUILD__)sessionStorage.removeItem('aqr-reload');
@@ -7712,6 +7718,85 @@ document.addEventListener('click',function(e){
   setInterval(check,CHECK_MS);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
 })();
+/* ================= تطبيق قابل للتثبيت على الشاشة (build 48) ================= */
+var installEvt48=null;
+var isStandalone48=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+
+/* مانيفست + أيقونة iOS */
+(function(){
+  try{
+    fetch('pharmacy.webmanifest',{cache:'no-store'}).then(function(r){return r.json();}).then(function(m){
+      var ic=(m.icons||[]).filter(function(x){return /192/.test(x.sizes||'');})[0]||(m.icons||[])[0];
+      if(ic&&ic.src){var l=document.getElementById('appleIcon');if(l)l.setAttribute('href',ic.src);}
+    }).catch(function(){});
+  }catch(e){}
+})();
+
+/* service worker: تسجيل + تحديث فوري عند تغيير النسخة */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  if(location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1')return;
+  navigator.serviceWorker.register('pharmacy-sw.js',{scope:'./'}).then(function(reg){
+    setInterval(function(){try{reg.update();}catch(e){}},60000);
+  }).catch(function(){});
+  var reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(reloading)return;reloading=true;
+    var k='aqr-sw-reload';
+    try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
+    location.replace(location.pathname+'?v='+Date.now());
+  });
+})();
+
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();installEvt48=e;
+  if(route==='home')render();
+});
+window.addEventListener('appinstalled',function(){
+  isStandalone48=true;installEvt48=null;
+  toast('أقرباذين اتثبتت على الشاشة');
+  if(route==='home')render();
+});
+
+function pwaInstallCard(){
+  if(isStandalone48)return '';
+  return '<div class="card" style="margin-top:12px;background:linear-gradient(160deg,#eef4ff,#e5ecfa);border-color:#cfdcf7">'+
+    '<div class="row"><div style="flex:1;min-width:0"><b>ثبّت أقرباذين على شاشة الموبايل</b>'+
+    '<div class="small muted">تفتحها من الأيقونة زي أي تطبيق، وتشتغل أوفلاين.</div></div>'+
+    '<button class="btn primary" data-act="pwa-install" style="padding:9px 14px;font-size:13.5px">تثبيت</button></div></div>';
+}
+function pwaInstallHelp(){
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var body=ios
+    ? '<div class="card"><b>على الآيفون (Safari)</b><div class="small muted" style="margin-top:6px">دوس زرار المشاركة (المربع اللي فوقه سهم) ← «إضافة إلى الشاشة الرئيسية» ← إضافة.</div></div>'
+    : '<div class="card"><b>على أندرويد (Chrome)</b><div class="small muted" style="margin-top:6px">دوس قائمة المتصفح (⋮) فوق ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div></div>';
+  openSheet('تثبيت على الشاشة',body+'<p class="small muted">بعد التثبيت هتلاقي أيقونة أقرباذين مع تطبيقاتك، وتفتح على طول من غير شريط المتصفح.</p>');
+}
+
+var _render48=render;
+render=function(){
+  _render48.apply(null,arguments);
+  if(route!=='home')return;
+  var v=$('view');if(!v)return;
+  if(v.querySelector('[data-act="pwa-install"]'))return;
+  var card=pwaInstallCard();if(!card)return;
+  v.insertAdjacentHTML('beforeend',card);
+};
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.getAttribute('data-act')!=='pwa-install')return;
+  if(installEvt48&&installEvt48.prompt){
+    var ev=installEvt48;installEvt48=null;
+    ev.prompt();
+    ev.userChoice&&ev.userChoice.then(function(r){
+      if(r&&r.outcome==='accepted')toast('اتثبتت على الشاشة');
+      else toast('تقدر تثبتها في أي وقت من نفس المكان');
+    });
+    return;
+  }
+  pwaInstallHelp();
+},true);
 
 /* ================= seed ================= */
 function seed(){
