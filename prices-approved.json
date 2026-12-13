@@ -1,0 +1,54 @@
+{
+ "note": "تغييرات أسعار اتأكدت يدويًا. السكربت بيطبّقها بس لو السعر الحالي في الصفحة لسه = old. التاريخ هو تاريخ التحقق مش تاريخ تغيّر السعر.",
+ "approved": [
+  {
+   "name": "VENTOLIN EVOHALER 100MCG/ACTUATION INHALER",
+   "old": 86,
+   "new": 109,
+   "verified": "2026-12-13",
+   "verified_label": "ديسمبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — oldprice 86",
+    "https://pharonline.com/dawa/ventolin-tm-evohaler-tm-10079 — 109",
+    "https://drug-zoom.com/drug/81828/ventolin-evohaler-100-mcg-actuation — 109",
+    "https://www.lotusonline.com/ar/products/ventolin-100-evohaler-200-dose — 109"
+   ]
+  },
+  {
+   "name": "DAIVOBET TOPICAL GEL 30 GM",
+   "old": 182,
+   "new": 366,
+   "verified": "2026-12-13",
+   "verified_label": "ديسمبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — oldprice 182",
+    "https://drugs.hostattic.com/drug/18803-daivobet-gel-tube-30-gm — 366"
+   ]
+  },
+  {
+   "name": "DAIVOBET TOPICAL GEL 15 GM",
+   "old": 182.5,
+   "new": 263,
+   "verified": "2026-12-13",
+   "verified_label": "ديسمبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — oldprice 182.5",
+    "https://pharonline.com/dawa/daivobet-4958 — 263",
+    "https://eltehewy-pharmacy.com/products/ديڤوبيت-جيل-15-مج/ — 263",
+    "https://miramedical.net/products/8315med — 263"
+   ]
+  },
+  {
+   "name": "NEXIUM 40 MG 14 F.C.TABS.",
+   "old": 168,
+   "new": 244,
+   "verified": "2026-12-13",
+   "verified_label": "ديسمبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — 244",
+    "https://drugs.doseshq.com/en/drugs/81ac62f2-9e05-4b97-9c69-425905c08eba/nexium-40-mg-14-f-c-tabs — 244 (قائمة الأسعار الرسمية)",
+    "https://eldawaelmasry.com/product/نيكسيوم-40مجم-14-قرص/ — 244"
+   ]
+  }
+ ]
+}
