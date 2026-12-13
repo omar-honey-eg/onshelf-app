@@ -1,1 +1,65 @@
-[]
+[
+ {
+  "processed": "2026-12-13",
+  "key": "DAIVOBET TOPICAL GEL 30 GM",
+  "page": "d/daivobet.html",
+  "old": 182.0,
+  "new": 366.0,
+  "date": "2026-12-13",
+  "source": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+ },
+ {
+  "processed": "2026-12-13",
+  "key": "DAIVOBET TOPICAL GEL 15 GM",
+  "page": "d/daivobet.html",
+  "old": 182.5,
+  "new": 263.0,
+  "date": "2026-12-13",
+  "source": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+ },
+ {
+  "processed": "2026-12-13",
+  "key": "DAIVOBET TOPICAL GEL 30 GM",
+  "page": "d/ingredient/calcipotriol-betamethasone.html",
+  "old": 182.0,
+  "new": 366.0,
+  "date": "2026-12-13",
+  "source": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+ },
+ {
+  "processed": "2026-12-13",
+  "key": "DAIVOBET TOPICAL GEL 15 GM",
+  "page": "d/ingredient/calcipotriol-betamethasone.html",
+  "old": 182.5,
+  "new": 263.0,
+  "date": "2026-12-13",
+  "source": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+ },
+ {
+  "processed": "2026-12-13",
+  "key": "VENTOLIN EVOHALER 100MCG/ACTUATION INHALER",
+  "page": "d/ingredient/salbutamol.html",
+  "old": 86.0,
+  "new": 109.0,
+  "date": "2026-12-13",
+  "source": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+ },
+ {
+  "processed": "2026-12-13",
+  "key": "VENTOLIN EVOHALER 100MCG/ACTUATION INHALER",
+  "page": "d/ventolin.html",
+  "old": 86.0,
+  "new": 109.0,
+  "date": "2026-12-13",
+  "source": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+ },
+ {
+  "processed": "2026-12-13",
+  "key": "NEXIUM 40 MG 14 F.C.TABS.",
+  "page": "nexium.html",
+  "old": 168.0,
+  "new": 244.0,
+  "date": "2026-12-13",
+  "source": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+ }
+]
