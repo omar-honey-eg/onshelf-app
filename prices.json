@@ -1,5 +1,7 @@
 {
  "updated": "2026-12-13",
+ "run": "2026-12-14",
+ "count": 24,
  "note": "Approved price overrides for the search index (drug.html). Key = registered name as in drugs.json c[0]. p = price EGP, d = verification date, label = Arabic label shown next to the price.",
  "items": {
   "VENTOLIN EVOHALER 100MCG/ACTUATION INHALER": {
