@@ -27,3 +27,27 @@
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
+
+/* pstatus */
+(function () {
+  function apply(el, d) {
+    var t = el.textContent || '';
+    var t2 = t.replace(/آخر معالجة لتعديلات الأسعار: [\d-]+/, 'آخر معالجة لتعديلات الأسعار: ' + (d.run || d.updated))
+               .replace(/أسعار معدّلة: \d+/, 'أسعار معدّلة: ' + d.count);
+    if (t2 !== t) el.textContent = t2;
+  }
+  function init() {
+    var el = document.getElementById('pdate');
+    if (!el) return;
+    fetch('prices.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.count) return;
+        apply(el, d);
+        new MutationObserver(function () { apply(el, d); })
+          .observe(el, { childList: true, characterData: true, subtree: true });
+      })['catch'](function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
