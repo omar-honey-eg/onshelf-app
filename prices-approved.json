@@ -49,6 +49,206 @@
     "https://drugs.doseshq.com/en/drugs/81ac62f2-9e05-4b97-9c69-425905c08eba/nexium-40-mg-14-f-c-tabs — 244 (قائمة الأسعار الرسمية)",
     "https://eldawaelmasry.com/product/نيكسيوم-40مجم-14-قرص/ — 244"
    ]
+  },
+  {
+   "name": "AZITHROMYCIN-AUG 500 MG 3 F.C.TABS.",
+   "old": 32.5,
+   "new": 65,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 32477 — oldprice 32.5 → price 65"
+   ]
+  },
+  {
+   "name": "INFECTOMYCIN 500MG 6 F.C. TABS.",
+   "old": 97,
+   "new": 108,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 6467 — oldprice 97 → price 108"
+   ]
+  },
+  {
+   "name": "TOMAZINE 10MG 20 F.C. TABS.",
+   "old": 30.75,
+   "new": 66,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 11497 — oldprice 30.75 → price 66"
+   ]
+  },
+  {
+   "name": "TOMAZINE 10MG 30 F.C. TABS.",
+   "old": 63,
+   "new": 99,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 19023 — oldprice 63 → price 99"
+   ]
+  },
+  {
+   "name": "MAFO 200 MG 30  F.C.TABS.",
+   "old": 27,
+   "new": 33,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 22188 — oldprice 27 → price 33"
+   ]
+  },
+  {
+   "name": "KETOFAN 150 MG 30 TABS.",
+   "old": 63,
+   "new": 81,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 21368 — oldprice 63 → price 81"
+   ]
+  },
+  {
+   "name": "KEVICE 100MG/2ML 3 I.M. AMP.",
+   "old": 19.5,
+   "new": 27,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 2248 — oldprice 19.5 → price 27"
+   ]
+  },
+  {
+   "name": "RESPIFLOX 750 MG 10 F.C.TABS.",
+   "old": 55.2,
+   "new": 134,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 31209 — oldprice 55.2 → price 134"
+   ]
+  },
+  {
+   "name": "SEDCLARIT 10MG 20 TAB.",
+   "old": 19.5,
+   "new": 32,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 26681 — oldprice 19.5 → price 32"
+   ]
+  },
+  {
+   "name": "MEDEXAFLAM 15MG 30 TABS.",
+   "old": 36,
+   "new": 54,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 33173 — oldprice 36 → price 54"
+   ]
+  },
+  {
+   "name": "METFORMIN-EVA XR 1000 MG 30 TABS.",
+   "old": 70.5,
+   "new": 90,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 13130 — oldprice 70.5 → price 90"
+   ]
+  },
+  {
+   "name": "METFORMIN-EVA XR 500 MG 30 TABS.",
+   "old": 48,
+   "new": 60,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 8082 — oldprice 48 → price 60"
+   ]
+  },
+  {
+   "name": "METIANORMIN 750 MG 30 EXT. REL. F.C.TABS.",
+   "old": 36,
+   "new": 46.5,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 33196 — oldprice 36 → price 46.5"
+   ]
+  },
+  {
+   "name": "MONTEARAB 10 MG 20 F.C. TABS.",
+   "old": 52.25,
+   "new": 94.5,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 22941 — oldprice 52.25 → price 94.5"
+   ]
+  },
+  {
+   "name": "BIENADOL 30 TAB.",
+   "old": 28.5,
+   "new": 42,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 15188 — oldprice 28.5 → price 42"
+   ]
+  },
+  {
+   "name": "PANADOL EXTRA 24 F.C. TABS.",
+   "old": 54,
+   "new": 58,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 24480 — oldprice 54 → price 58"
+   ]
+  },
+  {
+   "name": "PANADOL JOINT 24 ER TABS.",
+   "old": 67,
+   "new": 96,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 24481 — oldprice 67 → price 96"
+   ]
+  },
+  {
+   "name": "RYBELSUS 14 MG 30 TABS.",
+   "old": 3150,
+   "new": 4725,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 9298 — oldprice 3150 → price 4725"
+   ]
+  },
+  {
+   "name": "EZEQUEL 100 MG 9 F.C.TAB.",
+   "old": 44,
+   "new": 100,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 4603 — oldprice 44 → price 100"
+   ]
+  },
+  {
+   "name": "VIGOREX 100MG 12 F.C.TABS.",
+   "old": 45,
+   "new": 84,
+   "verified": "2026-10-30",
+   "verified_label": "أكتوبر ٢٠٢٦",
+   "sources": [
+    "eg-drugs (CC BY 4.0) — id 33867 — oldprice 45 → price 84"
+   ]
   }
  ]
 }
