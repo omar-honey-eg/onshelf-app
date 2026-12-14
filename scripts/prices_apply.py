@@ -42,6 +42,32 @@ NOTE_MARK = 'pnote-eg'
 NOTE_RE = re.compile(r'<p class="pnote-eg".*?</p>', re.S)
 
 
+AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+             'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+PUD_DATE_RE = re.compile(r'data-d="(\d{4}-\d{2}-\d{2})"')
+PMETA_RE = re.compile(r'<p class="pmeta" data-pu="([\d\-]+)"([^>]*)>.*?</p>', re.S)
+
+
+def ar_label(iso):
+    y, m, _ = iso.split('-')
+    return '%s %s' % (AR_MONTHS[int(m) - 1], y.translate(AR_DIGITS))
+
+
+def sync_page_date(src):
+    """سطر «آخر تحديث للسعر» يتبع أحدث تاريخ تحقق مكتوب جنب أي سعر في الصفحة."""
+    dates = PUD_DATE_RE.findall(src)
+    if not dates:
+        return src
+    newest = max(dates)
+    mo = PMETA_RE.search(src)
+    if not mo or newest <= mo.group(1):
+        return src
+    new = '<p class="pmeta" data-pu="%s"%s>آخر تحديث للسعر: <b style="color:#16302d">%s</b></p>' % (
+        newest, mo.group(2), ar_label(newest))
+    return src[:mo.start()] + new + src[mo.end():]
+
+
 def strip_note(page_html):
     """شيل أي سطر مصادر قديم تحت الجدول. أسماء المواقع مش بتظهر في الصفحة."""
     return NOTE_RE.sub('', page_html)
@@ -55,10 +81,11 @@ def write_overrides():
             'p': float(item['new']),
             'd': item['verified'],
             'label': item['verified_label'],
-            's': 'eg-drugs (CC BY 4.0) + مصادر منشورة',
+            's': ('eg-drugs (CC BY 4.0) + مصادر منشورة' if len(item.get('sources') or []) > 1
+                   else 'eg-drugs (CC BY 4.0)'),
         }
     out = {
-        'updated': APPROVED[0]['verified'] if APPROVED else None,
+        'updated': max([i['verified'] for i in APPROVED], default=None),
         'note': 'Approved price overrides for the search index (drug.html). Key = registered name as in drugs.json c[0]. p = price EGP, d = verification date, label = Arabic label shown next to the price.',
         'items': items,
     }
@@ -93,19 +120,20 @@ def main():
                 new_cell = '<td class="pr">%s<span class="pud" data-d="%s" style="font-size:11px;color:#5d7671"> · %s</span></td>' % (
                     fmt(float(item['new'])), item['verified'], item['verified_label'])
                 row = row[:row.rfind(cells[-1])] + new_cell + row[row.rfind(cells[-1]) + len(cells[-1]):]
-                touched.append((item['name'], cur, float(item['new'])))
+                touched.append((item['name'], cur, float(item['new']), item['verified'], item.get('sources') or []))
                 return row
             out = re.sub(r'<tr>\s*<td class="en">' + name_esc + r'</td>.*?</tr>', fix, out, flags=re.S)
+        out = sync_page_date(out)
         if out != src and not touched:
             if not DRY:
                 open(page, 'w', encoding='utf8').write(out)
         if touched:
-            for n, o, v in touched:
+            for n, o, v, ver, srcs in touched:
+                src = 'eg-drugs (CC BY 4.0) + مصادر منشورة' if len(srcs) > 1 else 'eg-drugs (CC BY 4.0)'
                 applied.append({'page': page, 'name': n, 'old': o, 'new': v,
-                                'verified': APPROVED[0]['verified'], 'source': 'eg-drugs + مصادر صيدليات منشورة'})
-                log.append({'processed': APPROVED[0]['verified'], 'key': n, 'page': page,
-                            'old': o, 'new': v, 'date': APPROVED[0]['verified'],
-                            'source': 'eg-drugs (CC BY 4.0) + مصادر منشورة'})
+                                'verified': ver, 'source': src})
+                log.append({'processed': ver, 'key': n, 'page': page,
+                            'old': o, 'new': v, 'date': ver, 'source': src})
             if not DRY:
                 open(page, 'w', encoding='utf8').write(out)
     if not DRY:
