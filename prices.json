@@ -1,0 +1,30 @@
+{
+ "updated": "2026-12-13",
+ "note": "Approved price overrides for the search index (drug.html). Key = registered name as in drugs.json c[0]. p = price EGP, d = verification date, label = Arabic label shown next to the price.",
+ "items": {
+  "VENTOLIN EVOHALER 100MCG/ACTUATION INHALER": {
+   "p": 109.0,
+   "d": "2026-12-13",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "DAIVOBET TOPICAL GEL 30 GM": {
+   "p": 366.0,
+   "d": "2026-12-13",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "DAIVOBET TOPICAL GEL 15 GM": {
+   "p": 263.0,
+   "d": "2026-12-13",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "NEXIUM 40 MG 14 F.C.TABS.": {
+   "p": 244.0,
+   "d": "2026-12-13",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  }
+ }
+}
