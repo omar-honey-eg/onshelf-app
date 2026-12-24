@@ -51,3 +51,42 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* pold */
+(function () {
+  function fmt(v) {
+    var s = (Math.round(v * 100) / 100).toString().split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return s.join('.');
+  }
+  function apply(d) {
+    if (!d || !d.items) return;
+    var els = document.querySelectorAll('.price[data-ov]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var card = el.closest('.card') || el.parentNode;
+      var nm = card ? card.querySelector('.n') : null;
+      var it = nm ? d.items[(nm.textContent || '').trim()] : null;
+      if (!it || !it.o) continue;
+      var cur = Number(it.p), old = Number(it.o);
+      if (!old || old <= cur) continue;
+      if (el.querySelector('.old')) continue;
+      var s = document.createElement('s');
+      s.className = 'old';
+      s.textContent = fmt(old) + ' ج.م';
+      el.insertBefore(s, el.firstChild);
+    }
+  }
+  function init() {
+    fetch('prices.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        apply(d);
+        new MutationObserver(function () { apply(d); })
+          .observe(document.body, { childList: true, subtree: true });
+      })['catch'](function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

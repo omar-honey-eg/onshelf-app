@@ -1,152 +1,379 @@
 {
- "updated": "2026-12-13",
- "run": "2026-12-21",
- "count": 24,
+ "updated": "2026-12-24",
+ "run": "2026-12-24",
+ "count": 53,
  "note": "Approved price overrides for the search index (drug.html). Key = registered name as in drugs.json c[0]. p = price EGP, d = verification date, label = Arabic label shown next to the price.",
  "items": {
   "VENTOLIN EVOHALER 100MCG/ACTUATION INHALER": {
    "p": 109.0,
+   "o": 86.0,
    "d": "2026-12-13",
    "label": "ديسمبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
   },
   "DAIVOBET TOPICAL GEL 30 GM": {
    "p": 366.0,
+   "o": 182.0,
    "d": "2026-12-13",
    "label": "ديسمبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
   },
   "DAIVOBET TOPICAL GEL 15 GM": {
    "p": 263.0,
+   "o": 182.5,
    "d": "2026-12-13",
    "label": "ديسمبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
   },
   "NEXIUM 40 MG 14 F.C.TABS.": {
    "p": 244.0,
+   "o": 168.0,
    "d": "2026-12-13",
    "label": "ديسمبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
   },
   "AZITHROMYCIN-AUG 500 MG 3 F.C.TABS.": {
    "p": 65.0,
+   "o": 32.5,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "INFECTOMYCIN 500MG 6 F.C. TABS.": {
    "p": 108.0,
+   "o": 97.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "TOMAZINE 10MG 20 F.C. TABS.": {
    "p": 66.0,
+   "o": 30.75,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "TOMAZINE 10MG 30 F.C. TABS.": {
    "p": 99.0,
+   "o": 63.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "MAFO 200 MG 30  F.C.TABS.": {
    "p": 33.0,
+   "o": 27.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "KETOFAN 150 MG 30 TABS.": {
    "p": 81.0,
+   "o": 63.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "KEVICE 100MG/2ML 3 I.M. AMP.": {
    "p": 27.0,
+   "o": 19.5,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "RESPIFLOX 750 MG 10 F.C.TABS.": {
    "p": 134.0,
+   "o": 55.2,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "SEDCLARIT 10MG 20 TAB.": {
    "p": 32.0,
+   "o": 19.5,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "MEDEXAFLAM 15MG 30 TABS.": {
    "p": 54.0,
+   "o": 36.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "METFORMIN-EVA XR 1000 MG 30 TABS.": {
    "p": 90.0,
+   "o": 70.5,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "METFORMIN-EVA XR 500 MG 30 TABS.": {
    "p": 60.0,
+   "o": 48.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "METIANORMIN 750 MG 30 EXT. REL. F.C.TABS.": {
    "p": 46.5,
+   "o": 36.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "MONTEARAB 10 MG 20 F.C. TABS.": {
    "p": 94.5,
+   "o": 52.25,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "BIENADOL 30 TAB.": {
    "p": 42.0,
+   "o": 28.5,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "PANADOL EXTRA 24 F.C. TABS.": {
    "p": 58.0,
+   "o": 54.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "PANADOL JOINT 24 ER TABS.": {
    "p": 96.0,
+   "o": 67.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "RYBELSUS 14 MG 30 TABS.": {
    "p": 4725.0,
+   "o": 3150.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "EZEQUEL 100 MG 9 F.C.TAB.": {
    "p": 100.0,
+   "o": 44.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
   },
   "VIGOREX 100MG 12 F.C.TABS.": {
    "p": 84.0,
+   "o": 45.0,
    "d": "2026-10-30",
    "label": "أكتوبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0)"
+  },
+  "CRESTOR 20 MG 28 F.C.TABS.": {
+   "p": 533.0,
+   "o": 600.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "CRESTOR 10 MG 28 F.C.TABS.": {
+   "p": 324.0,
+   "o": 368.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "CRESTOR 5 MG 28 F.C.TABS.": {
+   "p": 230.0,
+   "o": 264.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "CARDILOL 6.25MG 30 TAB.": {
+   "p": 29.0,
+   "o": 39.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "CARDILOL 25MG 30 TAB.": {
+   "p": 63.0,
+   "o": 70.5,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "AVIVAVASC 5/160MG 28 F.C. TABS.": {
+   "p": 116.0,
+   "o": 124.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "AVIVAVASC 10/160MG 28 F.C. TABS.": {
+   "p": 132.0,
+   "o": 140.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "GABIMEDRA 10 MG 10 F.C.TABS.": {
+   "p": 74.0,
+   "o": 182.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "GABIMEDRA 15 MG 10 F.C.TABS.": {
+   "p": 95.0,
+   "o": 220.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "MIROXNORIC 10 MG 10 F.C. TABS.": {
+   "p": 74.0,
+   "o": 168.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "MIROXNORIC 15 MG 10 F.C. TABS.": {
+   "p": 95.0,
+   "o": 203.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "LITAK 10 MG 5 VIALS": {
+   "p": 64801.0,
+   "o": 77414.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "ENBREL 50 MG 4 PREF. SYRINGES": {
+   "p": 8991.0,
+   "o": 14985.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "ENBREL 25 MG 4 PREF. SYRINGES": {
+   "p": 6233.0,
+   "o": 8904.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "OMNICEF 125MG/5ML SUSP. 40ML": {
+   "p": 106.0,
+   "o": 150.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "OMNICEF 125MG/5ML SUSP. 80 ML": {
+   "p": 185.0,
+   "o": 262.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "COVERSYL 5MG 30 F.C. TAB.": {
+   "p": 79.0,
+   "o": 88.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "COVERSYL 5MG 15 F.C. TAB.": {
+   "p": 36.0,
+   "o": 40.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "COVERSYL 10 MG 15 F.C. TABS.": {
+   "p": 58.5,
+   "o": 65.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "COVERSYL 10 MG 30 F.C. TABS.": {
+   "p": 128.5,
+   "o": 143.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "FLUCORAL 150 MG 2 CAPS.": {
+   "p": 30.0,
+   "o": 36.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "NATRIXAM M.R. 1.5/10MG 28 F.C. TABS.": {
+   "p": 88.0,
+   "o": 98.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "NATRIXAM M.R. 1.5/5MG 28 F.C. TABS.": {
+   "p": 88.0,
+   "o": 98.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "BETMIGA 50 MG 30 PROLONGED R.TABS.": {
+   "p": 498.0,
+   "o": 562.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "TEMODAL 20 MG 5 CAPS.": {
+   "p": 662.0,
+   "o": 735.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "TEMODAL 100 MG 5 CAPS.": {
+   "p": 2930.0,
+   "o": 3199.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "TEMODAL 250 MG 5 CAPS.": {
+   "p": 6552.0,
+   "o": 7280.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "RISPADEX 1MG/ML SYRUP 100ML": {
+   "p": 33.0,
+   "o": 40.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "TAMINORIG 2MCG/ML ORAL DROPS. 10 ML": {
+   "p": 46.0,
+   "o": 91.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
   }
  }
 }
