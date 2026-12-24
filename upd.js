@@ -83,8 +83,12 @@
       .then(function (d) {
         if (!d) return;
         apply(d);
-        new MutationObserver(function () { apply(d); })
-          .observe(document.body, { childList: true, subtree: true });
+        setTimeout(function () { apply(d); }, 800);
+        setTimeout(function () { apply(d); }, 2000);
+        try {
+          new MutationObserver(function () { apply(d); })
+            .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-ov'] });
+        } catch (e) {}
       })['catch'](function () {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
