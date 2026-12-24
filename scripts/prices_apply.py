@@ -140,6 +140,7 @@ def write_overrides():
     for item in APPROVED:
         items[item['name']] = {
             'p': float(item['new']),
+            'o': float(item['old']),
             'd': item['verified'],
             'label': item['verified_label'],
             's': ('eg-drugs (CC BY 4.0) + مصادر منشورة' if len(item.get('sources') or []) > 1
@@ -204,11 +205,79 @@ def main():
         json.dump(log, open(LOG_PATH, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
         write_overrides()
         patch_upd_js()
+        patch_old_price()
     print('applied rows:', len(applied), 'in pages:', len({a['page'] for a in applied}))
     for a in applied:
         print('  ', a['page'], a['name'], a['old'], '->', a['new'])
     if skipped:
         print('skipped:', skipped)
+
+
+
+OLD_MARK = '/* pold */'
+OLD_SNIPPET = r"""
+/* pold */
+(function () {
+  function fmt(v) {
+    var s = (Math.round(v * 100) / 100).toString().split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return s.join('.');
+  }
+  function apply(d) {
+    if (!d || !d.items) return;
+    var els = document.querySelectorAll('.price[data-ov]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var card = el.closest('.card') || el.parentNode;
+      var nm = card ? card.querySelector('.n') : null;
+      var it = nm ? d.items[(nm.textContent || '').trim()] : null;
+      if (!it || !it.o) continue;
+      var cur = Number(it.p), old = Number(it.o);
+      if (!old || old <= cur) continue;
+      if (el.querySelector('.old')) continue;
+      var s = document.createElement('s');
+      s.className = 'old';
+      s.textContent = fmt(old) + ' ج.م';
+      el.insertBefore(s, el.firstChild);
+    }
+  }
+  function init() {
+    fetch('prices.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        apply(d);
+        new MutationObserver(function () { apply(d); })
+          .observe(document.body, { childList: true, subtree: true });
+      })['catch'](function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+"""
+
+
+def patch_old_price():
+    """عرض السعر القديم مشطوبًا جنب السعر الجديد (من حقل o في prices.json)."""
+    try:
+        s = open('upd.js', encoding='utf8').read()
+    except Exception:
+        return
+    if OLD_MARK in s:
+        return
+    open('upd.js', 'w', encoding='utf8').write(s.rstrip() + '\n' + OLD_SNIPPET)
+    bump_cache()
+
+
+def bump_cache():
+    """ترقية نسخة كاش الـservice worker عشان upd.js الجديد يوصل للمستخدمين."""
+    try:
+        w = open('sw.js', encoding='utf8').read()
+    except Exception:
+        return
+    w2 = re.sub(r'onshelf-v(\d+)', lambda m: 'onshelf-v%d' % (int(m.group(1)) + 1), w, 1)
+    if w2 != w:
+        open('sw.js', 'w', encoding='utf8').write(w2)
 
 
 if __name__ == '__main__':
