@@ -1,44 +1,4 @@
 #!/usr/bin/env python3
-"""إضافة أصناف قرار هيئة الدواء ٤٨٠/٢٠٢٦ اللي مش متطابقة، وتطبيق أسعارها.
-
-- بيضيف ٨ سجلات جديدة (عبوة ١٠ أقراص / تركيز 25/5) بدون ما يلمس أي سجل موجود.
-- بيضيف الأسعار في prices-approved.json (سعر قديم + جديد + المصادر).
-- ملاحظة: دواپيديا مفيهاش search.json؛ الفهرس كله في drugs.json.
-- بعدها بينادي scripts/prices_apply.py اللي بيولّد prices.json + upd.js.
-
-Standard library only. Idempotent: السجل الموجود بنفس الاسم مش بيتضاف تاني.
-"""
-import json
-import re
-import subprocess
-import sys
-
-# (اسم السجل الجديد، السجل اللي بننسخ منه خصائصه، الاسم العربي، الشركة أو None، التركيز، العبوة، القديم، الجديد)
-NEW_ROWS = [
-    ("GABIMEDRA 5 MG 10 F.C.TABS.", "GABIMEDRA 5 MG 20 F.C.TABS.", "جابيميدرا", None, "5 MG", "10", 132, 46),
-    ("MIROXNORIC 5 MG 10 F.C. TABS.", "MIROXNORIC 5 MG 20 F.C. TABS.", "ميروكسنوريك", None, "5 MG", "10", 132, 46),
-    ("RISPADEX 2 MG 10 F.C.TABS.", "RISPADEX 2 MG 20 F.C.TABS.", "ريسباديكس", None, "2 MG", "10", 38.5, 17),
-    ("DOPAMINECT 1 MG 10 TABS.", "DOPAMINECT 1 MG 20 TABS.", "دوبامينكت", None, "1 MG", "10", 54, 27),
-    ("FLOZIGLIPTIN 25/5 MG 30 F.C. TABS.", "FLOZIGLIPTIN 10/5 MG 30 F.C. TABS.", "فلوزيجليبتين 25/", None, "25/5 MG", "30", 474, 360),
-    # Perolead = mirogabalin (TOLEAD) — مصدر المادة الفعالة مذكور في التقرير
-    ("PEROLEAD 5 MG 10 F.C.TABS.", "GABIMEDRA 10 MG 10 F.C.TABS.", "بيروليد", "TOLEAD", "5 MG", "10", 132, 46),
-    ("PEROLEAD 10 MG 10 F.C.TABS.", "GABIMEDRA 10 MG 10 F.C.TABS.", "بيروليد", "TOLEAD", "10 MG", "10", 182, 74),
-    ("PEROLEAD 15 MG 10 F.C.TABS.", "GABIMEDRA 10 MG 10 F.C.TABS.", "بيروليد", "TOLEAD", "15 MG", "10", 220, 95),
-]
-
-SOURCES = [
-    "قرار رئيس هيئة الدواء المصرية رقم 480 لسنة 2026 — https://www.edaegypt.gov.eg/media/rqeezbh5/480-2026-ar.pdf",
-    "قائمة المستحضرات المخفّضة المنشورة ٢٤ ديسمبر ٢٠٢٦ (٣٧ مستحضرًا) — مطابقة في ٧ مصادر صحفية مصرية",
-]
-
-
-def slugify(name):
-    s = name.lower()
-    s = re.sub(r"[^a-z0-9]+", "-", s)
-    return s.strip("-")
-
-
-def dict_index(col, value, add=True):
 """قرار هيئة الدواء ٤٨٠/٢٠٢٦ — الأصناف اللي مش متطابقة مع فهرس دواپيديا.
 
 اللي بيعمله (idempotent، وأمن يعاد تشغيله):
@@ -157,6 +117,14 @@ def main():
         for f in os.listdir(stray):
             os.remove(os.path.join(stray, f))
         os.rmdir(stray)
+
+    # تنظيف: نخلي scripts/eda480_apply.py نسخة سليمة من نفس السكربت
+    try:
+        import shutil
+        shutil.copy(os.path.abspath(__file__), os.path.join("scripts", "eda480_apply.py"))
+    except Exception as e:
+        print("copy skipped:", e)
+
     print("removed duplicates:", removed)
     print("added records:", len(added))
     for a in added:
