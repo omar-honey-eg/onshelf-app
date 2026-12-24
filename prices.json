@@ -1,7 +1,7 @@
 {
  "updated": "2026-12-24",
  "run": "2026-12-24",
- "count": 53,
+ "count": 61,
  "note": "Approved price overrides for the search index (drug.html). Key = registered name as in drugs.json c[0]. p = price EGP, d = verification date, label = Arabic label shown next to the price.",
  "items": {
   "VENTOLIN EVOHALER 100MCG/ACTUATION INHALER": {
@@ -371,6 +371,62 @@
   "TAMINORIG 2MCG/ML ORAL DROPS. 10 ML": {
    "p": 46.0,
    "o": 91.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "GABIMEDRA 5 MG 10 F.C.TABS.": {
+   "p": 46.0,
+   "o": 132.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "MIROXNORIC 5 MG 10 F.C. TABS.": {
+   "p": 46.0,
+   "o": 132.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "RISPADEX 2 MG 10 F.C.TABS.": {
+   "p": 17.0,
+   "o": 38.5,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "DOPAMINECT 1 MG 10 TABS.": {
+   "p": 27.0,
+   "o": 54.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "FLOZIGLIPTIN 25/5 MG 30 F.C. TABS.": {
+   "p": 360.0,
+   "o": 474.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "PEROLEAD 5 MG 10 F.C.TABS.": {
+   "p": 46.0,
+   "o": 132.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "PEROLEAD 10 MG 10 F.C.TABS.": {
+   "p": 74.0,
+   "o": 182.0,
+   "d": "2026-12-24",
+   "label": "ديسمبر ٢٠٢٦",
+   "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
+  },
+  "PEROLEAD 15 MG 10 F.C.TABS.": {
+   "p": 95.0,
+   "o": 220.0,
    "d": "2026-12-24",
    "label": "ديسمبر ٢٠٢٦",
    "s": "eg-drugs (CC BY 4.0) + مصادر منشورة"
