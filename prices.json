@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-24",
- "run": "2026-12-24",
+ "run": "2026-12-28",
  "count": 61,
  "note": "Approved price overrides for the search index (drug.html). Key = registered name as in drugs.json c[0]. p = price EGP, d = verification date, label = Arabic label shown next to the price.",
  "items": {
